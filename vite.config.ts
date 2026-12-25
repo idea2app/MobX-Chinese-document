@@ -1,0 +1,36 @@
+import { fileURLToPath } from 'node:url';
+
+import mdx from '@mdx-js/rollup';
+import remarkFrontmatter from 'remark-frontmatter';
+import remarkGfm from 'remark-gfm';
+import swc from 'unplugin-swc';
+import vinext from 'vinext';
+import { defineConfig, perEnvironmentPlugin } from 'vite';
+
+import { remarkRemoveFrontmatter } from './plugin/remark-frontmatter.ts';
+
+export default defineConfig({
+    resolve: {
+        alias: {
+            '@document/MDXComponents': fileURLToPath(
+                new URL('./component/Document/MDXComponents.tsx', import.meta.url)
+            )
+        }
+    },
+    plugins: [
+        perEnvironmentPlugin('@mdx-js/rollup', ({ config }) => {
+            const { transform } = mdx({
+                development: config.command === 'serve',
+                providerImportSource: '@document/MDXComponents',
+                remarkPlugins: [remarkFrontmatter, remarkRemoveFrontmatter, remarkGfm]
+            });
+
+            return { name: '@mdx-js/rollup', transform };
+        }),
+        swc.vite({
+            jsc: { transform: { react: { runtime: 'automatic' } } },
+            tsconfigFile: false
+        }),
+        vinext()
+    ]
+});
