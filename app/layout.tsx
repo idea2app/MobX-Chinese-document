@@ -8,7 +8,7 @@ import './website.css';
 
 export const metadata: Metadata = {
     title: {
-        default: 'MobX — Simple, scalable state management',
+        default: 'MobX — 简单、可扩展的状态管理',
         template: '%s · MobX'
     },
     description: site.description

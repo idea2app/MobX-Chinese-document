@@ -14,10 +14,10 @@ export function DocumentFrame({ children }: PropsWithChildren) {
                 <main className="document-content markdown-body">{children}</main>
             </div>
             <DocumentFooter>
-                MobX documentation ·{' '}
+                MobX 文档 ·{' '}
                 <a href={site.repository}>GitHub</a> ·{' '}
-                <a href={site.docs}>English sources</a> ·{' '}
-                <a href={site.translations}>Chinese translations</a>
+                <a href={site.docs}>英文原文</a> ·{' '}
+                <a href={site.translations}>中文翻译源</a>
             </DocumentFooter>
         </>
     );

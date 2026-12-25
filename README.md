@@ -18,4 +18,4 @@ npm run start
 
 English documentation is sourced from [mobxjs/mobx](https://github.com/mobxjs/mobx/tree/main/docs). Chinese translations are sourced from [mobxjs/zh.mobx.js.org](https://github.com/mobxjs/zh.mobx.js.org/tree/main/docs). See the upstream repositories for their licensing and attribution.
 
-Each documentation Markdown file is exposed as an App Router `page.mdx` route under `app/`; the source `README.md` is the site home page. Static documentation assets are served from `public/assets/`. The imported English source snapshot is `mobxjs/mobx@781f621`, and the translation snapshot is `mobxjs/zh.mobx.js.org@08a9397`.
+Each documentation Markdown file is exposed as an App Router `page.mdx` route under `app/`; the source `README.md` is the site home page. Static documentation assets are served from `public/assets/`. The imported English source snapshot is `mobxjs/mobx@781f621`, and the translation snapshot is `mobxjs/zh.mobx.js.org@08a9397`. The translation source contains 51 matching pages; `migrating-from-6-to-7` and `react-compiler` remain in English because no same-name Chinese pages exist.

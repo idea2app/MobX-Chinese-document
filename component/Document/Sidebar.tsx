@@ -1,6 +1,8 @@
+import localizedLabels from '../../app/navigation-labels.json';
+
 const groups = [
     {
-        label: 'Introduction',
+        label: '入门',
         pages: [
             'about-this-documentation',
             'installation',
@@ -11,7 +13,7 @@ const groups = [
         ]
     },
     {
-        label: 'MobX core',
+        label: 'MobX 核心',
         pages: [
             'actions',
             'analyzing-reactivity',
@@ -34,7 +36,7 @@ const groups = [
         ]
     },
     {
-        label: 'MobX and React',
+        label: 'MobX 与 React',
         pages: [
             'react-compiler',
             'react-integration',
@@ -44,7 +46,7 @@ const groups = [
         ]
     },
     {
-        label: 'API reference',
+        label: 'API 参考',
         pages: [
             'api',
             'refguide/action',
@@ -65,7 +67,7 @@ const groups = [
         ]
     },
     {
-        label: 'More',
+        label: '更多',
         pages: [
             'backers-sponsors',
             'best/debugging-mobx',
@@ -79,6 +81,7 @@ const groups = [
 ];
 
 const labelFor = (path: string) =>
+    localizedLabels[path as keyof typeof localizedLabels] ??
     path
         .split('/')
         .at(-1)!
