@@ -4,6 +4,7 @@ import type { PropsWithChildren } from 'react';
 import { DocumentFrame } from '../component/Document/Frame';
 import { site } from './site';
 import './styles.css';
+import './website.css';
 
 export const metadata: Metadata = {
     title: {
