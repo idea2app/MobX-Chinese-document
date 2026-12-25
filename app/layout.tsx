@@ -19,11 +19,21 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
             <head>
                 <link
                     rel="stylesheet"
-                    href="https://unpkg.com/github-markdown-css@5.8.1/github-markdown-light.css"
+                    href="https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
                 />
                 <link
                     rel="stylesheet"
-                    href="https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/css/bootstrap-utilities.min.css"
+                    href="https://unpkg.com/idea-react@3.0.0-rc.8/dist/style.css"
+                />
+                <link
+                    rel="stylesheet"
+                    href="https://unpkg.com/github-markdown-css@5.8.1/github-markdown-light.css"
+                />
+                <link
+                    rel="alternate"
+                    type="application/rss+xml"
+                    title="MobX 文档搜索索引"
+                    href={site.searchIndex}
                 />
             </head>
             <body className="m-0 font-body fg-body bg-body">

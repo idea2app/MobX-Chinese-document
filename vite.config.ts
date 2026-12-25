@@ -7,6 +7,7 @@ import vinext from 'vinext';
 import { defineConfig, perEnvironmentPlugin } from 'vite';
 
 import { remarkRemoveFrontmatter } from './plugin/remark-frontmatter.ts';
+import { documentationSearch } from './search/index.tsx';
 
 const MDX = perEnvironmentPlugin('@mdx-js/rollup', ({ config }) => {
   const { transform } = mdx({
@@ -26,5 +27,9 @@ export default defineConfig({
       ),
     },
   },
-  plugins: [{ ...MDX, enforce: 'pre' }, vinext()],
+  plugins: [
+    documentationSearch(fileURLToPath(new URL('./app/', import.meta.url))),
+    { ...MDX, enforce: 'pre' },
+    vinext(),
+  ],
 });

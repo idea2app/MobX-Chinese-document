@@ -1,30 +1,31 @@
-aside.documentSidebar {
-    top: 4rem;
-    max-height: calc(100vh - 4rem);
+.sidebar {
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+    font-size: var(--bs-font-size-sm);
 
-    @media (max-width: 767px) {
-        position: static;
+    &:hover,
+    &:focus-within {
+        scrollbar-color: var(--bs-border-color) transparent;
     }
 
-    @media (max-width: 767px) {
-        max-height: none;
+    :global(.nav) {
+        --bs-nav-gap: 0.125rem;
+        --bs-nav-link-justify: flex-start;
+        --bs-nav-link-padding-y: 0.25rem;
     }
 
-    @media (max-width: 767px) {
-        border-inline-end: 0;
+    @media (min-width: 1024px) {
+        position: sticky;
+        top: 6rem;
+        max-height: calc(100vh - 2rem);
+        overflow-y: auto;
     }
+}
 
-    @media (min-width: 768px) {
-        border-block-end: 0;
-    }
+.sidebarLink {
+    margin-inline-start: 0.75rem;
 
-    section {
-        .sectionHeading {
-            letter-spacing: 0.04em;
-        }
-
-        .sectionList {
-            list-style: none;
-        }
+    &:global(.active) {
+        font-weight: 600;
     }
 }

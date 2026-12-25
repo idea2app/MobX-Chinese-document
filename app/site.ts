@@ -5,7 +5,8 @@ export const site = {
     docs: 'https://github.com/mobxjs/mobx/tree/main/docs',
     translations: 'https://github.com/mobxjs/zh.mobx.js.org/tree/main/docs',
     chinese: 'https://zh.mobx.js.org',
-    english: 'https://mobx.js.org'
+    english: 'https://mobx.js.org',
+    searchIndex: '/rss.xml'
 };
 
 export const navigation = [

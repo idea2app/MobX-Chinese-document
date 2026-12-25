@@ -1,37 +1,57 @@
 import type { PropsWithChildren } from 'react';
 
-import { site } from '../../app/site';
+import { navigation, site } from '../../app/site';
 import { DocumentFooter } from './Footer';
 import { DocumentHeader } from './Header';
+import { Navigation } from './Navigation';
+import { DocumentSearch } from './Search';
 import { Sidebar } from './Sidebar';
+import { Toc } from './Toc';
 import styles from './Frame.module.less';
 
-export function DocumentFrame({ children }: PropsWithChildren) {
-    return (
-        <>
-            <DocumentHeader />
-            <div className={`${styles.documentLayout} d-block md:d-grid`}>
+export const DocumentFrame = ({ children }: PropsWithChildren) => (
+    <>
+        <DocumentHeader
+            links={[...navigation, { label: '英文文档', href: site.english }]}
+            search={<DocumentSearch indexUrl={site.searchIndex} />}
+        />
+
+        <div className={`${styles.documentLayout} d-block md:d-grid`}>
+            <div className="d-none md:d-block">
                 <Sidebar />
-                <main
-                    className={`${styles.documentContent} w-100 px-6 py-7 md:py-11 markdown-body fg-body`}
-                >
-                    {children}
-                </main>
             </div>
-            <DocumentFooter>
-                MobX 文档 ·{' '}
-                <a className="fg-primary text-decoration-none" href={site.repository}>
-                    GitHub
-                </a>{' '}
-                ·{' '}
-                <a className="fg-primary text-decoration-none" href={site.docs}>
-                    英文原文
-                </a>{' '}
-                ·{' '}
-                <a className="fg-primary text-decoration-none" href={site.translations}>
-                    中文翻译源
-                </a>
-            </DocumentFooter>
-        </>
-    );
-}
+            <main
+                id="content"
+                tabIndex={-1}
+                className={`${styles.documentContent} w-100 px-6 py-7 md:py-11 markdown-body fg-body`}
+            >
+                {children}
+            </main>
+            <aside
+                className={`${styles.documentToc} position-sticky align-self-start overflow-y-auto d-none lg:d-block py-7 pe-5`}
+                aria-label="本页目录"
+            >
+                <Toc />
+            </aside>
+        </div>
+
+        <Navigation>
+            <Sidebar />
+        </Navigation>
+
+        <DocumentFooter>
+            MobX 文档 ·{' '}
+            <a className="fg-primary text-decoration-none" href={site.repository}>
+                GitHub
+            </a>{' '}
+            ·{' '}
+            <a className="fg-primary text-decoration-none" href={site.docs}>
+                英文原文
+            </a>{' '}
+            ·{' '}
+            <a className="fg-primary text-decoration-none" href={site.translations}>
+                中文翻译源
+            </a>
+        </DocumentFooter>
+    </>
+);

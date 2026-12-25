@@ -1,8 +1,16 @@
 .documentLayout {
-    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
-    min-height: calc(100vh - 8rem);
+    min-height: calc(100dvh - 8rem);
+
+    @media (min-width: 768px) {
+        grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    }
+
+    @media (min-width: 1024px) {
+        grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) minmax(12rem, 16rem);
+    }
 
     .documentContent {
+        min-width: 0;
         max-width: 70rem;
 
         // Vendor markdown selectors are more specific than the Bootstrap utility.
@@ -21,5 +29,10 @@
         @media (min-width: 768px) {
             padding-inline: clamp(1.5rem, 5vw, 5rem);
         }
+    }
+
+    .documentToc {
+        top: 4rem;
+        max-height: calc(100dvh - 4rem);
     }
 }

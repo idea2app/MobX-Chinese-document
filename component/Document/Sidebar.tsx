@@ -1,21 +1,56 @@
+'use client';
+
+import classNames from 'classnames';
+import { Icon, Nav, NavItem, NavLink, Stack } from 'idea-react';
+import { type FC } from 'react';
+
 import localizedLabels from '../../app/navigation-labels.json';
+import nextConfig from '../../next.config.ts';
 import styles from './Sidebar.module.less';
 
-const groups = [
+type NavLinkData = Record<'label' | 'slug', string> & { href?: string };
+
+type NavGroup = Record<'label' | 'icon', string> & {
+    items: readonly NavLinkData[];
+};
+
+const labelFor = (slug: string) =>
+    !slug
+        ? '概览'
+        : localizedLabels[slug as keyof typeof localizedLabels] ??
+          slug
+              .split('/')
+              .at(-1)!
+              .replace(/-/g, ' ')
+              .replace(/\b\w/g, letter => letter.toUpperCase())
+              .replace(/\bMobx\b/g, 'MobX')
+              .replace(/\bApi\b/g, 'API');
+
+const pages = (paths: string[]): NavLinkData[] =>
+    paths.map(slug => ({ label: labelFor(slug), slug }));
+
+export const documentGroups: NavGroup[] = [
+    {
+        label: 'MobX',
+        icon: 'diagram-3',
+        items: pages([''])
+    },
     {
         label: '入门',
-        pages: [
+        icon: 'rocket-takeoff',
+        items: pages([
             'about-this-documentation',
             'installation',
             'the-gist-of-mobx',
             'intro/concepts',
             'intro/how-to-read',
             'intro/installation'
-        ]
+        ])
     },
     {
         label: 'MobX 核心',
-        pages: [
+        icon: 'gear',
+        items: pages([
             'actions',
             'analyzing-reactivity',
             'collection-utilities',
@@ -34,21 +69,23 @@ const groups = [
             'reactions',
             'subclassing',
             'understanding-reactivity'
-        ]
+        ])
     },
     {
         label: 'MobX 与 React',
-        pages: [
+        icon: 'code-slash',
+        items: pages([
             'react-compiler',
             'react-integration',
             'react-optimizations',
             'react/react-integration',
             'react/react-performance'
-        ]
+        ])
     },
     {
         label: 'API 参考',
-        pages: [
+        icon: 'braces',
+        items: pages([
             'api',
             'refguide/action',
             'refguide/api',
@@ -65,11 +102,12 @@ const groups = [
             'refguide/observe',
             'refguide/on-become-observed',
             'refguide/set'
-        ]
+        ])
     },
     {
         label: '更多',
-        pages: [
+        icon: 'three-dots',
+        items: pages([
             'backers-sponsors',
             'best/debugging-mobx',
             'best/decorators',
@@ -77,66 +115,50 @@ const groups = [
             'best/what-does-mobx-react-to',
             'faq/migrate-to-6',
             'LINKS'
-        ]
+        ])
     }
 ];
 
-const labelFor = (path: string) =>
-    localizedLabels[path as keyof typeof localizedLabels] ??
-    path
-        .split('/')
-        .at(-1)!
-        .replace(/-/g, ' ')
-        .replace(/\b\w/g, letter => letter.toUpperCase())
-        .replace(/\bMobx\b/g, 'MobX')
-        .replace(/\bApi\b/g, 'API');
+const basePath = nextConfig.basePath || '';
 
-export function Sidebar() {
+export interface SidebarProps {
+    active?: string;
+}
+
+function renderItem(active: string | undefined, { label, slug, href }: NavLinkData) {
+    const current = active === slug;
+
     return (
-        <aside
-            className={`${styles.documentSidebar} position-sticky align-self-start overflow-y-auto py-5 px-6 md:pt-7 md:pe-5 md:pb-9 md:ps-7 border-end border-bottom`}
-            aria-label="Documentation navigation"
-        >
-            <section>
-                <h2
-                    className={`${styles.sectionHeading} mt-0 mb-3 fg-3 fs-xs fw-bold text-uppercase`}
-                >
-                    MobX
-                </h2>
-                <ul className={`${styles.sectionList} d-grid gap-1 m-0 p-0`}>
-                    <li>
-                        <a
-                            className="d-block py-1 fg-primary fs-sm text-decoration-none"
-                            href="/"
-                        >
-                            Overview
-                        </a>
-                    </li>
-                </ul>
-            </section>
-            {groups.map(({ label, pages }) => (
-                <section key={label}>
-                    <h2
-                        className={`${styles.sectionHeading} mt-0 mb-3 fg-3 fs-xs fw-bold text-uppercase`}
-                    >
-                        {label}
-                    </h2>
-                    <ul
-                        className={`${styles.sectionList} d-flex flex-wrap row-gap-0 column-gap-5 md:d-grid md:gap-1 m-0 p-0`}
-                    >
-                        {pages.map(path => (
-                            <li key={path}>
-                                <a
-                                    className="d-block py-1 fg-primary fs-sm text-decoration-none"
-                                    href={`/${path}/`}
-                                >
-                                    {labelFor(path)}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            ))}
-        </aside>
+        <NavItem key={slug || 'overview'}>
+            <NavLink
+                className={classNames('border-0 text-wrap', styles.sidebarLink, {
+                    active: current
+                })}
+                href={href ?? `${basePath}/${slug}${slug ? '/' : ''}`}
+                aria-current={current ? 'page' : undefined}
+            >
+                {label}
+            </NavLink>
+        </NavItem>
     );
 }
+
+function renderGroup(active: string | undefined, { label, icon, items }: NavGroup) {
+    return (
+        <Stack key={label} className="py-2">
+            <strong className="d-flex align-items-center gap-1 fw-semibold">
+                <Icon name={icon} className="fg-primary" aria-hidden="true" />
+                {label}
+            </strong>
+            <Nav as="ul" className="mt-1" vertical>
+                {items.map(renderItem.bind(null, active))}
+            </Nav>
+        </Stack>
+    );
+}
+
+export const Sidebar: FC<SidebarProps> = ({ active }) => (
+    <nav className={`d-flex flex-column pb-3 ${styles.sidebar}`} aria-label="文档导航">
+        {documentGroups.map(renderGroup.bind(null, active))}
+    </nav>
+);

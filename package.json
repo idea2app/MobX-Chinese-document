@@ -5,13 +5,23 @@
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "dependencies": {
+    "classnames": "^2.5.1",
+    "idea-react": "3.0.0-rc.8",
+    "mobx": "^7.1.8",
+    "mobx-react": "^10.0.4",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-element-to-jsx-string": "^18.0.0",
+    "react-is": "^19.3.1",
     "react-server-dom-webpack": "^19.3.1",
     "vinext": "^1.4.9"
   },
   "devDependencies": {
+    "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/rollup": "^3.1.1",
+    "@swc/core": "^1.16.32",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -20,6 +30,7 @@
     "less": "^4.9.1",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
+    "tsx": "^4.23.16",
     "typescript": "~7.1.2",
     "vite": "^8.4.6"
   },
@@ -31,7 +42,7 @@
   "scripts": {
     "test": "tsc --noEmit",
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "vite build && tsx --tsconfig tsconfig.search.json search/build.mts",
     "start": "vite preview"
   }
 }
