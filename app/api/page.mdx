@@ -54,7 +54,7 @@ const person = new Person("Michel", "Weststrate")
 
 ### `observable`
 
-[**用法**](/observable-state/#observable)：`observable(source, overrides?, options?)` 或 `observable`_（注解）_
+[**用法**](/observable-state/#observable)：`observable(source, overrides?, options?)`、`observable`_（注解）_ 或 `@observable accessor`_（字段装饰器）_
 
 克隆一个对象并把它转化成 observable。`source` 可以是一个普通的对象、数组、Map 或 Set。默认情况下，`observable` 会递归执行。如果遇到的值中有一个是对象或数组，那么该值也会被传入 `observable`。
 
@@ -98,27 +98,27 @@ const person = new Person("Michel", "Weststrate")
 
 如果你不想把 Set 中的值自动转化成 observable，则可使用 `{ deep: false }` 选项将该 Set 转化成浅层 observable。
 
-### `observable.ref`
+### `observableRef`
 
-[**用法**](/observable-state/#可用的注解)：`observable.ref`_（注解）_
+[**用法**](/observable-state/#可用的注解)：`observableRef`_（注解）_
 
-和 `observable` 注解类似，但只有重新赋值会被追踪。所赋的值本身并不会被自动转化成 observable。比如说，你可以在你向一个 observable 字段中储存不可变数据时使用它。
+和 `observable` 注解类似，但只有重新赋值会被追踪。所赋的值本身并不会被自动转化成 observable。比如说，你可以在向一个 observable 字段中储存不可变数据时使用它。
 
-### `observable.shallow`
+### `observableShallow`
 
-[**用法**](/observable-state/#可用的注解)：`observable.shallow`_（注解）_
+[**用法**](/observable-state/#可用的注解)：`observableShallow`_（注解）_
 
-和 `observable.ref` 注解类似，但用于集合。任何所赋的集合都会被转化成 observable，但是集合本身的内容不会被转化成 observable。
+和 `observableRef` 注解类似，但用于集合。任何所赋的集合都会被转化成 observable，但是集合本身的内容不会被转化成 observable。
 
-### `observable.struct`
+### `observableStruct`
 
-🚀 [**用法**](/observable-state/#可用的注解)：`observable.struct`_（注解）_
+🚀 [**用法**](/observable-state/#可用的注解)：`observableStruct`_（注解）_
 
 和 observable 注解类似, 但是与现有值结构相等的任何赋值都会被忽略。
 
-### `observable.deep`
+### `observableDeep`
 
-🚀 [**用法**](/observable-state/#可用的注解)：`observable.deep`_（注解）_
+🚀 [**用法**](/observable-state/#可用的注解)：`observableDeep`_（注解）_
 
 [`observable`](#observable) 注解的别名。
 

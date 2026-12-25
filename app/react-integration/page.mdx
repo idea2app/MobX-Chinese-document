@@ -16,6 +16,8 @@ import { observer } from "mobx-react-lite" // Or "mobx-react".
 const MyComponent = observer(props => ReactElement)
 ```
 
+本文介绍了如何手动为 React 组件添加响应式能力。不过，使用 [mobx-react-plugin](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin) 构建插件后，可以自动完成观察处理（它还会避免 [React Compiler](/react-compiler/) 对观察组件进行 memo）。即使使用自动化方案，了解 MobX 如何与 React 组件集成仍然很有价值。
+
 MobX 可以独立于 React 运行, 但是他们通常是结合在一起使用, 在 [Mobx的宗旨（The gist of MobX）](/the-gist-of-mobx/) 一文中你会经常看见集成React最重要的一部分：用于包裹React Component的 `observer` [HOC](https://reactjs.org/docs/higher-order-components.html)方法。
 
 `observer` 是你可以自主选择的，[在安装时（during installation）](/installation/#installation)独立提供的 React bindings 包。 在下面的例子中,我们将使用更加轻量的[`mobx-react-lite` 包](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-lite)。
@@ -201,7 +203,7 @@ ReactDOM.render(<TimerView />, document.body)
 
 ```javascript
 import { observer, useLocalObservable } from "mobx-react-lite"
-import { useState } from "react"
+import { autorun } from "mobx"
 
 const TimerView = observer(() => {
     const timer = useLocalObservable(() => ({
@@ -344,7 +346,8 @@ const TodoView = observer(({ todo }: { todo: Todo }) => {
 简而言之，你可以和函数式组件一样使用 `observer`包裹class 组件：
 
 ```javascript
-import React from "React"
+import React from "react"
+import { observer } from "mobx-react"
 
 const TimerView = observer(
     class TimerView extends React.Component {
@@ -356,7 +359,7 @@ const TimerView = observer(
 )
 ```
 
-可以阅读 [mobx-react 文档](https://github.com/mobxjs/mobx-react#api-documentation) 获得更详细的信息。
+可以阅读 [mobx-react 文档](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react#class-components) 获得更详细的信息。
 
 </details>
 
@@ -415,6 +418,35 @@ export const MyComponent = observer(props => <div>hi</div>)
 
 </details>
 
+<details id="eslint-hooks">
+<summary>**提示：** `eslint-plugin-react-hooks` 与 `observer` 的兼容性<a href="#eslint-hooks" class="tip-anchor"></a></summary>
+
+默认情况下，[`eslint-plugin-react-hooks`](https://www.npmjs.com/package/eslint-plugin-react-hooks) 规则（例如 `rules-of-hooks` 和 `exhaustive-deps`）只识别以命名函数定义的组件，或直接赋给变量的箭头函数。如下写法：
+
+```javascript
+// 箭头函数——ESLint react-hooks 规则不会检查此组件
+const MyComponent = observer(props => { ... })
+```
+
+ESLint 无法判断 `observer` 的返回值是组件，因此会静默跳过 hooks 规则。
+
+修复方法与 React DevTools 显示组件名称的方法相同：在 `observer` 内使用命名函数：
+
+```javascript
+// 命名函数——ESLint react-hooks 规则会检查此组件
+const MyComponent = observer(function MyComponent(props) {
+    // hooks 现在会由 eslint-plugin-react-hooks 验证
+    const [value, setValue] = React.useState(0)
+    return <div>{value}</div>
+})
+```
+
+这种写法也能在 React DevTools 和调用栈中显示准确的名称，是定义可观察组件的推荐方式。
+
+如果偏好箭头函数，可以通过 [`eslint-plugin-react`](https://github.com/jsx-eslint/eslint-plugin-react#configuration-legacy-eslintrc-) 的 `componentWrapperFunctions` 设置，让 ESLint 识别 `observer`。但请注意，这只影响 `eslint-plugin-react` 规则，不影响 `eslint-plugin-react-hooks`。
+
+</details>
+
 <details id="wrap-order">
 <summary>🚀 **提示：** 当你想要将`observer` 和其他高阶组件（HOC·译者注）一起使用, 需要首先调用 `observer` <a href="#wrap-order" class="tip-anchor"></a></summary>
 
@@ -435,7 +467,7 @@ export const MyComponent = observer(props => <div>hi</div>)
 import { observer, useLocalObservable } from "mobx-react-lite"
 import { useEffect } from "react"
 
-const TimerView = observer(({ offset }) => {
+const TimerView = observer(({ offset = 0 }) => {
     const timer = useLocalObservable(() => ({
         offset, // 初始化offset
         secondsPassed: 0,
@@ -483,7 +515,7 @@ ReactDOM.render(<TimerView />, document.body)
 结合 `autorun`可以很轻松的在生命周期组件中使用`useEffect`：
 
 ```javascript
-import { observer, useLocalObservable, useAsObservableSource } from "mobx-react-lite"
+import { observer, useLocalObservable } from "mobx-react-lite"
 import { useState } from "react"
 
 const TimerView = observer(() => {

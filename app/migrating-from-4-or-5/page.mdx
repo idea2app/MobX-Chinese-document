@@ -27,9 +27,11 @@ _⚠️ **警告**: 根据你的代码库的大小和复杂性、MobX使用模�
     - (可选) 在MobX 6中，decorators已经变为可选项。 如果你不想再使用decorators，在你的TypeScript配置中移除或者禁用`experimentalDecorators`。 查看 [Enabling decorators 🚀](/enabling-decorators/) 章节以了解更多细节。
 6. MobX默认配置变得更加严格。 我们建议在完成升级后采用新的默认值，查看 [Configuration 🚀](/configuration/) 章节。 在迁移过程中，我们建议以v4/v5开箱即用的相同方式配置MobX: `import {configure} from "mobx"; configure({ enforceActions: "never" });`。 在完成整个迁移过程并确认您的项目按预期工作之后，请考虑启用`computedRequiresReaction`、`reactionRequiresObservable`和`observableRequiresReaction`以及`enforceActions: "observed"`来编写更符合MobX习惯的代码。
 
-## 升级类以使用`makeObservable`
+## 升级类以使用 `makeObservable` 或 Stage 3 装饰器
 
-由于标准化的JavaScript在如何构造类字段方面的限制，MobX不再可能通过装饰器或`decorate`工具来改变类字段的行为。作为代替，字段必须通过`constructor`定义为observable。有三种不同的实现方式:
+MobX 4/5 与 6.11 版本中的装饰器实现有所不同。装饰器现在使用 Stage 3 提案，带来了一些细微差异。有关详情，请参阅[启用装饰器 🚀](/enabling-decorators/)。
+
+或者，也可以在 `constructor` 中使用 `makeObservable` 将字段变为 observable。具体有三种方式：
 
 1. 移除所有的decorators，并在`constructor`中调用`makeObservable`，并显式地使用对应decorator定义哪个字段应该成为observable。比如: `makeObservable(this, { count: observable, tick: action, elapsedTime: computed })` (注意，第二个参数是传递给`decorate`的内容)。 如果您想在代码库中去掉decorators，并且项目还不是太大，那么推荐使用这种方法。
 2. 保留所有的decorators，并在`constructor`中调用`makeObservable(this)`。 这将获取装饰器生成的元数据。如果你想要限制MobX 6迁移的影响，那么推荐使用这种方法。
@@ -42,9 +44,11 @@ _⚠️ **警告**: 根据你的代码库的大小和复杂性、MobX使用模�
 1. 在每个声明MobX的基础成员的类定义中都需要使用`makeObservable` / `makeAutoObservable`。 因此，如果子类和超类都引入了observable成员，它们都必须调用`makeObservable`。
 2. `makeAutoObservable`将使用新的装饰器`autoAction`标记方法，只有当方法不在 derivation context 时，它才会应用`action`。这使得从计算属性中调用自动装饰的方法也很安全。
 
-迁移带有许多类的大型代码库可能是令人生畏的。但是不用担心，有一个code-mod可以自动完成上述过程!!
+迁移包含许多类的大型代码库可能令人望而生畏。不过不用担心，有一个 codemod 可以自动完成上述过程！
 
 ## 使用`mobx-undecorate` codemod 升级你的代码
+
+> `mobx-undecorate` 已不再维护。它仍可用于 MobX 4/5 代码库，但不会再收到修复。
 
 如果你是一个现有的MobX用户，你的代码使用了许多decorators，或者对`decorate`的等效调用。
 
@@ -62,7 +66,7 @@ MobX会继续支持装饰器语法 -- 因此若你想保留它们并只在需要
 npx mobx-undecorate --keepDecorators
 ```
 
-查看 [documentation](https://www.npmjs.com/package/mobx-undecorate) 以了解更多选项。
+查看[文档](https://www.npmjs.com/package/mobx-undecorate)以了解更多选项。
 
 ### `mobx-undecorate`的局限性
 
@@ -71,3 +75,9 @@ npx mobx-undecorate --keepDecorators
 
 我们确实有一个React类组件做正确事情的特殊情况
 通过`props`传递给超类。
+
+## 函数会自动转换
+
+成为深度 observable 结构一部分的函数会自动转换为 [`autoAction`](/observable-state/#autoaction)，如果是 generator 函数则会转换为 [`flow`](/actions/#使用-flow-代替-async--await-)。详情请参阅[推断规则](/observable-state/#makeautoobservable)。
+因此，原始函数引用不会保留——这与数组、对象、Set、Map 转换为 observable 时不会保留原始引用的情况相同。[某些情况下这可能会让人意外](https://github.com/mobxjs/mobx/issues/3616)。
+如果不希望出现这种行为，请使用 [`observableShallow`](/observable-state/#可用的注解)、[`observableRef`](/observable-state/#可用的注解)、[`false`](/observable-state/#可用的注解) 或 [`deep: false`](/observable-state/#options-) 阻止转换，或者确保函数已经是 action，如该 issue 所示。

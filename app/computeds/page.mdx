@@ -153,14 +153,38 @@ class Dimension {
 }
 ```
 
+    使用[现代装饰器](/enabling-decorators/)时，`@computed` 只应用于 getter，setter **不会**自动标记为 action。请在调用 setter 的代码外层使用 [action](/actions/)，以确保该事件产生的所有更改都属于同一事务：
+
+    ```javascript
+    import { action, computed, observable } from "mobx"
+
+    class Dimension {
+        @observable accessor length = 2
+
+        @computed
+        get squared() {
+            return this.length * this.length
+        }
+        set squared(value) {
+            this.length = Math.sqrt(value)
+        }
+    }
+
+    const dimension = new Dimension()
+    const resize = action(value => {
+        dimension.squared = value
+    })
+    resize(9)
+    ```
+
 </details>
 
 <details id="computed-struct">
-<summary>🚀 **提示：** `computed.struct` 比较输出的结构<a href="#computed-struct" class="tip-anchor"></a></summary>
+    <summary>🚀 **提示：** `computedStruct` 比较输出的结构<a href="#computed-struct" class="tip-anchor"></a></summary>
 
 
 
-如果一个计算值在结构上等同于上一次的计算结果并且其输出不需要通知观察者，那么你可以使用 `computed.struct`。在通知观察者之前，它将会对结构进行比较而不是检查具体的引用是否相同。例如：
+    如果一个计算值在结构上等同于上一次的计算结果并且其输出不需要通知观察者，那么你可以使用 `computedStruct`。在通知观察者之前，它将会对结构进行比较而不是检查具体的引用是否相同。例如：
 
 ```javascript
 class Box {
@@ -168,10 +192,10 @@ class Box {
     height = 0
 
     constructor() {
-        makeObsevable(this, {
-            x: observable,
-            y: observable,
-            topRight: computed.struct
+        makeObservable(this, {
+            width: observable,
+            height: observable,
+            topRight: computedStruct
         })
     }
 
@@ -184,14 +208,14 @@ class Box {
 }
 ```
 
-默认请况下，`computed` 的输出会被通过引用进行比较。因为上面例子中的 `topRight` 将始终生成一个新的结果对象，因此它永远不会被视为与先前的输出相等的值。除非你使用 `computed.struct`。
+默认情况下，`computed` 的输出会通过引用进行比较。因为上面例子中的 `topRight` 将始终生成一个新的结果对象，因此它永远不会被视为与先前的输出相等的值，除非你使用 `computedStruct`。
 
-然而，在上面的例子中，_我们实际上并不需要 `computed.struct`_！
+然而，在上面的例子中，_我们实际上并不需要 `computedStruct`_！
 计算值通常会在它依赖的值改变时重新计算。
 这就是为什么 `topRight` 只会对 `width` 或者 `height` 的变化做出反应。
-因为如果这些值发生了变化，我们总会得到一个不同的 `topRight` 坐标。`computed.struct` 将永远也不会命中缓存并且还会造成无效的计算，因此我们并不需要它。
+因为如果这些值发生了变化，我们总会得到一个不同的 `topRight` 坐标。`computedStruct` 将永远也不会命中缓存并且还会造成无效的计算，因此我们并不需要它。
 
-在实践中，`computed.struct` 的作用并没有它听起来那么大。只有在所依赖的可观察变量的改变依旧可以导致相同的输出时再使用它。例如，我们当时先对坐标进行了取整，那么即使所依赖的基础值不相等，经过取整的的坐标也可能等于先前经过取整的坐标。
+在实践中，`computedStruct` 的作用并没有它听起来那么大。只有在所依赖的可观察变量的改变依旧可以导致相同的输出时再使用它。例如，如果我们先对坐标进行了取整，那么即使所依赖的基础值不相等，经过取整的坐标也可能等于先前经过取整的坐标。
 
 查看 [`equals`](#equals) 选项来了解更多对判断输出是否已经改变的方式进行自定义的方法。
 
@@ -227,23 +251,23 @@ class Box {
 
 ### `equals`
 
-默认设置为 `comparer.default`。它充当一个比较函数，用于比较上一个值和下一个值。如果该函数认为两个值相等，那么观察者们将不会被重新计算。
+默认设置为 `compareDefault`。它是一个用于比较前后两个值的比较函数。如果该函数认为两个值相等，观察者就不会重新计算。
 
 在处理其他库的结构性数据和类型时，这个选项会很有用。例如，`(a, b) => a.isSame(b)`可以被用在一个 [moment](https://momentjs.com/) 计算实例上。如果你想使用结构比较或者浅比较来确定新值是否与之前的值不同，
-`comparer.structural` 和 `comparer.shallow` 就会派上用场，最后还会通知观察者。
+`compareStructural` 和 `compareShallow` 就会派上用场，并据此通知观察者。
 
-查看上面的 [`computed.struct`](#computed-struct) 部分。
+查看上面的 [`computedStruct`](#computed-struct) 部分。
 
 #### 内置 comparers
 
 MobX 提供了四种内置的 `comparer` 方法，这些方法满足 `computed` 的 `equals` 选项的大多数需求：
 
--   `comparer.identity` 使用全等 （`===`）运算符确定两个值是否相同。
--   `comparer.default` 与 `comparer.identity` 相同，但是其认为 `NaN` 等于 `NaN`。
--   `comparer.structural` 执行深层的结构比较以确定两个值是否相同。
--   `comparer.shallow` 执行浅层的结构比较以确定两个值是否相同。
+-   `compareIdentity` 使用全等（`===`）运算符确定两个值是否相同。
+-   `compareDefault` 使用 `Object.is` 确定两个值是否相同。
+-   `compareStructural` 执行深层结构比较，以确定两个值是否相同。
+-   `compareShallow` 执行浅层结构比较，以确定两个值是否相同。
 
-你可以从 `MobX` 导入 `comparer` 来访问这些方法。它们也可以用于 `reaction`。
+你可以从 `mobx` 导入这些函数。它们也可以用于 `reaction`。
 
 ### `requiresReaction`
 

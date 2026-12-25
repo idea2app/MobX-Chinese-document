@@ -13,6 +13,7 @@ hide_title: true
 -   `action` _（注解）_
 -   `action(fn)`
 -   `action(name, fn)`
+-   `@action` _（方法 / 字段装饰器）_
 
 所有的应用程序都有 actions。action 就是任意一段修改 state 的代码。原则上，actions 总会为了对一个事件做出响应而发生。例如，点击了一个按钮，一些输入被改变了，一个 websocket 消息被送达了，等等。 
 
@@ -50,6 +51,21 @@ class Doubler {
 }
 ```
 
+```javascript
+import { observable, action } from "mobx"
+
+class Doubler {
+    @observable accessor value = 0
+
+    @action
+    increment() {
+        // 观察者不会看到中间状态。
+        this.value++
+        this.value++
+    }
+}
+```
+
 
 
 ```javascript
@@ -72,7 +88,7 @@ class Doubler {
 
 
 ```javascript
-import { makeObservable, observable, action } from "mobx"
+import { makeObservable, observable, actionBound } from "mobx"
 
 class Doubler {
     value = 0
@@ -80,7 +96,7 @@ class Doubler {
     constructor(value) {
         makeObservable(this, {
             value: observable,
-            increment: action.bound
+            increment: actionBound
         })
     }
 
@@ -162,13 +178,13 @@ actions 的另一个特征是它们是 [不可追踪](/api/#untracked) 的。当
 
 </details>
 
-## `action.bound`
+## `actionBound`
 
 用法：
 
--   `action.bound` _（注解）_
+-   `actionBound` _（注解）_
 
-`action.bound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
+`actionBound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
 
 <details id="auto-bind">
 <summary>**提示：** 使用 `makeAutoObservable(o, {}, { autoBind: true })` 自动绑定所有的 actions 和 flows <a href="#avoid-bound" class="tip-anchor"></a></summary>
@@ -207,49 +223,6 @@ class Doubler {
 
 使用这个工具函数来创建一个会被立即调用的临时 action。在异步进程中非常有用。
 请查看 [上面代码块](#例子) 中的实例。
-
-## Actions 和继承
-
-只有定义在**原型**上的函数可以被子类**覆盖**：
-
-```javascript
-class Parent {
-    // on instance
-    arrowAction = () => {}
-
-    // on prototype
-    action() {}
-    boundAction() {}
-
-    constructor() {
-        makeObservable(this, {
-            arrowAction: action
-            action: action,
-            boundAction: action.bound,
-        })
-    }
-}
-class Child extends Parent {
-    // THROWS: TypeError: Cannot redefine property: arrowAction
-    arrowAction = () => {}
-
-    // OK
-    action() {}
-    boundAction() {}
-
-    constructor() {
-        super()
-        makeObservable(this, {
-            arrowAction: override,
-            action: override,
-            boundAction: override,
-        })
-    }
-}
-```
-
-想要将单个的 _action_ **绑定** 到 `this`，可以使用 `action.bound` 代替箭头函数。<br />
-查看 [**subclassing**](/subclassing/) 获取更多信息。
 
 ## 异步 actions
 
@@ -404,6 +377,7 @@ const projects = await flowResult(store.fetchProjects())
 
 -   `flow` _（注解）_
 -   `flow(function* (args) { })`
+-   `@flow` _（方法装饰器）_
 
 `flow` 包装器是一个可选的 `async` / `await` 替代方案，它让 MobX action 使用起来更加容易。
 
@@ -425,6 +399,13 @@ flow 机制将会确保 generator 在 Promise resolve 之后继续运行或者�
 
 `makeAutoObservable` 和它的小伙伴们会把 generators 自动推断成 `flow`。带有 `flow` 注解的成员是不可枚举的。
 
+<details id="flow-plugin">
+<summary>**提示：** 使用构建插件编写 `async` / `await` 并自动生成 flows<a href="#flow-plugin" class="tip-anchor"></a></summary>
+
+[mobx-react-plugin](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin) 构建插件会在构建时将可观察类和对象中的 `async` 方法转换为 generator 方法，因此 `makeAutoObservable` 和 `flow` 注解会将它们视为 flow。你仍然可以编写并进行类型检查的普通 `async` / `await` 代码，无需在每个 `await` 之后调用 `runInAction`。
+
+</details>
+
 <details id="flow-wrap">
 <summary>🚀 **注意：** 将 flow 用于对象字段<a href="#flow-wrap" class="tip-anchor"></a></summary>
 
@@ -432,11 +413,18 @@ flow 机制将会确保 generator 在 Promise resolve 之后继续运行或者�
 像 `action` 一样，`flow` 也可以直接用来包装函数。上面的例子本来还可以改写成下面的样子：
 
 ```typescript
-import { flow } from "mobx"
+import { flow, makeObservable, observable } from "mobx"
 
 class Store {
     githubProjects = []
     state = "pending"
+
+    constructor() {
+        makeObservable(this, {
+            githubProjects: observable,
+            state: observable
+        })
+    }
 
     fetchProjects = flow(function* (this: Store) {
         this.githubProjects = []
@@ -461,13 +449,13 @@ const projects = await store.fetchProjects()
 
 </details>
 
-## `flow.bound`
+## `flowBound`
 
 用法：
 
--   `flow.bound` _（注解）_
+-   `flowBound` _（注解）_
 
-`flow.bound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
+`flowBound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
 与 actions 一样，flows 默认可以使用 [`autoBind` 选项](#auto-bind)。
 
 ## 取消 flows 🚀

@@ -336,6 +336,56 @@ class OrderLine {
 
 </details>
 
+在支持[显式资源管理](https://github.com/tc39/proposal-explicit-resource-management)的环境中，disposer 函数包含 `[Symbol.dispose]` 方法，可用于释放 reaction。这在需要同时释放多个 reaction，或将 reaction 与其他可释放资源一并释放时很有用。
+
+<details id="disposable-stack">
+<summary>**例子：** 使用 DisposableStack<a href="#disposable-stack" class="tip-anchor"></a></summary>
+
+```javascript
+function createSomeDisposableResource() {}
+
+class Vat {
+    value = 1.2
+
+    constructor() {
+        makeAutoObservable(this)
+    }
+}
+
+const vat = new Vat()
+
+class OrderLine {
+    price = 10
+    amount = 1
+    disposableStack = new DisposableStack()
+    someDisposableResource
+
+    constructor() {
+        makeAutoObservable(this)
+
+        this.disposableStack.use(
+            autorun(() => {
+                doSomethingWith(this.price * this.amount)
+            })
+        )
+
+        this.disposableStack.use(
+            autorun(() => {
+                doSomethingWith(this.price * this.amount * vat.value)
+            })
+        )
+
+        this.someDisposableResource = this.disposableStack.use(createSomeDisposableResource())
+    }
+
+    [Symbol.dispose]() {
+        this.disposableStack[Symbol.dispose]()
+    }
+}
+```
+
+</details>
+
 ## 谨慎地使用 reactions！
 
 就像上面已经说过的那样，你不会经常创建 reactions。
@@ -371,6 +421,11 @@ class OrderLine {
 
 设置一段有限的 `when` 将要等待的时间。如果过了时限，`when` 将会 reject 或抛出错误。
 
+### `signal`
+
+一个 `AbortSignal` 实例，可作为释放 reaction 的替代方式。<br />
+与 `when` 的 Promise 版本配合使用时，Promise 会因 `"WHEN_ABORTED"` 错误而 reject。
+
 ### `onError`
 
 默认情况下，将记录 reaction 中引发的任何异常，但不会向上抛出。这样确保了在一个 reaction 中引发异常将不会影响其他按计划执行的不相关的 reaction 的调度。这同样允许 reaction 从异常中恢复。抛出异常不会打断 MobX 所做的依赖跟踪，所以如果消除了引发异常的因素，则后续的 reaction 可能会再次正常完成。此选项允许覆盖该行为。可以使用 [configure](/configuration/#disableerrorboundaries-boolean) 设置全局错误处理程序或完全禁用错误捕获。
@@ -381,6 +436,10 @@ class OrderLine {
 
 ### `equals`: (reaction)
 
-默认情况下设置为 `comparer.default`。如果指定，则此比较函数用于比较 _data_ 函数产生的上一个值和下一个值。当且仅当此函数返回 false 时，_effect_ 函数才会被执行。
+默认情况下设置为 `compareDefault`。如果指定，则此比较函数用于比较 _data_ 函数产生的上一个值和下一个值。当且仅当此函数返回 `false` 时，_effect_ 函数才会被执行。
 
 请查看 [内置 comparers](/computeds/#built-in-comparers) 部分。
+
+### `requiresObservable` _(autorun, reaction)_
+
+覆盖此 reaction 对应的全局 [`reactionRequiresObservable`](/configuration/#reactionrequiresobservable-boolean) 设置。

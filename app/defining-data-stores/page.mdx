@@ -223,20 +223,20 @@ _UI 状态 store_ 通常对应用来说非常具体，但一般也很简单。�
 store 示例（使用 ES6 语法）：
 
 ```javascript
-import { makeAutoObservable, observable, computed, asStructure } from "mobx"
+import { makeAutoObservable, observableStruct } from "mobx"
 
 export class UiState {
     language = "en_US"
     pendingRequestCount = 0
 
-    // .struct 确保对象只有以 deepEqual 的方式更新时，才会触发 observer
+    // observableStruct 确保只有维度对象深度比较发生变化时才会通知 observer。
     windowDimensions = {
         width: window.innerWidth,
         height: window.innerHeight
     }
 
     constructor() {
-        makeAutoObservable(this, { windowDimensions: observable.struct })
+        makeAutoObservable(this, { windowDimensions: observableStruct })
         window.onresize = () => {
             this.windowDimensions = getWindowDimensions()
         }
