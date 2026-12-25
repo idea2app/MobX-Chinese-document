@@ -1,7 +1,9 @@
 import type { PropsWithChildren } from 'react';
 
-import styles from './Footer.module.less';
-
 export function DocumentFooter({ children }: PropsWithChildren) {
-    return <footer className={styles.documentFooter}>{children}</footer>;
+    return (
+        <footer className="py-6 px-7 border-top fg-3 fs-sm text-center">
+            {children}
+        </footer>
+    );
 }

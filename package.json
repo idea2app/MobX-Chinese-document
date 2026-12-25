@@ -1,32 +1,37 @@
 {
-    "name": "mobx-documentation",
-    "version": "0.1.0",
-    "private": true,
-    "type": "module",
-    "packageManager": "pnpm@12.30.1",
-    "dependencies": {
-        "react": "^19.3.1",
-        "react-dom": "^19.3.1",
-        "react-server-dom-webpack": "^19.3.1",
-        "vinext": "^1.4.9"
-    },
-    "devDependencies": {
-        "@mdx-js/rollup": "^3.1.1",
-        "@types/node": "^26.6.12",
-        "@types/react": "^19.3.4",
-        "@types/react-dom": "^19.3.0",
-        "@vitejs/plugin-react": "^6.4.0",
-        "@vitejs/plugin-rsc": "^0.5.41",
-        "less": "^4.9.1",
-        "remark-frontmatter": "^5.0.0",
-        "remark-gfm": "^4.0.1",
-        "typescript": "~7.1.2",
-        "vite": "^8.4.6"
-    },
-    "scripts": {
-        "test": "tsc --noEmit",
-        "dev": "vite dev",
-        "build": "vite build",
-        "start": "vite preview"
-    }
+  "name": "mobx-documentation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "vinext": "^1.4.9"
+  },
+  "devDependencies": {
+    "@mdx-js/rollup": "^3.1.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "less": "^4.9.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.6"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "arrowParens": "avoid",
+    "printWidth": 100
+  },
+  "scripts": {
+    "test": "tsc --noEmit",
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview"
+  }
 }

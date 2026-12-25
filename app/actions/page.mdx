@@ -167,7 +167,7 @@ const ResetButton = ({ formState }) => (
 为了更好的调试体验，我们推荐为被包装的函数命名，或者将名称作为 `action` 的第一个参数进行传递。
 
 <details id="actions-are-untracked">
-<summary>**注意：** actions 不会被追踪<a href="#actions-are-untracked" class="tip-anchor"></a></summary>
+<summary>**注意：** actions 不会被追踪<a href="#actions-are-untracked" className="tip-anchor"></a></summary>
 
 
 
@@ -187,7 +187,7 @@ actions 的另一个特征是它们是 [不可追踪](/api/#untracked) 的。当
 `actionBound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
 
 <details id="auto-bind">
-<summary>**提示：** 使用 `makeAutoObservable(o, {}, { autoBind: true })` 自动绑定所有的 actions 和 flows <a href="#avoid-bound" class="tip-anchor"></a></summary>
+<summary>**提示：** 使用 `makeAutoObservable(o, {}, { autoBind: true })` 自动绑定所有的 actions 和 flows <a href="#avoid-bound" className="tip-anchor"></a></summary>
 
 
 
@@ -400,14 +400,14 @@ flow 机制将会确保 generator 在 Promise resolve 之后继续运行或者�
 `makeAutoObservable` 和它的小伙伴们会把 generators 自动推断成 `flow`。带有 `flow` 注解的成员是不可枚举的。
 
 <details id="flow-plugin">
-<summary>**提示：** 使用构建插件编写 `async` / `await` 并自动生成 flows<a href="#flow-plugin" class="tip-anchor"></a></summary>
+<summary>**提示：** 使用构建插件编写 `async` / `await` 并自动生成 flows<a href="#flow-plugin" className="tip-anchor"></a></summary>
 
 [mobx-react-plugin](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin) 构建插件会在构建时将可观察类和对象中的 `async` 方法转换为 generator 方法，因此 `makeAutoObservable` 和 `flow` 注解会将它们视为 flow。你仍然可以编写并进行类型检查的普通 `async` / `await` 代码，无需在每个 `await` 之后调用 `runInAction`。
 
 </details>
 
 <details id="flow-wrap">
-<summary>🚀 **注意：** 将 flow 用于对象字段<a href="#flow-wrap" class="tip-anchor"></a></summary>
+<summary>🚀 **注意：** 将 flow 用于对象字段<a href="#flow-wrap" className="tip-anchor"></a></summary>
 
 
 像 `action` 一样，`flow` 也可以直接用来包装函数。上面的例子本来还可以改写成下面的样子：

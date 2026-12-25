@@ -75,7 +75,9 @@ web_modules/
 .parcel-cache
 
 # Next.js build output
-.next
+next-env.d.ts
+.next/
+.vinext/
 out
 
 # Nuxt.js build / generate output

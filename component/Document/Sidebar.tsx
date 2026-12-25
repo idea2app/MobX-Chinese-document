@@ -94,24 +94,44 @@ const labelFor = (path: string) =>
 export function Sidebar() {
     return (
         <aside
-            className={styles.documentSidebar}
+            className={`${styles.documentSidebar} position-sticky align-self-start overflow-y-auto py-5 px-6 md:pt-7 md:pe-5 md:pb-9 md:ps-7 border-end border-bottom`}
             aria-label="Documentation navigation"
         >
             <section>
-                <h2>MobX</h2>
-                <ul>
+                <h2
+                    className={`${styles.sectionHeading} mt-0 mb-3 fg-3 fs-xs fw-bold text-uppercase`}
+                >
+                    MobX
+                </h2>
+                <ul className={`${styles.sectionList} d-grid gap-1 m-0 p-0`}>
                     <li>
-                        <a href="/">Overview</a>
+                        <a
+                            className="d-block py-1 fg-primary fs-sm text-decoration-none"
+                            href="/"
+                        >
+                            Overview
+                        </a>
                     </li>
                 </ul>
             </section>
             {groups.map(({ label, pages }) => (
                 <section key={label}>
-                    <h2>{label}</h2>
-                    <ul>
+                    <h2
+                        className={`${styles.sectionHeading} mt-0 mb-3 fg-3 fs-xs fw-bold text-uppercase`}
+                    >
+                        {label}
+                    </h2>
+                    <ul
+                        className={`${styles.sectionList} d-flex flex-wrap row-gap-0 column-gap-5 md:d-grid md:gap-1 m-0 p-0`}
+                    >
                         {pages.map(path => (
                             <li key={path}>
-                                <a href={`/${path}/`}>{labelFor(path)}</a>
+                                <a
+                                    className="d-block py-1 fg-primary fs-sm text-decoration-none"
+                                    href={`/${path}/`}
+                                >
+                                    {labelFor(path)}
+                                </a>
                             </li>
                         ))}
                     </ul>

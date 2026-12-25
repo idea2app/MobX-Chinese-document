@@ -1,11 +1,16 @@
-@import url("https://unpkg.com/github-markdown-css@5.8.1/github-markdown-light.css");
-
-:root {
+:root.color-scheme-light {
+    --bs-body-font-family:
+        -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
+        sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    --bs-bg-body: #fff;
+    --bs-border-color: #dfe2e5;
+    --bs-fg-body: #24292e;
+    --bs-fg-3: #6a737d;
+    --bs-link-color: #035193;
+    --bs-primary-base: #035193;
+    --bs-primary-bg: #035193;
+    --bs-primary-fg: #035193;
     color-scheme: light;
-    font-family:
-        Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: #20242a;
-    background: #fff;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
 }
@@ -15,6 +20,5 @@
 }
 
 body {
-    margin: 0;
     min-width: 320px;
 }

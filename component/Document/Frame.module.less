@@ -1,18 +1,25 @@
 .documentLayout {
-    display: grid;
     grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
     min-height: calc(100vh - 8rem);
 
     .documentContent {
-        width: min(100%, 70rem);
-        padding: 2.5rem clamp(1.5rem, 5vw, 5rem);
-    }
+        max-width: 70rem;
 
-    @media (max-width: 760px) {
-        display: block;
+        // Vendor markdown selectors are more specific than the Bootstrap utility.
+        color: var(--bs-fg-body);
 
-        .documentContent {
-            padding: 1.5rem 1.25rem;
+        :global(a.fg-primary),
+        :global(a.fg-primary:hover) {
+            color: var(--bs-primary-fg);
+            text-decoration: none;
+        }
+
+        :global(blockquote.fg-3) {
+            color: var(--bs-fg-3);
+        }
+
+        @media (min-width: 768px) {
+            padding-inline: clamp(1.5rem, 5vw, 5rem);
         }
     }
 }

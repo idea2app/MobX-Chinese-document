@@ -307,14 +307,14 @@ const TodoView = observer(({ todo }: { todo: Todo }) => {
 ## 小贴士
 
 <details id="static-rendering">
-<summary>服务器渲染 (SSR)<a href="#static-rendering" class="tip-anchor"></a></summary>
+<summary>服务器渲染 (SSR)<a href="#static-rendering" className="tip-anchor"></a></summary>
 
 
 如果 `observer` 是服务器渲染的 rendering context；请确保调用 `enableStaticRendering(true)`， 这样 `observer` 将不会订阅任何可观察对象， 并且就不会有 GC 问题产生了。
 </details>
 
 <details id="react-vs-lite">
-<summary>**注意:** mobx-react vs. mobx-react-lite<a href="#react-vs-lite" class="tip-anchor"></a></summary>
+<summary>**注意:** mobx-react vs. mobx-react-lite<a href="#react-vs-lite" className="tip-anchor"></a></summary>
 
 
 在本文中我们使用 `mobx-react-lite` 作为默认包。
@@ -331,7 +331,7 @@ const TodoView = observer(({ todo }: { todo: Todo }) => {
 </details>
 
 <details id="observer-vs-memo">
-<summary>**注意:** `observer` or `React.memo`?<a href="#observer-vs-memo" class="tip-anchor"></a></summary>
+<summary>**注意:** `observer` or `React.memo`?<a href="#observer-vs-memo" className="tip-anchor"></a></summary>
 
 
 `observer` 会自动的使用 `memo`, 所以 `observer` 不需要再包裹 `memo`。
@@ -339,7 +339,7 @@ const TodoView = observer(({ todo }: { todo: Todo }) => {
 </details>
 
 <details id="class-comp">
-<summary>**提示:** 应用`observer` 到基于class的组件<a href="#class-comp" class="tip-anchor"></a></summary>
+<summary>**提示:** 应用`observer` 到基于class的组件<a href="#class-comp" className="tip-anchor"></a></summary>
 
 
 如上所述，class 组件只在`mobx-react`包中得到支持， `mobx-react-lite`并不支持。
@@ -364,7 +364,7 @@ const TimerView = observer(
 </details>
 
 <details id="displayname">
-<summary>**提示：** 给组件起个好名字，方便在React DevTools中查看<a href="#displayname" class="tip-anchor"></a></summary>
+<summary>**提示：** 给组件起个好名字，方便在React DevTools中查看<a href="#displayname" className="tip-anchor"></a></summary>
 
 
 [React DevTools](https://reactjs.org/blog/2019/08/15/new-react-devtools.html) 使用组件名称信息正确显示组件层次结构。
@@ -419,7 +419,7 @@ export const MyComponent = observer(props => <div>hi</div>)
 </details>
 
 <details id="eslint-hooks">
-<summary>**提示：** `eslint-plugin-react-hooks` 与 `observer` 的兼容性<a href="#eslint-hooks" class="tip-anchor"></a></summary>
+<summary>**提示：** `eslint-plugin-react-hooks` 与 `observer` 的兼容性<a href="#eslint-hooks" className="tip-anchor"></a></summary>
 
 默认情况下，[`eslint-plugin-react-hooks`](https://www.npmjs.com/package/eslint-plugin-react-hooks) 规则（例如 `rules-of-hooks` 和 `exhaustive-deps`）只识别以命名函数定义的组件，或直接赋给变量的箭头函数。如下写法：
 
@@ -448,7 +448,7 @@ const MyComponent = observer(function MyComponent(props) {
 </details>
 
 <details id="wrap-order">
-<summary>🚀 **提示：** 当你想要将`observer` 和其他高阶组件（HOC·译者注）一起使用, 需要首先调用 `observer` <a href="#wrap-order" class="tip-anchor"></a></summary>
+<summary>🚀 **提示：** 当你想要将`observer` 和其他高阶组件（HOC·译者注）一起使用, 需要首先调用 `observer` <a href="#wrap-order" className="tip-anchor"></a></summary>
 
 
 
@@ -457,7 +457,7 @@ const MyComponent = observer(function MyComponent(props) {
 </details>
 
 <details id="computed-props">
-<summary>🚀 **提示：** 从 props导出计算属性<a href="#computed-props" class="tip-anchor"></a></summary>
+<summary>🚀 **提示：** 从 props导出计算属性<a href="#computed-props" className="tip-anchor"></a></summary>
 
 
 在某些情况下你的组件本地可观察对象（local observables）的计算属性可能依赖于一些你组件接受到的参数（props）。
@@ -505,7 +505,7 @@ ReactDOM.render(<TimerView />, document.body)
 </details>
 
 <details id="useeffect">
-<summary>🚀 **Tip:** useEffect 与 可观察对象<a href="#useeffect" class="tip-anchor"></a></summary>
+<summary>🚀 **Tip:** useEffect 与 可观察对象<a href="#useeffect" className="tip-anchor"></a></summary>
 
 
 

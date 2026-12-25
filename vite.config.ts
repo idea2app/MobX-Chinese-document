@@ -8,24 +8,23 @@ import { defineConfig, perEnvironmentPlugin } from 'vite';
 
 import { remarkRemoveFrontmatter } from './plugin/remark-frontmatter.ts';
 
-export default defineConfig({
-    resolve: {
-        alias: {
-            '@document/MDXComponents': fileURLToPath(
-                new URL('./component/Document/MDXComponents.tsx', import.meta.url)
-            )
-        }
-    },
-    plugins: [
-        perEnvironmentPlugin('@mdx-js/rollup', ({ config }) => {
-            const { transform } = mdx({
-                development: config.command === 'serve',
-                providerImportSource: '@document/MDXComponents',
-                remarkPlugins: [remarkFrontmatter, remarkRemoveFrontmatter, remarkGfm]
-            });
+const MDX = perEnvironmentPlugin('@mdx-js/rollup', ({ config }) => {
+  const { transform } = mdx({
+    development: config.command === 'serve',
+    providerImportSource: '@document/MDXComponents',
+    remarkPlugins: [remarkFrontmatter, remarkRemoveFrontmatter, remarkGfm],
+  });
 
-            return { name: '@mdx-js/rollup', transform };
-        }),
-        vinext()
-    ]
+  return { name: '@mdx-js/rollup', transform };
+});
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@document/MDXComponents': fileURLToPath(
+        new URL('./component/Document/MDXComponents.tsx', import.meta.url),
+      ),
+    },
+  },
+  plugins: [{ ...MDX, enforce: 'pre' }, vinext()],
 });

@@ -127,7 +127,7 @@ Energy level: 0
 与 `autorun` 不同，副作用在初始化时不会自动运行，而只会在 data 表达式首次返回新值之后运行。
 
 <details id="reaction-example">
-<summary>**例子：** 数据和副作用函数<a href="#reaction-example" class="tip-anchor"></a></summary>
+<summary>**例子：** 数据和副作用函数<a href="#reaction-example" className="tip-anchor"></a></summary>
 
 
 
@@ -200,7 +200,7 @@ Energy level: 40
 如果你没有传入 `effect` 函数，`when` 函数返回一个 `Promise` 类型的 disposer，并允许你手动取消。
 
 <details id="when-example">
-<summary>**例子：**以一种响应式的方式将值清理掉<a href="#when-example" class="tip-anchor"></a></summary>
+<summary>**例子：**以一种响应式的方式将值清理掉<a href="#when-example" className="tip-anchor"></a></summary>
 
 
 
@@ -289,7 +289,7 @@ counter.count++
 `reaction` 和 `autorun` 中 effect 函数的第二个参数 `reaction` 也可以被用来提前把 reaction 清理掉（通过调用 `reaction.dispose()`）。
 
 <details id="mem-leak-example">
-<summary>**例子：** 内存泄漏<a href="#mem-leak-example" class="tip-anchor"></a></summary>
+<summary>**例子：** 内存泄漏<a href="#mem-leak-example" className="tip-anchor"></a></summary>
 
 
 
@@ -339,7 +339,7 @@ class OrderLine {
 在支持[显式资源管理](https://github.com/tc39/proposal-explicit-resource-management)的环境中，disposer 函数包含 `[Symbol.dispose]` 方法，可用于释放 reaction。这在需要同时释放多个 reaction，或将 reaction 与其他可释放资源一并释放时很有用。
 
 <details id="disposable-stack">
-<summary>**例子：** 使用 DisposableStack<a href="#disposable-stack" class="tip-anchor"></a></summary>
+<summary>**例子：** 使用 DisposableStack<a href="#disposable-stack" className="tip-anchor"></a></summary>
 
 ```javascript
 function createSomeDisposableResource() {}
