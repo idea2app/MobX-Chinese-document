@@ -17,18 +17,18 @@ export const DocumentFrame = ({ children }: PropsWithChildren) => (
         />
 
         <div className={`${styles.documentLayout} d-block md:d-grid`}>
-            <div className="d-none md:d-block">
+            <div className="d-none md:d-block ps-6">
                 <Sidebar />
             </div>
             <main
                 id="content"
                 tabIndex={-1}
-                className={`${styles.documentContent} w-100 px-6 py-7 md:py-11 markdown-body fg-body`}
+                className={`${styles.documentContent} w-100 min-w-0 px-6 py-7 md:py-11 markdown-body fg-body`}
             >
                 {children}
             </main>
             <aside
-                className={`${styles.documentToc} position-sticky align-self-start overflow-y-auto d-none lg:d-block py-7 pe-5`}
+                className={`${styles.documentToc} position-sticky align-self-start overflow-y-auto d-none lg:d-block pt-11 pb-7 pe-5`}
                 aria-label="本页目录"
             >
                 <Toc />

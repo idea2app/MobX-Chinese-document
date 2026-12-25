@@ -157,7 +157,7 @@ MobX让某些字段不可枚举(**non-configurable** )或不可写(**non-writabl
 但是这也阻止了你测试中的**spying/mocking/stubbing**。
 `configure({ safeDescriptors: false })`这样设置可以禁用安全策略，使得所有对象都是可枚举(**configurable**)和可写的(**writable**)。
 需要注意的是这个配置更改并不会影响已有的`observable`，仅针对配置过后被创建的`observable`。
-<span style={{ color: "red" }}>**使用须知**</span> 除非必要，在你的测试用例中请不要全局关闭这个配置，否则你将有面对错误情况的风险(明明代码有问题却通过了测试用例)。**默认值: `true`**
+<span className="fg-danger">**使用须知**</span> 除非必要，在你的测试用例中请不要全局关闭这个配置，否则你将有面对错误情况的风险(明明代码有问题却通过了测试用例)。**默认值: `true`**
 
 ```javascript
 configure({ safeDescriptors: false })

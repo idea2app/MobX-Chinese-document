@@ -131,8 +131,9 @@ function renderItem(active: string | undefined, { label, slug, href }: NavLinkDa
     return (
         <NavItem key={slug || 'overview'}>
             <NavLink
-                className={classNames('border-0 text-wrap', styles.sidebarLink, {
-                    active: current
+                className={classNames('border-0 text-wrap ms-4 py-1 justify-content-start', {
+                    active: current,
+                    'fw-semibold': current
                 })}
                 href={href ?? `${basePath}/${slug}${slug ? '/' : ''}`}
                 aria-current={current ? 'page' : undefined}
@@ -158,7 +159,10 @@ function renderGroup(active: string | undefined, { label, icon, items }: NavGrou
 }
 
 export const Sidebar: FC<SidebarProps> = ({ active }) => (
-    <nav className={`d-flex flex-column pb-3 ${styles.sidebar}`} aria-label="文档导航">
+    <nav
+        className={`d-flex flex-column pb-3 text-sm position-sticky overflow-y-auto ${styles.sidebar}`}
+        aria-label="文档导航"
+    >
         {documentGroups.map(renderGroup.bind(null, active))}
     </nav>
 );

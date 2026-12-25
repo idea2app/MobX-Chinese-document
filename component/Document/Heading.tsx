@@ -73,7 +73,7 @@ export const Heading: FC<HeadingProps> = ({
             {children}
             {Tag !== 'h1' && headingId && (
                 <a
-                    className={styles.anchor}
+                    className={`${styles.anchor} ms-2 fw-normal text-decoration-none opacity-0`}
                     href={`#${headingId}`}
                     aria-label={`链接到本节：${headingId.replace(/-/g, ' ')}`}
                 />
