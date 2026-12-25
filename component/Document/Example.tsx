@@ -11,27 +11,26 @@ import reactElementToJSXString from 'react-element-to-jsx-string';
 
 import { Card, CodeBlock } from 'idea-react';
 
+import styles from './Example.module.less';
+
 const CLIENT_REFERENCE_TAG = Symbol.for('react.client.reference');
 const WRAPPED_TAGS = new Set([Symbol.for('react.memo'), Symbol.for('react.forward_ref')]);
 const REPOSITORY_SOURCE_BASE = 'https://github.com/mobxjs/mobx/blob/main/';
 
-interface ComponentType {
-    displayName?: string;
-    name?: string;
-    $$typeof?: symbol;
-    $$id?: string;
-    type?: ComponentType;
-    render?: ComponentType;
-}
+const getTypeName = (type: unknown): string | undefined => {
+    if (!type || (typeof type !== 'object' && typeof type !== 'function')) return;
 
-const getTypeName = (type: ComponentType): string | undefined => {
-    if (type.displayName) return type.displayName;
+    if ('displayName' in type && typeof type.displayName === 'string' && type.displayName)
+        return type.displayName;
 
-    if (type.$$typeof === CLIENT_REFERENCE_TAG) return type.$$id?.split('#').pop();
+    if ('$$typeof' in type && type.$$typeof === CLIENT_REFERENCE_TAG)
+        return '$$id' in type && typeof type.$$id === 'string' ? type.$$id.split('#').pop() : undefined;
 
-    if (WRAPPED_TAGS.has(type.$$typeof!)) return getTypeName((type.type ?? type.render)!);
+    if ('$$typeof' in type && typeof type.$$typeof === 'symbol' && WRAPPED_TAGS.has(type.$$typeof))
+        return getTypeName(('type' in type && type.type) || ('render' in type && type.render));
 
-    if (type.name && type.name !== '_default') return type.name;
+    if ('name' in type && typeof type.name === 'string' && type.name !== '_default')
+        return type.name;
 };
 
 const getDisplayName = (node: ReactNode): string => {
@@ -41,7 +40,7 @@ const getDisplayName = (node: ReactNode): string => {
 
     return typeof type === 'string'
         ? type
-        : (getTypeName(type as ComponentType) ?? 'UnknownElementType');
+        : (getTypeName(type) ?? 'UnknownElementType');
 };
 
 const toSourceCode = (children: ReactNode) => {
@@ -67,6 +66,7 @@ const getSourceURL = (source: string) => new URL(source, REPOSITORY_SOURCE_BASE)
 export const CodeCard: FC<CodeCardProps> = ({ children, code, language = 'tsx', source }) => (
     <Card className="my-6" body>
         <CodeBlock
+            className={styles.code}
             language={language}
             header={
                 source && (

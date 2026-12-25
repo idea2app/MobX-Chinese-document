@@ -62,7 +62,7 @@ export class DocumentSearch extends Component<DocumentSearchProps> {
         return (
             <header className="sticky-top z-2 bg-1 d-flex align-items-center gap-4 p-5 border-bottom">
                 <FormAdornment className="flex-grow-1 min-w-0">
-                    <FormAdornmentIcon name="search" aria-hidden="true" />
+                    <FormAdornmentIcon name="search" />
                     <FormGhost
                         ref={this.input}
                         type="search"
@@ -125,7 +125,7 @@ export class DocumentSearch extends Component<DocumentSearchProps> {
                         className="w-100 d-flex align-items-center gap-3 rounded-7 border bg-1 fg-2 px-4 py-3 text-sm text-start"
                         onClick={this.open}
                     >
-                        <Icon name="search" aria-hidden="true" />
+                        <Icon name="search" />
                         <span>搜索文档…</span>
                         <kbd className="ms-auto text-xs">Ctrl K</kbd>
                     </Button>
@@ -133,8 +133,8 @@ export class DocumentSearch extends Component<DocumentSearchProps> {
                 <Dialog
                     ref={this.dialog}
                     className={`${styles.dialog} p-0 overflow-y-auto`}
-                    aria-label="搜索文档"
                     theme="light"
+                    aria-label="搜索文档"
                 >
                     {this.renderSearchForm()}
                     <div className="px-5 pb-5">

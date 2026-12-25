@@ -1,11 +1,8 @@
-'use client';
-
-import { Icon, MenuItem, Navbar } from 'idea-react';
 import { type FC, type ReactNode } from 'react';
 
 import { site } from '../../app/site';
-import styles from './Header.module.less';
 import { DropdownMenu } from './DropdownMenu';
+import { Icon, MenuItem, Navbar, NavbarBrand, NavbarNav } from './Navbar';
 
 export type DocumentLink = Record<'label' | 'href', string>;
 
@@ -30,7 +27,7 @@ export const DocumentHeader: FC<DocumentHeaderProps> = ({
     brand = site.title,
     repositoryHref = site.repository
 }) => (
-    <header className={`${styles.documentHeader} position-sticky top-0 z-fixed bg-primary`}>
+    <header className="position-sticky top-0 z-fixed bg-primary" style={{ minHeight: '4rem' }}>
         <a
             className="visually-hidden-focusable position-absolute top-0 start-0 bg-body p-4 z-fixed"
             href="#content"
@@ -44,20 +41,20 @@ export const DocumentHeader: FC<DocumentHeaderProps> = ({
             aria-label="主导航"
         >
             <div className="d-flex align-items-center gap-5 flex-shrink-0">
-                <a
-                    className="navbar-brand d-inline-flex fg-white fw-bold text-decoration-none"
+                <NavbarBrand
+                    className="d-inline-flex fg-white fw-bold text-decoration-none"
                     href={homeHref}
                     aria-label={`${brand}首页`}
                 >
                     {brand}
-                </a>
-                <div className="navbar-nav d-none lg:d-flex flex-row align-items-center gap-5">
+                </NavbarBrand>
+                <NavbarNav as="div" className="d-none lg:d-flex flex-row align-items-center gap-5">
                     {links.map(({ href, label }) => (
                         <a key={label} className="nav-link" href={href}>
                             {label}
                         </a>
                     ))}
-                </div>
+                </NavbarNav>
                 <div className="lg:d-none">
                     <DropdownMenu label="导航" toggleProps={{ className: 'fg-white' }}>
                         {links.map(({ href, label }) => (
@@ -71,7 +68,7 @@ export const DocumentHeader: FC<DocumentHeaderProps> = ({
             {search}
             <div className="d-flex align-items-center gap-5 ms-auto flex-shrink-0">
                 <a className="d-inline-flex fg-white" href={repositoryHref} aria-label="GitHub">
-                    <Icon name="github" aria-hidden="true" />
+                    <Icon name="github" />
                 </a>
                 {version && versions.length > 0 && (
                     <DropdownMenu

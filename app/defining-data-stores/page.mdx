@@ -11,9 +11,11 @@ hide_title: true
 本章是我们在 Mendix 使用 MobX 工作时，发现的一些构建大规模可维护项目的最佳实践。
 这一章是出于个人见解，你完全不必强行应用这些实践。有很多种使用 MobX 和 React 的方式，这里写出的仅仅只是其中一个。
 
-本章主要介绍一种不唐突的使用 MobX 的方式，它可以和已有的代码库或者经典的 MVC 模式配合得很好。或者，还有一种组织 stores 更专用的方式：使用 [mobx-state-tree](https://github.com/mobxjs/mobx-state-tree) 和 [mobx-keystone](https://mobx-keystone.js.org/)，它们都自带一些很酷的功能: 结构共享快照、action 中间件、JSON 补丁支持等等，开箱即用。
+本章主要介绍一种不唐突的使用 MobX 的方式，它可以和已有的代码库或者经典的 MVC 模式配合得很好。或者，还有一种组织 stores 更专用的方式：使用 [mobx-state-tree][1] 和 [mobx-keystone][2]，它们都自带一些很酷的功能: 结构共享快照、action 中间件、JSON 补丁支持等等，开箱即用。
 
-## Stores
+<a id="stores"></a>
+
+## Store
 
 Stores 可以在任何 Flux 架构中找到，并且可以和 MVC 模式中的 controllers 做类比。
 Stores 的主要职责是将 _逻辑（logic）_ 和 _状态(state)_ 从组件中移至一个可独立测试的单元，并能同时在前后端的 JavaScript 中使用。
@@ -70,7 +72,7 @@ Store 的职责:
 ### 领域 store 示例
 
 ```javascript
-import { makeAutoObservable, autorun, runInAction } from "mobx"
+import { makeAutoObservable, action } from "mobx"
 import uuid from "node-uuid"
 
 export class TodoStore {
@@ -92,12 +94,12 @@ export class TodoStore {
     // 从服务端拉取所有的 todo 数据
     loadTodos() {
         this.isLoading = true
-        this.transportLayer.fetchTodos().then(fetchedTodos => {
-            runInAction(() => {
+        this.transportLayer.fetchTodos().then(
+            action(fetchedTodos => {
                 fetchedTodos.forEach(json => this.updateTodoFromServer(json))
                 this.isLoading = false
             })
-        })
+        )
     }
 
     // 用来自服务器的信息更新一个 Todo。保证一个 Todo 只存在一次
@@ -126,7 +128,6 @@ export class TodoStore {
     // 一个 Todo 被删除了，就从客户端内存中清除掉
     removeTodo(todo) {
         this.todos.splice(this.todos.indexOf(todo), 1)
-        todo.dispose()
     }
 }
 
@@ -137,29 +138,24 @@ export class Todo {
     task = ""
     author = null // 引用一个 author 对象 (来自 authorStore)
     store = null
-    autoSave = true // 指示此对象的更改是否应提交到服务器
-    saveHandler = null // 为自动保存 Todo 的副作用提供的清理方法 (dispose)
-
     constructor(store, id = uuid.v4()) {
-        makeAutoObservable(this, {
-            id: false,
-            store: false,
-            autoSave: false,
-            saveHandler: false,
-            dispose: false
-        })
+        makeAutoObservable(this)
         this.store = store
         this.id = id
+    }
 
-        this.saveHandler = reaction(
-            () => this.asJson, // 观察在 JSON 中使用了的任何东西:
-            json => {
-                // 如果 autoSave 为 true, 把 json 发送到服务端
-                if (this.autoSave) {
-                    this.store.transportLayer.saveTodo(json)
-                }
-            }
-        )
+    setTask(task) {
+        this.task = task
+        this.save()
+    }
+
+    toggle() {
+        this.completed = !this.completed
+        this.save()
+    }
+
+    save() {
+        this.store.transportLayer.saveTodo(this.asJson)
     }
 
     // 在客户端和服务端中删除此 Todo
@@ -179,21 +175,16 @@ export class Todo {
 
     // 使用服务端信息更新此 Todo
     updateFromJson(json) {
-        this.autoSave = false // 确保变更不会保存到服务器
         this.completed = json.completed
         this.task = json.task
         this.author = this.store.authorStore.resolveAuthor(json.authorId)
-        this.autoSave = true
-    }
-
-    // 清理 observer
-    dispose() {
-        this.saveHandler()
     }
 }
 ```
 
-## UI stores
+<a id="ui-stores"></a>
+
+## UI Store
 
 _UI 状态 store_ 通常对应用来说非常具体，但一般也很简单。这类 store 通常没有太多的逻辑，但会存储大量关于 UI 的松散耦合的信息。
 这一点很棒，因为大多数应用在开发过程中会经常改变 UI 状态。
@@ -284,10 +275,13 @@ class TodoStore {
     rootStore
 
     constructor(rootStore) {
-        makeAutoObservable(this, { rootStore: false })
+        makeAutoObservable(this)
         this.rootStore = rootStore
     }
 }
 ```
 
 使用 React 时，root store 一般通过 React context 插入到组件树中。
+
+[1]: https://github.com/mobxjs/mobx-state-tree
+[2]: https://mobx-keystone.js.org/

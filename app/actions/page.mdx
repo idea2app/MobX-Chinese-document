@@ -17,13 +17,15 @@ hide_title: true
 
 所有的应用程序都有 actions。action 就是任意一段修改 state 的代码。原则上，actions 总会为了对一个事件做出响应而发生。例如，点击了一个按钮，一些输入被改变了，一个 websocket 消息被送达了，等等。 
 
-尽管 [`makeAutoObservable`](/observable-state/#makeautoobservable) 可以自动帮你声明一部分 actions，但是 MobX 还是要求你声明你的 actions。Actions 可以帮助你更好的组织你的代码并提供以下性能优势：
+尽管 [`makeAutoObservable`][1] 可以自动帮你声明一部分 actions，但是 MobX 还是要求你声明你的 actions。Actions 可以帮助你更好的组织你的代码并提供以下性能优势：
 
-1. 它们在 [transactions](/api/#transaction) 内部运行。任何可观察对象在最外层的 action 完成之前都不会被更新，这一点保证了在 action 完成之前，action 执行期间生成的中间值或不完整的值对应用程序的其余部分都是不可见的。
+1. 它们在 [transactions][2] 内部运行。最外层的 action 完成之前不会运行任何 reaction，这保证了 action 执行期间生成的中间值或不完整的值在 action 完成之前对应用程序的其余部分不可见。
 
 2. 默认情况下，不允许在 actions 之外改变 state。这有助于在代码中清楚地对状态更新发生的位置进行定位。
 
 `action` 注解应该仅用于会_修改_ state 的函数。派生其他信息（执行查询或者过滤数据）的函数_不应该_被标记为 actions，以便 MobX 可以对它们的调用进行跟踪。 带有 `action` 注解的成员是不可枚举的。
+
+<a id="examples"></a>
 
 ## 例子
 
@@ -36,7 +38,7 @@ import { makeObservable, observable, action } from "mobx"
 class Doubler {
     value = 0
 
-    constructor(value) {
+    constructor() {
         makeObservable(this, {
             value: observable,
             increment: action
@@ -74,7 +76,7 @@ import { makeAutoObservable } from "mobx"
 class Doubler {
     value = 0
 
-    constructor(value) {
+    constructor() {
         makeAutoObservable(this)
     }
 
@@ -93,7 +95,7 @@ import { makeObservable, observable, actionBound } from "mobx"
 class Doubler {
     value = 0
 
-    constructor(value) {
+    constructor() {
         makeObservable(this, {
             value: observable,
             increment: actionBound
@@ -156,7 +158,7 @@ const ResetButton = ({ formState }) => (
         onClick={action(e => {
             formState.resetPendingUploads()
             formState.resetValues()
-            e.stopPropagation()
+            e.preventDefault()
         })}
     >
         Reset form
@@ -171,9 +173,9 @@ const ResetButton = ({ formState }) => (
 
 
 
-actions 的另一个特征是它们是 [不可追踪](/api/#untracked) 的。当从副作用或者计算值（非常罕见）中调用 action 时，该 action 读取的可观察对象将不会算作该 derivation 的依赖项。
+actions 的另一个特征是它们是 [不可追踪][3] 的。当从副作用或者计算值（非常罕见）中调用 action 时，该 action 读取的可观察对象将不会算作该 derivation 的依赖项。
 
-`makeAutoObservable`，`extendObservable` 和 `observable` 使用一种特殊的 `action`， 叫做  `autoAction`，
+`makeAutoObservable`，`extendObservable` 和 `observable` 使用一种特殊的 `action`，叫做 [`autoAction`][4]，
 它会在运行时确定函数是 derivation 还是 action。
 
 </details>
@@ -187,7 +189,7 @@ actions 的另一个特征是它们是 [不可追踪](/api/#untracked) 的。当
 `actionBound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
 
 <details id="auto-bind">
-<summary>**提示：** 使用 `makeAutoObservable(o, {}, { autoBind: true })` 自动绑定所有的 actions 和 flows <a href="#avoid-bound" className="tip-anchor"></a></summary>
+<summary>**提示：** 使用 `makeAutoObservable(o, {}, { autoBind: true })` 自动绑定所有的 actions 和 flows <a href="#auto-bind" className="tip-anchor"></a></summary>
 
 
 
@@ -197,7 +199,7 @@ import { makeAutoObservable } from "mobx"
 class Doubler {
     value = 0
 
-    constructor(value) {
+    constructor() {
         makeAutoObservable(this, {}, { autoBind: true })
     }
 
@@ -222,7 +224,9 @@ class Doubler {
 -   `runInAction(fn)`
 
 使用这个工具函数来创建一个会被立即调用的临时 action。在异步进程中非常有用。
-请查看 [上面代码块](#例子) 中的实例。
+请查看 [上面代码块][5] 中的实例。
+
+<a id="asynchronous-actions"></a>
 
 ## 异步 actions
 
@@ -359,6 +363,7 @@ class Store {
             const filteredProjects = somePreprocessing(projects)
             this.state = "done"
             this.githubProjects = filteredProjects
+            return projects
         } catch (error) {
             this.state = "error"
         }
@@ -371,6 +376,8 @@ const projects = await flowResult(store.fetchProjects())
 
 
 
+<a id="using-flow-instead-of-async--await-"></a>
+
 ## 使用 flow 代替 async / await 🚀
 
 用法：
@@ -381,7 +388,7 @@ const projects = await flowResult(store.fetchProjects())
 
 `flow` 包装器是一个可选的 `async` / `await` 替代方案，它让 MobX action 使用起来更加容易。
 
-`flow` 将一个 [generator 函数](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator) 作为唯一输入。
+`flow` 将一个 [generator 函数][6] 作为唯一输入。
 在 generator 内部，你可以使用 yield 串联 Promise（使用 `yield somePromise` 代替 `await somePromise`）。
 flow 机制将会确保 generator 在 Promise resolve 之后继续运行或者抛出错误。
 
@@ -391,7 +398,7 @@ flow 机制将会确保 generator 在 Promise resolve 之后继续运行或者�
 2. 使用 `function *` 代替 `async`。
 3. 使用 `yield` 代替 `await`。
 
-以上 [`flow` + generator function](#异步-actions) 的示例展示了实际情况中的用法。
+以上 [`flow` + generator function][7] 的示例展示了实际情况中的用法。
 
 注意，使用 TypeScript 时才会需要 `flowResult` 函数。
 它会因为使用 `flow` 装饰了一个方法而把返回的 generator 包裹在 Promise 中。
@@ -402,7 +409,7 @@ flow 机制将会确保 generator 在 Promise resolve 之后继续运行或者�
 <details id="flow-plugin">
 <summary>**提示：** 使用构建插件编写 `async` / `await` 并自动生成 flows<a href="#flow-plugin" className="tip-anchor"></a></summary>
 
-[mobx-react-plugin](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin) 构建插件会在构建时将可观察类和对象中的 `async` 方法转换为 generator 方法，因此 `makeAutoObservable` 和 `flow` 注解会将它们视为 flow。你仍然可以编写并进行类型检查的普通 `async` / `await` 代码，无需在每个 `await` 之后调用 `runInAction`。
+[mobx-react-plugin][8] 构建插件会在构建时将可观察类和对象中的 `async` 方法转换为 generator 方法，因此 `makeAutoObservable` 和 `flow` 注解会将它们视为 flow。你仍然可以编写并进行类型检查的普通 `async` / `await` 代码，无需在每个 `await` 之后调用 `runInAction`。
 
 </details>
 
@@ -456,7 +463,7 @@ const projects = await store.fetchProjects()
 -   `flowBound` _（注解）_
 
 `flowBound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
-与 actions 一样，flows 默认可以使用 [`autoBind` 选项](#auto-bind)。
+与 actions 一样，flows 默认可以使用 [`autoBind` 选项][9]。
 
 ## 取消 flows 🚀
 
@@ -468,5 +475,16 @@ flow 的另一个好处就是它可以被取消。
 ## 禁用强制性 action 🚀
 
 默认情况下，MobX 6 和更高版本会要求您使用 action 来更改 state。
-然而，你可以配置 MobX 来禁用这个行为。查看 [`enforceActions`](/configuration/#enforceactions)。
+然而，你可以配置 MobX 来禁用这个行为。查看 [`enforceActions`][10]。
 例如，这在单元测试场景中非常有用，因为警告并不总是很有价值。
+
+[1]: /observable-state/#makeautoobservable
+[2]: /api/#transaction
+[3]: /api/#untracked
+[4]: /observable-state/#autoAction
+[5]: #例子
+[6]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator
+[7]: #异步-actions
+[8]: https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin
+[9]: #auto-bind
+[10]: /configuration/#enforceactions

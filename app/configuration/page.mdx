@@ -1,5 +1,5 @@
 ---
-title: Configuration
+title: 配置
 sidebar_label: 配置 🚀
 hide_title: true
 ---
@@ -14,7 +14,7 @@ hide_title: true
 
 ## Proxy 支持
 
-MobX 需要 [`Proxy` 支持](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)，才能使数组和普通对象变为可观察对象。
+MobX 需要 [`Proxy` 支持][1]，才能使数组和普通对象变为可观察对象。
 Proxy 能提供最佳性能，并确保在不同环境中的行为更加一致。
 
 MobX 7 不再包含旧版 ES5 回退实现，也不再支持 `configure({ useProxies })`。
@@ -22,11 +22,13 @@ MobX 7 不再包含旧版 ES5 回退实现，也不再支持 `configure({ usePro
 
 ## 装饰器支持
 
-开启装饰器支持(实验性功能)请查看 [Enabling decorators 🚀](/enabling-decorators/) 章节。
+开启装饰器支持(实验性功能)请查看 [Enabling decorators 🚀][2] 章节。
+
+<a id="linting-options"></a>
 
 ## 代码Lint选项
 
-为了帮助你更好地接受MobX所倡导的代码规范：严格地区分 `actions`，`state`以及`derivations`，当你的代码触发某些规则时，MobX可以在运行时对其进行"格式化"。
+为了帮助你更好地接受MobX所倡导的代码规范：严格地区分 `actions`，`state`以及`derivations`，MobX可以在运行时检查代码模式并提示潜在问题。
 请确保你的MobX代码规范尽可能严格，采取下面的设置并仔细阅读对应说明。
 
 ```typescript
@@ -46,15 +48,22 @@ configure({
 也有一些情况之下，你想要去除这些规则带来的警告（比如当你的代码包含于`runInAction`时），对于推荐规范来说这也是没问题的。
 不用过于死板。
 
+也请尝试我们的 [`eslint` 插件][3]。
+有些问题可以通过静态分析发现，另一些则只能在运行时检测。
+该插件旨在补充这些规则，而不是取代它们。
+其自动修复功能也有助于编写样板代码。
+
 #### `enforceActions`
 
-_enforceActions_ 配置的目的是让你不会忘记使用 [`action`](/actions/) 包裹事件处理函数。
+_enforceActions_ 配置的目的是让你不会忘记使用 [`action`][4] 包裹事件处理函数。
+
+当状态修改违反此设置时，MobX 会在开发构建中输出警告。警告不会阻止修改，但 [`intercept`][5] 处理函数仍然可以取消它。生产构建不会输出此警告。
 
 可供选择的配置:
 
--   `"observed"` (**默认值**): 可观察状态必须通过`actions`来修改。 这是默认选项，对于有一定复杂度的应用来说这是推荐的严格模式。
+-   `"observed"` (**默认值**): 在任何地方被观察的状态都必须通过 `actions` 来修改。对于有一定复杂度的应用来说这是推荐的严格模式。
 -   `"never"`: 状态可以在任何地方被修改。
--   `"always"`: 任何状态都能只能通过`actions`来修改，在实际开发中也包括新建状态。
+-   `"always"`: 任何状态都只能通过 `actions` 来修改，在实际开发中也包括新建状态。
 
 `"observed"`带来的好处是它允许你可以在`actions`外部创建可观察的对象然后自由地修改，即使这些对象还没有被使用。
 由于状态在原则上总是被一些事件处理函数所创建，并且事件处理函数总是要被另外一个函数再包一层，因此设置本字段为`always`是理论上最优的。但是，你大概率不会想在单元测试中使用它。
@@ -104,7 +113,7 @@ const clock = new Clock()
 
 #### `observableRequiresReaction: boolean`
 
-当未被观察对象以可观察方式访问时发出警告。
+当可观察对象在未被观察时被访问，就会发出警告。
 这可以帮助你检测是否在“MobX 上下文”中使用可观察对象。
 这是一个非常好的方式去发现被遗忘的`observer`包裹函数 ，比如在一个React组件中。此外它也会发现那些缺少可观察对象的`actions`。**默认值: `false`**
 
@@ -112,7 +121,7 @@ const clock = new Clock()
 configure({ observableRequiresReaction: true })
 ```
 
-**注意：** 在 React 19.2 及以上版本的开发模式中，此设置会产生大量警告，因为 React 会在任何 reaction 之外读取所有 props，以进行[性能追踪](https://react.dev/reference/dev-tools/react-performance-tracks#changed-props)。详见 [mobx#4607](https://github.com/mobxjs/mobx/issues/4607) 和 [react#35126](https://github.com/facebook/react/issues/35126)。
+**注意：** 在 React 19.2 及以上版本的开发模式中，此设置会产生大量警告，因为 React 会在任何 reaction 之外读取所有 props，以进行[性能追踪][6]。详见 [mobx#4607][7] 和 [react#35126][8]。
 
 #### `reactionRequiresObservable: boolean`
 
@@ -153,9 +162,9 @@ afterEach(() => {
 
 #### `safeDescriptors: boolean`
 
-MobX让某些字段不可枚举(**non-configurable** )或不可写(**non-writable**)来阻止你做一些不支持的可能会导致代码问题的行为。
+MobX让某些字段不可配置(**non-configurable**)或不可写(**non-writable**)来阻止你做一些不支持的可能会导致代码问题的行为。
 但是这也阻止了你测试中的**spying/mocking/stubbing**。
-`configure({ safeDescriptors: false })`这样设置可以禁用安全策略，使得所有对象都是可枚举(**configurable**)和可写的(**writable**)。
+`configure({ safeDescriptors: false })`这样设置可以禁用安全策略，使得所有字段都是可配置(**configurable**)和可写的(**writable**)。
 需要注意的是这个配置更改并不会影响已有的`observable`，仅针对配置过后被创建的`observable`。
 <span className="fg-danger">**使用须知**</span> 除非必要，在你的测试用例中请不要全局关闭这个配置，否则你将有面对错误情况的风险(明明代码有问题却通过了测试用例)。**默认值: `true`**
 
@@ -169,7 +178,7 @@ configure({ safeDescriptors: false })
 
 当有多个活跃的MobX实例在同一个运行环境时，分离MboX的全局状态。在同一个应用的同一个页面，如果你的页面使用了MobX，而且还包含了一个同样使用了MobX的第三方模块，这这种情况下本配置会非常有用。
 当你使用`configure({ isolateGlobalState: true })`时，第三方模块的可响应`reactivity`部分是自洽的不会影响外部。
-使用这个选项，如果有多个活跃的MobX实例同时存在，他们的内部状态是被共享的。这样的好处是，来自不同实例的`observable`可以共同使用，负面影响是你必须确保这些实例的MobX版本是一致的。**默认值: `false`**
+不使用这个选项时，如果有多个活跃的MobX实例同时存在，它们的内部状态是被共享的。这样的好处是，来自不同实例的`observable`可以共同使用，负面影响是你必须确保这些实例的MobX版本是一致的。**默认值: `false`**
 
 ```javascript
 configure({ isolateGlobalState: true })
@@ -189,3 +198,12 @@ configure({
     }
 })
 ```
+
+[1]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy
+[2]: /enabling-decorators/
+[3]: https://github.com/mobxjs/mobx/blob/main/packages/eslint-plugin-mobx/README.md
+[4]: /actions/
+[5]: /intercept-and-observe/
+[6]: https://react.dev/reference/dev-tools/react-performance-tracks#changed-props
+[7]: https://github.com/mobxjs/mobx/issues/4607
+[8]: https://github.com/facebook/react/issues/35126

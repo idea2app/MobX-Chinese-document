@@ -26,7 +26,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
         label={
             <>
                 {label}
-                <Icon name="chevron-expand" size={0.75} aria-hidden="true" />
+                <Icon name="chevron-expand" size={0.75} />
             </>
         }
     >

@@ -144,22 +144,17 @@ function renderItem(active: string | undefined, { label, slug, href }: NavLinkDa
     );
 }
 
-function renderGroup(active: string | undefined, { label, icon, items }: NavGroup, index: number) {
-    return (
-        <Stack
-            key={label}
-            className={classNames('py-2', index === 0 && 'md:pt-0 lg:pt-2')}
-        >
-            <strong className="d-flex align-items-center gap-1 fw-semibold">
-                <Icon name={icon} className="fg-primary" aria-hidden="true" />
-                {label}
-            </strong>
-            <Nav as="ul" className="mt-1" vertical>
-                {items.map(renderItem.bind(null, active))}
-            </Nav>
-        </Stack>
-    );
-}
+const renderGroup = (active: string | undefined, { label, icon, items }: NavGroup, index: number) => (
+    <Stack key={label} className={classNames('py-2', index === 0 && 'md:pt-0 lg:pt-2')}>
+        <strong className="d-flex align-items-center gap-1 fw-semibold">
+            <Icon name={icon} className="fg-primary" />
+            {label}
+        </strong>
+        <Nav as="ul" className="mt-1" vertical>
+            {items.map(renderItem.bind(null, active))}
+        </Nav>
+    </Stack>
+);
 
 export const Sidebar: FC<SidebarProps> = ({ active }) => (
     <nav

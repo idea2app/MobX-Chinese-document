@@ -18,9 +18,7 @@ export class DocumentSearchModel {
     }
 
     @action
-    finishLoad() {
-        this.loading = false;
-    }
+    finishLoad = () => (this.loading = false);
 
     @action
     async load() {
@@ -36,34 +34,19 @@ export class DocumentSearchModel {
                 throw new Error(`搜索索引加载失败（HTTP ${response.status}）。`);
 
             const feed = new DOMParser().parseFromString(await response.text(), 'application/xml');
-            const channel = feed.querySelector('rss[version="2.0"] > channel');
-
-            if (feed.querySelector('parsererror') || !channel)
-                throw new Error('搜索 RSS 格式无效。');
+            if (feed.querySelector('parsererror')) throw new Error('搜索 RSS 格式无效。');
 
             const base = new URL(this.indexUrl, location.href);
-            const entries = [...channel.querySelectorAll(':scope > item')].map(item => {
-                const title = item.querySelector(':scope > title')?.textContent;
-                const href = item.querySelector(':scope > link')?.textContent;
-                const description = item.querySelector(':scope > description')?.textContent;
-
-                if (!title?.trim() || !href?.trim() || description == null)
-                    throw new Error('搜索 RSS 包含无效条目。');
-
-                const url = new URL(href.trim(), base);
-
-                if (!['http:', 'https:'].includes(url.protocol))
-                    throw new Error('搜索 RSS 包含无效页面链接。');
-
+            const entries = [...feed.querySelectorAll('channel > item')].map(item => {
+                const title = item.querySelector('title')!.textContent!;
+                const href = item.querySelector('link')!.textContent!;
+                const description = item.querySelector('description')!.textContent!;
+                const url = new URL(href, base);
                 const { pathname, search, hash } = url;
 
                 return { title, href: `${pathname}${search}${hash}`, description };
             });
-            const searchableEntries = entries.filter(
-                ({ href }) => !href.split(/[?#]/, 1)[0].split('/').includes('examples')
-            );
-
-            this.setEntries(searchableEntries);
+            this.setEntries(entries);
         } catch (error) {
             runInAction(() => {
                 this.error = error instanceof Error ? error.message : String(error);

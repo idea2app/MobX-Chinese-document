@@ -1,4 +1,5 @@
 /** @jsxImportSource preact */
+/** @jsxRuntime automatic */
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { createProcessor } from '@mdx-js/mdx';
@@ -155,25 +156,26 @@ export const documentationSearch = (directory: string): Plugin => ({
     name: 'documentation-search',
     apply: 'serve',
     configureServer(server) {
-        server.middlewares.use((request, response, next) => {
+        server.middlewares.use(async (request, response, next) => {
             const pathname = request.url?.split('?')[0];
             const filename = (['rss.xml', 'sitemap.xml', 'robots.txt'] as const).find(
                 name => pathname === `${nextConfig.basePath || ''}/${name}`
             );
             if (!filename) return next();
 
-            void Array.fromAsync(searchIndex(directory))
-                .then(entries => {
-                    const protocol = server.config.server.https ? 'https' : 'http';
-                    const origin = `${protocol}://${request.headers.host}`;
-                    const resources = searchResources(entries, origin);
-                    const resource = resources[filename];
+            try {
+                const entries = await Array.fromAsync(searchIndex(directory));
+                const protocol = server.config.server.https ? 'https' : 'http';
+                const origin = `${protocol}://${request.headers.host}`;
+                const resources = searchResources(entries, origin);
+                const resource = resources[filename];
 
-                    response.setHeader('Content-Type', `${resource.type}; charset=utf-8`);
-                    response.setHeader('Cache-Control', 'no-store');
-                    response.end(resource.body);
-                })
-                .catch(next);
+                response.setHeader('Content-Type', `${resource.type}; charset=utf-8`);
+                response.setHeader('Cache-Control', 'no-store');
+                response.end(resource.body);
+            } catch (error) {
+                next(error);
+            }
         });
     }
 });

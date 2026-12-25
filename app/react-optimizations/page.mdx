@@ -8,7 +8,7 @@ hide_title: true
 
 # 优化React组件渲染 🚀
 
-MobX非常快, [通常比 Redux 更快](https://twitter.com/mweststrate/status/718444275239882753), 但本章节提供一些小贴士，以便充分利用 React 和 MobX。 请注意，大多数小贴士都适用于一般的 React，而非 MobX 特有的。
+MobX非常快, [通常比 Redux 更快][1], 但本章节提供一些小贴士，以便充分利用 React 和 MobX。 请注意，大多数小贴士都适用于一般的 React，而非 MobX 特有的。
 需要注意的是，虽然这些模式都很好, 但通常应用程序速度都足够快，即使您什么都没有做。
 
 仅当性能存在实际问题时才优先考虑！
@@ -61,7 +61,7 @@ const TodosView = observer(({ todos }) => (
 
 ## 不要使用数组的索引作为 key
 
-不用使用数组索引或者任何将来可能会改变的值作为 key 。如果需要的话为你的对象生成 ids。 还可以参见这篇 [博客](https://medium.com/@robinpokorny/index-as-a-key-is-an-anti-pattern-e0349aece318)。
+不用使用数组索引或者任何将来可能会改变的值作为 key 。如果需要的话为你的对象生成 ids。 还可以参见这篇 [博客][2]。
 
 ## 晚一点使用间接引用值
 
@@ -115,3 +115,6 @@ const MyComponent = ({ person, car }) => (
 )
 ```
 这种方式允许 `GenericNameDisplayer` 渲染任何名称的组件，你依然可以保持组件渲染在最低的限度。
+
+[1]: https://twitter.com/mweststrate/status/718444275239882753
+[2]: https://medium.com/@robinpokorny/index-as-a-key-is-an-anti-pattern-e0349aece318

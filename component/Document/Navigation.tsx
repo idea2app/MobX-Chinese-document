@@ -64,7 +64,7 @@ export class Navigation extends Component<PropsWithChildren> {
                 icon
                 onClick={this.showNavigation}
             >
-                <Icon name="list" aria-hidden="true" />
+                <Icon name="list" />
             </Button>
         );
 
@@ -81,7 +81,7 @@ export class Navigation extends Component<PropsWithChildren> {
                         aria-expanded={tocOpen}
                         onClick={this.showToc}
                     >
-                        <Icon name="list" aria-hidden="true" />
+                        <Icon name="list" />
                         本页目录…
                     </Button>
                 </div>

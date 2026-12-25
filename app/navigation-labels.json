@@ -49,7 +49,7 @@
     "refguide/observe": "拦截与观察",
     "refguide/on-become-observed": "创建惰性可观察对象",
     "refguide/set": "可观察集合（Set）",
-    "subclassing": "子类化",
+    "subclassing": "继承",
     "the-gist-of-mobx": "MobX 精要",
     "understanding-reactivity": "理解响应性"
 }

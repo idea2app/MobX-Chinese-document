@@ -8,20 +8,18 @@ hide_title: true
 
 # 创建一个自定义的 observables 🚀
 
-## Atoms （原子化设计）
-
 在某些情况下，您可能希望有更多的数据结构或其他东西(如流)，用于响应式计算。
-通过使用原子的概念来实现这一点非常简单。
+通过使用 **atom（原子）** 来实现这一点非常简单；MobX 在内部使用这个类实现所有可观察数据类型。
 可以使用Atoms向MobX发出信号，表示某些可观察数据源已经被观察到或已经更改，而MobX将在atom被使用或不再使用时，向atom发出信号。
 
 _**Tip**_:
 在许多情况下，你可以避免创造自己的Atoms，我们只需要创建一个普通的observable就行了，
-当MobX开始跟踪它（observable）时，[`onBecomeObserved`](/lazy-observables/)工具有相关提示
+当MobX开始跟踪它（observable）时，[`onBecomeObserved`][1]工具有相关提示
 
 下面的例子演示了如何创建一个名为‘Clock’的observable，它返回当前的日期-时间，然后可以在响应式函数中使用它。
 
 这个时钟只有在被观察到时，才会滴答作响。
-此示例演示了"Atom"类的完整 API。
+此示例演示了 `Atom` 类的完整 API。更多信息请参阅 [`createAtom`][2]。
 
 ```javascript
 import { createAtom, autorun } from "mobx"
@@ -87,3 +85,6 @@ const disposer = autorun(() => console.log(clock.getTime()))
 // 如果没有其他人使用同样的“clock”，它也会停止滴答作响。并且停止在控制的输出
 disposer()
 ```
+
+[1]: /lazy-observables/
+[2]: /api/#createatom

@@ -12,9 +12,9 @@ MobX 可在提供原生 `Proxy` 支持的浏览器和 Node.js 环境中运行。
 
 React 绑定有以下三种：
 
--   [mobx-react-lite](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-lite)：用于手动为组件添加响应式能力的工具。
--   [mobx-react-plugin](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin)：构建插件，可自动用 mobx-react-lite 的 `observer` 包装组件，并避免 [React Compiler](/react-compiler/) 编译这些组件。
--   [mobx-react](https://github.com/mobxjs/mobx/tree/main/packages/mobx-react)：支持 class 组件。
+-   [mobx-react-lite][1]：用于手动为组件添加响应式能力的工具。
+-   [mobx-react-plugin][2]：构建插件，可自动用 mobx-react-lite 的 `observer` 包装组件，并避免 [React Compiler][3] 编译这些组件。
+-   [mobx-react][4]：支持 class 组件。
 
 根据你的使用场景，在下面的命令中添加相应的绑定包：
 
@@ -31,7 +31,9 @@ React 绑定有以下三种：
 ## MobX 和装饰器
 
 你可以根据偏好选择是否使用装饰器。
-有关如何启用装饰器的更多信息，请参阅[启用装饰器](/enabling-decorators/)。
+有关如何启用装饰器的更多信息，请参阅[启用装饰器][5]。
+
+<a id="use-spec-compliant-transpilation-for-class-properties"></a>
 
 ## 对类属性使用符合规范的转译
 
@@ -61,7 +63,17 @@ if (!new (class { x })().hasOwnProperty("x")) throw new Error("转译器配置�
 
 ## 其他框架 / 平台上的 MobX
 
--   [MobX.dart](https://mobx.netlify.app/)：MobX 的 Flutter / Dart 实现
--   [lit-mobx](https://github.com/adobe/lit-mobx)：MobX 的 lit-element 适配
--   [mobx-angular](https://github.com/mobxjs/mobx-angular)：MobX 的 Angular 适配
--   [mobx-vue](https://github.com/mobxjs/mobx-vue)：MobX 的 Vue 适配
+-   [MobX.dart][6]：MobX 的 Flutter / Dart 实现
+-   [lit-mobx][7]：MobX 的 lit-element 适配
+-   [mobx-angular][8]：MobX 的 Angular 适配
+-   [mobx-vue][9]：MobX 的 Vue 适配
+
+[1]: https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-lite
+[2]: https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin
+[3]: /react-compiler/
+[4]: https://github.com/mobxjs/mobx/tree/main/packages/mobx-react
+[5]: /enabling-decorators/
+[6]: https://mobx.netlify.app/
+[7]: https://github.com/adobe/lit-mobx
+[8]: https://github.com/mobxjs/mobx-angular
+[9]: https://github.com/mobxjs/mobx-vue

@@ -8,11 +8,13 @@ hide_title: true
 
 # 拦截与观察（Intercept & Observe） 🚀
 
-_⚠️ **警告**: Intercept 和 Observe是低等级方法,，他们不应该被应用在正式的开发中。可以考虑使用 [reaction](/reactions/)，因为 `observe` 不遵循事务原则也不支持对深层级的对象变动的监听。这种方法是反面模式（anti-pattern）。如果你想使用 `observe`来获取新值和旧的值，请考虑优先使用[`reaction`](/reactions/#reaction)。 ⚠️_
+_⚠️ **警告**: Intercept 和 Observe是低等级方法,，他们不应该被应用在正式的开发中。可以考虑使用 [reaction][1]，因为 `observe` 不遵循事务原则也不支持对深层级的对象变动的监听。这种方法是反面模式（anti-pattern）。如果你想使用 `observe`来获取新值和旧的值，请考虑优先使用[`reaction`][2]。 ⚠️_
 
 `observe` 和 `intercept` 可以用来监视单个可被观察的对象的变化，但是它们 **_不适合_** 用来跟踪深层级的可观察对象。
 -   `intercept` 可用于在对象在发生变更之前进行拦截，从而做到验证修改，统一变更，取消变更(validating, normalizing or cancelling)。
 -   `observe` 允许你在数据发生更改后观察到更改。
+
+<a id="intercept"></a>
 
 ## 拦截（Intercept）
 
@@ -47,27 +49,29 @@ const disposer = intercept(theme, "backgroundColor", change => {
         return null
     }
     if (change.newValue.length === 6) {
-        // 增加忽略的修饰前缀 `#`。
+        // 补上缺失的 `#` 前缀。
         change.newValue = "#" + change.newValue
         return change
     }
     if (change.newValue.length === 7) {
-        // oh 这是一个被格式化好的颜色代码!
+        // 这是一个格式正确的颜色代码。
         return change
     }
     if (change.newValue.length > 10) {
         // 注销拦截。
         disposer()
     }
-    throw new Error("哦我的上帝啊，这看起来不像是一种颜色: " + change.newValue)
+    throw new Error("这看起来不像颜色: " + change.newValue)
 })
 ```
+
+<a id="observe"></a>
 
 ## 观察(Observe)
 
 方法声明: `observe(target, propertyName?, listener, invokeImmediately?)`
 
-_参阅上述声明, 请避免使用此API 并改用 [`reaction`](/reactions/#reaction) 。_
+_参阅上述声明, 请避免使用此API 并改用 [`reaction`][2] 。_
 
 -   `target`: 可被观察到的对象。
 -   `propertyName`: 可选参数，用于指定要观察的特定的对象属性。请注意，这里 `observe(user.name, listener)` 与 `observe(user, "name", listener)`有本质上的不同,
@@ -78,7 +82,7 @@ _参阅上述声明, 请避免使用此API 并改用 [`reaction`](/reactions/#re
 
 这个方法会返回一个`disposer` 函数，你可以调用这个方法来注销监听器。
 请注意，`transaction` 不会影响`observe`方法的工作。
-这意味着即使在事务内部，`observe`也会针对每个变更触发监听。因此，通常可以使用更健壮的和声明类型的 [`autorun`](/reactions/#autorun)替代`observe`方法。
+这意味着即使在事务内部，`observe`也会针对每个变更触发监听。因此，通常可以使用更健壮的和声明类型的 [`autorun`][3]替代`observe`方法。
 
 
 _`observe` 会在他们发生 **变更（mutations）** 时产生响应， `autorun` or `reaction` 会对 **新值（new values）** 产生时做出响应。 大多数情况下，这就足够了。_
@@ -110,7 +114,9 @@ const disposer2 = observe(person, "lastName", change => {
 })
 ```
 
-相关文章: [Object.observe已死，mobx.observe当立（Object.observe is dead. Long live mobx.observe）](https://medium.com/@mweststrate/object-observe-is-dead-long-live-mobservable-observe-ad96930140c5)
+相关文章: [Object.observe已死，mobx.observe当立（Object.observe is dead. Long live mobx.observe）][4]
+
+<a id="event-overview"></a>
 
 ## 事件概览 （Event overview）
 
@@ -150,3 +156,8 @@ const disposer2 = observe(person, "lastName", change => {
 |                              |            | oldValue     | 可观察的旧值                                                                                         |                            |                              |
 
 **注意:** 对象的 `update` 事件不会触发更新（computed），他们不是变更 (mutations)。但是可以通过使用指定`observe`监听特定属性来监听它们的改变：`observe(object, 'computedPropertyName', listener)`。
+
+[1]: /reactions/
+[2]: /reactions/#reaction
+[3]: /reactions/#autorun
+[4]: https://medium.com/@mweststrate/object-observe-is-dead-long-live-mobservable-observe-ad96930140c5

@@ -1,7 +1,6 @@
-import type { PropsWithChildren } from 'react';
+import type { FC, PropsWithChildren } from 'react';
 
 import { navigation, site } from '../../app/site';
-import { DocumentFooter } from './Footer';
 import { DocumentHeader } from './Header';
 import { Navigation } from './Navigation';
 import { DocumentSearch } from './Search';
@@ -9,14 +8,14 @@ import { Sidebar } from './Sidebar';
 import { Toc } from './Toc';
 import styles from './Frame.module.less';
 
-export const DocumentFrame = ({ children }: PropsWithChildren) => (
+export const DocumentFrame: FC<PropsWithChildren> = ({ children }) => (
     <>
         <DocumentHeader
             links={[...navigation, { label: '英文文档', href: site.english }]}
             search={<DocumentSearch indexUrl={site.searchIndex} />}
         />
 
-        <div className={`${styles.documentLayout} d-block md:d-grid`}>
+        <div className={`${styles.documentLayout} md:d-grid`}>
             <div className="d-none md:d-block ps-6 md:pt-11 lg:pt-0">
                 <Sidebar />
             </div>
@@ -39,7 +38,7 @@ export const DocumentFrame = ({ children }: PropsWithChildren) => (
             <Sidebar />
         </Navigation>
 
-        <DocumentFooter>
+        <footer className="py-6 px-7 border-top fg-3 fs-sm text-center">
             MobX 文档 ·{' '}
             <a className="fg-primary text-decoration-none" href={site.repository}>
                 GitHub
@@ -50,8 +49,8 @@ export const DocumentFrame = ({ children }: PropsWithChildren) => (
             </a>{' '}
             ·{' '}
             <a className="fg-primary text-decoration-none" href={site.translations}>
-                中文翻译源
+                中文文档源码
             </a>
-        </DocumentFooter>
+        </footer>
     </>
 );

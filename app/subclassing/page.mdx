@@ -1,14 +1,14 @@
 ---
-title: 使用子类
-sidebar_label: 使用子类
+title: 继承
+sidebar_label: 继承
 hide_title: true
 ---
 
 <script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
 
-# 使用子类
+# 继承
 
-对使用子类的支持有[一些限制](#limitations)。最值得注意的是，你只能**覆盖原型上的 actions/flows/computeds**，不能覆盖_[字段声明](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes#field_declarations)_。使用 `makeObservable` 时，要为子类中覆盖的方法/getter 使用 `override` 注解。使用现代装饰器时，则要在子类中重新装饰被覆盖的原型方法/getter。请尽量保持简单，并优先考虑组合而不是继承。
+对使用子类的支持有[一些限制][1]。最值得注意的是，你只能**覆盖原型上的 actions/flows/computeds**，不能覆盖_[字段声明][2]_。使用 `makeObservable` 时，要为子类中覆盖的方法/getter 使用 `override` 注解。使用现代装饰器时，则要在子类中重新装饰被覆盖的原型方法/getter。请尽量保持简单，并优先考虑组合而不是继承。
 
 ```javascript
 import { makeObservable, observable, computed, action, actionBound, flow, override } from "mobx"
@@ -133,19 +133,21 @@ class Child extends Parent {
 }
 ```
 
-## Limitations
+<a id="limitations"></a>
+
+## 局限性
 
 1. 只有定义在**原型**上的 `action`、`computed`、`flow`、`actionBound` 可以在子类中被**覆盖**。
-1. 不能在子类中重新注释字段（`override` 除外）。
+1. 不能在子类中重新注解字段（`override` 除外）。
 1. `makeAutoObservable` 不支持在子类中使用。
 1. 不支持扩展内置数据结构（ObservableMap, ObservableArray, 等）。
 1. 你不能在子类中给`makeObservable`提供不同选项。
 1. 你不能在单个继承链中混合使用注解/装饰器。
-1. [所有其他限制均在此适用](/observable-state/#limitations)。
+1. [所有其他限制均在此适用][3]。
 
 ### `TypeError: Cannot redefine property`
 
-如果你遇到这一错误, 你可能正在子类中**重新定义箭头函数**`x = () => {}`。 其不可行的原因是**一切被注释的**类字段都是**不可配置的**([详见限制](/observable-state/#limitations))。 你有以下这两个选择:
+如果你遇到这一错误, 你可能正在子类中**重新定义箭头函数**`x = () => {}`。 其不可行的原因是**一切带注解的**类字段都是**不可配置的**([详见限制][3])。 你有以下这两个选择:
 
 <details>
 <summary>1. 将函数移至原型并使用 `actionBound` 注解</summary>
@@ -179,7 +181,7 @@ class Child extends Parent {
 </details>
 
 <details>
-<summary>2. 移除`action`注释并手动将函数包装于action里：`x = action(() => {})`</summary>
+<summary>2. 移除`action`注解并手动将函数包装于action里：`x = action(() => {})`</summary>
 
 
 
@@ -190,7 +192,7 @@ class Parent {
     action = action(() => {})
 
     constructor() {
-        makeObservable(this, {}) // <-- 注释已被移除
+        makeObservable(this, {}) // <-- 注解已被移除
     }
 }
 class Child {
@@ -198,10 +200,13 @@ class Child {
 
     constructor() {
         super()
-        makeObservable(this, {}) // <-- 注释已被移除
+        makeObservable(this, {}) // <-- 注解已被移除
     }
 }
 ```
 
 </details>
 
+[1]: #limitations
+[2]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes#field_declarations
+[3]: /observable-state/#limitations

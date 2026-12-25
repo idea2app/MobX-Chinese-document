@@ -1,25 +1,25 @@
 ---
-title: Migrating to MobX 7
-sidebar_label: Migrating to MobX 7 🚀
+title: 迁移到 MobX 7
+sidebar_label: 迁移到 MobX 7 🚀
 hide_title: true
 ---
 
 <script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
 
-# Migrating to MobX 7 🚀
+# 迁移到 MobX 7 🚀
 
-MobX 7 is mostly a cleanup release. Most applications that already use MobX 6 idiomatically can upgrade with minimal changes.
+MobX 7 主要是一个清理性版本。大多数已经按照推荐方式使用 MobX 6 的应用，只需少量修改即可升级。
 
-## Updating React bindings
+## 更新 React 绑定
 
-MobX 7 keeps the React bindings split:
+MobX 7 仍将 React 绑定分为两个包：
 
--   `mobx-react-lite` supports function components and `forwardRef`.
--   `mobx-react` is a thin wrapper around `mobx-react-lite` that also supports class components and the `@observer` class decorator.
+-   `mobx-react-lite` 支持函数组件和 `forwardRef`。
+-   `mobx-react` 是 `mobx-react-lite` 的轻量封装，还支持类组件和 `@observer` 类装饰器。
 
-`mobx-react-lite` and `mobx-react` require React 18 or later.
+`mobx-react-lite` 和 `mobx-react` 要求 React 18 或更高版本。
 
-The public React binding surface has been reduced to the APIs that are still recommended:
+公开的 React 绑定仅保留仍推荐使用的 API：
 
 -   `observer`
 -   `Observer`
@@ -27,24 +27,24 @@ The public React binding surface has been reduced to the APIs that are still rec
 -   `enableStaticRendering`
 -   `isUsingStaticRendering`
 
-The following APIs have been removed:
+以下 API 已被移除：
 
-| Removed API                                                                                                | Replacement                                                                                                                           |
+| 已移除的 API                                                                                               | 替代方式                                                                                                                              |
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `disposeOnUnmount`                                                                                         | Dispose reactions in `componentWillUnmount`, or return a cleanup function from `useEffect`.                                           |
-| `PropTypes`                                                                                                | Use TypeScript or the regular `prop-types` package.                                                                                   |
-| `useLocalStore`                                                                                            | Use `useLocalObservable`.                                                                                                             |
-| `useAsObservableSource`                                                                                    | Store the values you need locally and synchronize them from props with `useEffect`.                                                   |
-| `useObserver`                                                                                              | Wrap the component in `observer`, or use the `<Observer>` component.                                                                  |
-| `useStaticRendering`                                                                                       | Use `enableStaticRendering`.                                                                                                          |
-| `observerBatching`, `isObserverBatched`, `batchingForReactDom`, `batchingOptOut`, `batchingForReactNative` | Remove these imports. React 18+ renderers handle batching automatically, and the React Native side-effect import is no longer needed. |
-| `Provider`, `inject`, `MobXProviderContext` from `mobx-react`                                              | Use `React.createContext` directly.                                                                                                   |
+| `disposeOnUnmount`                                                                                         | 在 `componentWillUnmount` 中清理 reaction，或从 `useEffect` 返回清理函数。                                                            |
+| `PropTypes`                                                                                                | 使用 TypeScript 或普通的 `prop-types` 包。                                                                                            |
+| `useLocalStore`                                                                                            | 使用 `useLocalObservable`。                                                                                                           |
+| `useAsObservableSource`                                                                                    | 在本地存储所需的值，并通过 `useEffect` 从 props 同步。                                                                                |
+| `useObserver`                                                                                              | 使用 `observer` 包裹组件，或使用 `<Observer>` 组件。                                                                                  |
+| `useStaticRendering`                                                                                       | 使用 `enableStaticRendering`。                                                                                                         |
+| `observerBatching`, `isObserverBatched`, `batchingForReactDom`, `batchingOptOut`, `batchingForReactNative` | 移除这些导入。React 18 及以上版本的渲染器会自动处理批量更新，也不再需要导入 React Native 副作用模块。                               |
+| `mobx-react` 中的 `Provider`、`inject`、`MobXProviderContext`                                              | 直接使用 `React.createContext`。                                                                                                      |
 
-## Migrating legacy decorators
+## 迁移旧版装饰器
 
-MobX 7 supports Stage 3 decorators only.
+MobX 7 仅支持 Stage 3 装饰器。
 
-To keep decorators, switch the class to Stage 3 decorator syntax: remove `makeObservable(this)` from decorated classes, drop its import when unused, and add `accessor` to observable fields.
+如果要继续使用装饰器，请将类改为 Stage 3 装饰器语法：从使用装饰器的类中移除 `makeObservable(this)`，不再需要时移除它的导入，并为可观察字段添加 `accessor`。
 
 ```diff
 -import { makeObservable, observable, computed, action } from "mobx"
@@ -72,12 +72,12 @@ class Todo {
 }
 ```
 
-Switch your compiler to modern decorators:
+将编译器切换到现代装饰器：
 
--   For TypeScript, use TypeScript 5 or later and disable or remove the `experimentalDecorators` flag.
--   For Babel, use `@babel/plugin-proposal-decorators` with the current Stage 3 configuration. See [Enabling decorators 🚀](/enabling-decorators/) for the exact compiler setup.
+-   TypeScript：使用 TypeScript 5 或更高版本，并禁用或移除 `experimentalDecorators` 选项。
+-   Babel：使用 `@babel/plugin-proposal-decorators` 和当前的 Stage 3 配置。有关具体的编译器配置，请参阅[启用装饰器 🚀][1]。
 
-If you don't want to keep decorators, remove them and pass an explicit annotation map to `makeObservable`:
+如果不想继续使用装饰器，请将其移除，并向 `makeObservable` 显式传入注解映射：
 
 ```javascript
 import { makeObservable, observable, computed, action } from "mobx"
@@ -105,11 +105,11 @@ class Todo {
 }
 ```
 
-## Replacing namespaced APIs
+## 替换命名空间 API
 
-Namespaced annotation and comparer properties have been replaced by named exports for better tree-shaking:
+为了更好地支持 tree-shaking，带命名空间的注解和比较器属性已替换为具名导出：
 
-| Removed API           | Replacement         |
+| 已移除的 API          | 替代方式            |
 | --------------------- | ------------------- |
 | `observable.ref`      | `observableRef`     |
 | `observable.shallow`  | `observableShallow` |
@@ -123,7 +123,7 @@ Namespaced annotation and comparer properties have been replaced by named export
 | `comparer.structural` | `compareStructural` |
 | `comparer.shallow`    | `compareShallow`    |
 
-Annotation map:
+注解映射：
 
 ```diff
 -import { action, comparer, computed, flow, makeObservable, observable } from "mobx"
@@ -143,7 +143,7 @@ Annotation map:
  })
 ```
 
-Decorator:
+装饰器：
 
 ```diff
 -import { action, comparer, computed, flow, observable } from "mobx"
@@ -175,7 +175,7 @@ Decorator:
  }
 ```
 
-Old structural boolean options should use `equals` explicitly:
+旧版的结构比较布尔选项应改为显式使用 `equals`：
 
 ```diff
 -computed(() => value, { compareStructural: true })
@@ -185,11 +185,11 @@ Old structural boolean options should use `equals` explicitly:
 +reaction(() => value, effect, { equals: compareStructural })
 ```
 
-## Proxy support is required
+## 必须支持 Proxy
 
-MobX 7 requires native Proxy support and no longer includes the ES5 fallback implementation.
+MobX 7 要求原生支持 Proxy，不再包含 ES5 回退实现。
 
-Remove `useProxies` from `configure` calls:
+从 `configure` 调用中移除 `useProxies`：
 
 ```diff
  import { configure } from "mobx"
@@ -200,16 +200,16 @@ Remove `useProxies` from `configure` calls:
  })
 ```
 
-Also remove `{ proxy: false }` from `observable`, `observable.object` and `observable.array` options:
+同时从 `observable`、`observable.object` 和 `observable.array` 的选项中移除 `{ proxy: false }`：
 
 ```diff
 -const todos = observable.object({}, {}, { proxy: false })
 +const todos = observable.object({})
 ```
 
-## Removed `trace`
+## 已移除的 `trace`
 
-The `trace` API has been removed. For debugging reactivity, use [`getDependencyTree`](/api/#getdependencytree), [`getObserverTree`](/api/#getobservertree), [`spy`](/analyzing-reactivity/#spy), the MobX developer tools, or packages such as `mobx-log`.
+`trace` API 已被移除。要调试响应性，请使用 [`getDependencyTree`][2]、[`getObserverTree`][3]、[`spy`][4]、MobX 开发者工具或 `mobx-log` 等包。
 
 ```javascript
 import { autorun, getDependencyTree } from "mobx"
@@ -221,11 +221,11 @@ const disposer = autorun(() => {
 console.log(getDependencyTree(disposer))
 ```
 
-## Replacing `Provider` and `inject`
+## 替换 `Provider` 和 `inject`
 
-`Provider` and `inject` were removed. Use React context directly. Keep the context value stable and mutate the observable store instead of replacing the provider value.
+`Provider` 和 `inject` 已被移除。请直接使用 React context。保持 context 的值稳定，通过修改可观察 store 更新状态，而不是替换 provider 的值。
 
-Before:
+修改前：
 
 ```javascript
 import { Provider, inject, observer } from "mobx-react"
@@ -242,7 +242,7 @@ const App = ({ userStore }) => (
 )
 ```
 
-After, using a function component:
+修改后，使用函数组件：
 
 ```javascript
 import React, { createContext, useContext } from "react"
@@ -274,7 +274,7 @@ const App = () => (
 )
 ```
 
-After, using a class component:
+修改后，使用类组件：
 
 ```javascript
 import React from "react"
@@ -293,3 +293,8 @@ class UserName extends React.Component {
 
 const ObservedUserName = observer(UserName)
 ```
+
+[1]: /enabling-decorators/
+[2]: /api/#getdependencytree
+[3]: /api/#getobservertree
+[4]: /analyzing-reactivity/#spy
