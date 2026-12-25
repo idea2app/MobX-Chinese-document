@@ -120,18 +120,21 @@ export class DocumentSearch extends Component<DocumentSearchProps> {
     render() {
         return (
             <>
-                <Button
-                    className="order-3 lg:order-0 w-100 lg:w-auto flex-grow-1 min-w-0 d-flex align-items-center gap-3 rounded-7 border bg-1 fg-2 px-4 py-3 text-sm text-start"
-                    onClick={this.open}
-                >
-                    <Icon name="search" aria-hidden="true" />
-                    <span>搜索文档…</span>
-                    <kbd className="ms-auto text-xs">Ctrl K</kbd>
-                </Button>
+                <div className="color-scheme-light order-3 lg:order-0 w-100 lg:w-auto flex-grow-1 min-w-0">
+                    <Button
+                        className="w-100 d-flex align-items-center gap-3 rounded-7 border bg-1 fg-2 px-4 py-3 text-sm text-start"
+                        onClick={this.open}
+                    >
+                        <Icon name="search" aria-hidden="true" />
+                        <span>搜索文档…</span>
+                        <kbd className="ms-auto text-xs">Ctrl K</kbd>
+                    </Button>
+                </div>
                 <Dialog
                     ref={this.dialog}
                     className={`${styles.dialog} p-0 overflow-y-auto`}
                     aria-label="搜索文档"
+                    theme="light"
                 >
                     {this.renderSearchForm()}
                     <div className="px-5 pb-5">

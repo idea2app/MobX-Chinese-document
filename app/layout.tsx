@@ -23,6 +23,10 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
                 />
                 <link
                     rel="stylesheet"
+                    href="https://unpkg.com/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
+                />
+                <link
+                    rel="stylesheet"
                     href="https://unpkg.com/idea-react@3.0.0-rc.8/dist/style.css"
                 />
                 <link

@@ -144,9 +144,12 @@ function renderItem(active: string | undefined, { label, slug, href }: NavLinkDa
     );
 }
 
-function renderGroup(active: string | undefined, { label, icon, items }: NavGroup) {
+function renderGroup(active: string | undefined, { label, icon, items }: NavGroup, index: number) {
     return (
-        <Stack key={label} className="py-2">
+        <Stack
+            key={label}
+            className={classNames('py-2', index === 0 && 'md:pt-0 lg:pt-2')}
+        >
             <strong className="d-flex align-items-center gap-1 fw-semibold">
                 <Icon name={icon} className="fg-primary" aria-hidden="true" />
                 {label}

@@ -56,6 +56,8 @@ export class Navigation extends Component<PropsWithChildren> {
         const navigationToggle = (
             <Button
                 size="sm"
+                variant="solid"
+                theme="inverse"
                 aria-label="打开文档导航"
                 aria-controls="documentation-navigation-drawer"
                 aria-expanded={navigationOpen}

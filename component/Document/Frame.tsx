@@ -17,7 +17,7 @@ export const DocumentFrame = ({ children }: PropsWithChildren) => (
         />
 
         <div className={`${styles.documentLayout} d-block md:d-grid`}>
-            <div className="d-none md:d-block ps-6">
+            <div className="d-none md:d-block ps-6 md:pt-11 lg:pt-0">
                 <Sidebar />
             </div>
             <main
