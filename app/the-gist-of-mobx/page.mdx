@@ -208,7 +208,7 @@ _MobX对在执行跟踪函数期间读取的任何现有可观察属性作出响
 Mobx 使用单向数据流，利用 _action_ 改变 _state_ ，进而更新所有受影响的 _view_
 
 
-![Action, State, View](/assets/action-state-view.png)
+![Action, State, View](https://mobx.js.org/assets/action-state-view.png)
 
 1. 所有的 _derivations_ 将在 _state_ 改变时**自动且原子化地更新**。因此不可能观察中间值。
 2. 所有的 _derivations_ 默认将会**同步**更新，这意味着 _action_ 可以在 _state_ 改变 之后安全的直接获得 computed 值。

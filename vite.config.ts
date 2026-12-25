@@ -3,7 +3,6 @@ import { fileURLToPath } from 'node:url';
 import mdx from '@mdx-js/rollup';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
-import swc from 'unplugin-swc';
 import vinext from 'vinext';
 import { defineConfig, perEnvironmentPlugin } from 'vite';
 
@@ -26,10 +25,6 @@ export default defineConfig({
             });
 
             return { name: '@mdx-js/rollup', transform };
-        }),
-        swc.vite({
-            jsc: { transform: { react: { runtime: 'automatic' } } },
-            tsconfigFile: false
         }),
         vinext()
     ]

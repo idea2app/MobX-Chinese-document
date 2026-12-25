@@ -1,6 +1,19 @@
 import type { ComponentProps } from 'react';
 
 const defaultComponents = {
+    h1: ({ className, ...props }: ComponentProps<'h1'>) => (
+        <h1
+            className={[
+                'd-flex',
+                'w-100',
+                'justify-content-start',
+                className
+            ]
+                .filter(Boolean)
+                .join(' ')}
+            {...props}
+        />
+    ),
     a: ({ href, ...props }: ComponentProps<'a'>) => (
         <a
             href={href}

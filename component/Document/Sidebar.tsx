@@ -1,4 +1,5 @@
 import localizedLabels from '../../app/navigation-labels.json';
+import styles from './Sidebar.module.less';
 
 const groups = [
     {
@@ -92,7 +93,10 @@ const labelFor = (path: string) =>
 
 export function Sidebar() {
     return (
-        <aside className="document-sidebar" aria-label="Documentation navigation">
+        <aside
+            className={styles.documentSidebar}
+            aria-label="Documentation navigation"
+        >
             <section>
                 <h2>MobX</h2>
                 <ul>

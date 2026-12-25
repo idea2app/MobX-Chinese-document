@@ -34,7 +34,7 @@ Autorun 通过在*响应式上下文*运行 `effect` 来工作。在给定的函
 一旦函数执行完毕，MobX 将收集并订阅所有被读取过的可观察对象，并等待其中任意一个再次发生改变。
 一旦有改变发生，`autorun` 将会再次触发，重复整个过程。
 
-![autorun](/assets/autorun.png)
+![autorun](https://mobx.js.org/assets/autorun.png)
 
 这就是下面的示例的工作方式。
 

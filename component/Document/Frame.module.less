@@ -1,0 +1,18 @@
+.documentLayout {
+    display: grid;
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    min-height: calc(100vh - 8rem);
+
+    .documentContent {
+        width: min(100%, 70rem);
+        padding: 2.5rem clamp(1.5rem, 5vw, 5rem);
+    }
+
+    @media (max-width: 760px) {
+        display: block;
+
+        .documentContent {
+            padding: 1.5rem 1.25rem;
+        }
+    }
+}

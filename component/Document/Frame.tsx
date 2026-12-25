@@ -4,14 +4,17 @@ import { site } from '../../app/site';
 import { DocumentFooter } from './Footer';
 import { DocumentHeader } from './Header';
 import { Sidebar } from './Sidebar';
+import styles from './Frame.module.less';
 
 export function DocumentFrame({ children }: PropsWithChildren) {
     return (
         <>
             <DocumentHeader />
-            <div className="document-layout">
+            <div className={styles.documentLayout}>
                 <Sidebar />
-                <main className="document-content markdown-body">{children}</main>
+                <main className={`${styles.documentContent} markdown-body`}>
+                    {children}
+                </main>
             </div>
             <DocumentFooter>
                 MobX 文档 ·{' '}
