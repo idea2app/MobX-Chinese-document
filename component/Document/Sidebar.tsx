@@ -80,22 +80,22 @@ export const documentGroups: NavGroup[] = [
     icon: 'boxes',
     items: [
       {
-        ...pages(['extensions/mobx-restful'])[0],
+        ...pages(['ecosystem/mobx-restful'])[0],
         children: pages([
-          'extensions/mobx-restful/strapi',
-          'extensions/mobx-restful/supabase',
-          'extensions/mobx-restful/mobx-github',
-          'extensions/mobx-restful/mobx-lark',
-          'extensions/mobx-restful/mobx-usa-congress'
+          'ecosystem/mobx-restful/strapi',
+          'ecosystem/mobx-restful/supabase',
+          'ecosystem/mobx-restful/mobx-github',
+          'ecosystem/mobx-restful/mobx-lark',
+          'ecosystem/mobx-restful/mobx-usa-congress'
         ])
       },
       ...pages([
-        'extensions/mobx-restful-migrator',
-        'extensions/mobx-downloader',
-        'extensions/mobx-react-helper',
-        'extensions/mobx-vue-helper',
-        'extensions/mobx-i18n',
-        'extensions/ui-and-templates'
+        'ecosystem/mobx-restful-migrator',
+        'ecosystem/mobx-downloader',
+        'ecosystem/mobx-react-helper',
+        'ecosystem/mobx-vue-helper',
+        'ecosystem/mobx-i18n',
+        'ecosystem/ui-and-templates'
       ])
     ]
   }
