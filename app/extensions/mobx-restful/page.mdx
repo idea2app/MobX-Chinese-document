@@ -37,7 +37,8 @@ npm install koajax mobx mobx-restful
 {
   "compilerOptions": {
     "target": "ES6",
-    "moduleResolution": "Node",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "useDefineForClassFields": true,
     "experimentalDecorators": false,
     "jsx": "react-jsx"
@@ -208,6 +209,83 @@ export class MultipleRepository extends Stream<Repository>(RepositoryModel) {
 export default new MultipleRepository();
 ```
 
+### `@toggle()` 异步状态
+
+`@toggle()` 会在异步操作执行期间更新布尔值或数值属性。布尔值会在操作开始时设为 `true`，并在操作结束时重置为 `false`；数值属性则会在开始时递增、完成时递减，因此可以统计并发操作数。
+
+```typescript
+import { BaseModel, toggle } from 'mobx-restful';
+
+class SearchModel extends BaseModel {
+  @toggle('downloading')
+  search = async (url: string) => fetch(url);
+}
+```
+
+它支持异步方法和实例函数字段，包括箭头函数。被装饰的 `latest` 字段会保留自身及其返回 Promise 的 `cancel()` 方法。
+
+### 用 Web API `@toggleNotification()`
+
+`@toggleNotification()` 会在异步操作开始时请求浏览器通知权限。获得授权后，它会显示通知，并在操作结束时关闭通知。参数可以是消息字符串，也可以是接收模型实例并返回消息的函数。
+
+```typescript
+import { BaseModel, toggleNotification } from 'mobx-restful';
+
+class DownloadModel extends BaseModel {
+  @toggleNotification('Downloading')
+  download = (url: string) => fetch(url);
+}
+```
+
+它支持异步方法和实例函数字段，包括箭头函数。被装饰的 `latest` 字段会保留自身及其返回 Promise 的 `cancel()` 方法。
+
+### 最新异步操作
+
+`latest` 的设计灵感来自 [Redux-Saga 的 `takeLatest`][11]，它会将生成器包装为 MobX flow。每次调用都会取消同一包装函数的上一次调用，避免较早的结果覆盖最新状态。
+
+```typescript
+import { observable } from 'mobx';
+import { latest, waitFor } from 'mobx-restful';
+
+class SearchModel {
+  @observable accessor result = '';
+
+  search = latest(function* (this: SearchModel, request: Promise<string>) {
+    const result = yield* waitFor(request);
+
+    return (this.result = result);
+  });
+}
+```
+
+`yield* waitFor(promise)` 会推断 Promise 解析值的 TypeScript 类型。
+
+返回的 Promise 带有 MobX 的 `cancel()` 方法。取消调用会以 `FlowCancellationError` 拒绝；处理预期中的取消时，可使用 MobX 的 `isFlowCancellationError`，也可以用 `ignoreFlowCancellation(promise)` 仅忽略该错误，同时保留成功结果和其它错误。取消会运行生成器的 `finally` 块并阻止其继续正常执行，但不会中止普通底层 Promise，也不会等待异步清理完成。每个包装器只跟踪自身的调用；将其定义为实例字段可隔离不同模型实例。
+
+调用 `method.cancel()` 可以取消当前调用而不启动新调用。如果多个互相独立的操作还需要共享重置能力，可以使用 `latestScope`：
+
+```typescript
+import { latestScope } from 'mobx-restful';
+
+class SessionModel {
+  private readonly tasks = latestScope();
+
+  restore = this.tasks.wrap(function* (this: SessionModel) {
+    return yield restoreSession();
+  });
+
+  signIn = this.tasks.wrap(function* (this: SessionModel) {
+    return yield signIn();
+  });
+
+  reset() {
+    this.tasks.cancel();
+  }
+}
+```
+
+调用某个作用域函数只会取消该函数自身的上一次调用；取消作用域则会取消当时仍在执行的所有调用，清理过程中启动的新任务不在其中。若在生成器同步执行期间请求取消，取消会在生成器下一次 `yield` 或 `return` 时生效。在 `finally` 中修改共享状态的代码仍应检查当前任务是否有效。
+
 ### 数据持久化
 
 `@persist()` 和 `restore()` 函数提供了一种声明式方式，可将数据保存到 [IndexedDB][8] 并从中恢复，例如以下用法：
@@ -357,16 +435,17 @@ export class PartyGiftPage extends HTMLElement {
 
 ## 限制
 
-- [ ] [Mixin 缺少 `abstract` 提示][11]
+- [ ] [Mixin 缺少 `abstract` 提示][12]
 
 [1]: https://mobx.js.org/
 [2]: https://github.com/tc39/proposal-decorators
 [3]: https://en.wikipedia.org/wiki/Representational_state_transfer
 [4]: https://libraries.io/npm/mobx-restful
 [5]: https://github.com/idea2app/MobX-RESTful/actions/workflows/main.yml
-[6]: https://www.npmjs.com/package/mobx-restful
+[6]: https://npm.im/mobx-restful
 [7]: https://github.com/EasyWebApp/WebCell
 [8]: https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API
 [9]: ./mobx-downloader/
 [10]: https://github.com/EasyWebApp/cell-router
-[11]: https://github.com/microsoft/TypeScript/issues/39752#issuecomment-1239810720
+[11]: https://redux-saga.js.org/docs/api/#takelatestpattern-saga-args
+[12]: https://github.com/microsoft/TypeScript/issues/39752#issuecomment-1239810720

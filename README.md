@@ -4,18 +4,18 @@
 
 _简单，可扩展的状态管理_
 
-[![npm version](https://badge.fury.io/js/mobx.svg)](https://badge.fury.io/js/mobx)
-[![OpenCollective](https://opencollective.com/mobx/backers/badge.svg)](https://mobx.js.org/backers-sponsors.html#backers)
-[![OpenCollective](https://opencollective.com/mobx/sponsors/badge.svg)](https://mobx.js.org/backers-sponsors.html#sponsors)
+[![npm version](https://badge.fury.io/js/mobx.svg)][1]
+[![OpenCollective](https://opencollective.com/mobx/backers/badge.svg)][2]
+[![OpenCollective](https://opencollective.com/mobx/sponsors/badge.svg)][3]
 
-[![Discuss on Github](https://img.shields.io/badge/discuss%20on-GitHub-orange)](https://github.com/mobxjs/mobx/discussions)
-[![View changelog](https://img.shields.io/badge/changelogs.xyz-Explore%20Changelog-brightgreen)](https://changelogs.xyz/mobx)
+[![Discuss on Github](https://img.shields.io/badge/discuss%20on-GitHub-orange)][4]
+[![View changelog](https://img.shields.io/badge/changelogs.xyz-Explore%20Changelog-brightgreen)][5]
 
 ---
 
 ## 关于本站
 
-[MobX 中文文档站][1]基于 [mobxjs/zh.mobx.js.org][2] 的官方中文文档构建，并按本站的路由、导航、搜索和 RSS 功能适配。生态扩展文档则依据各项目 README 翻译，并收录 MobX UI 库、组件和工程模板。
+[MobX 中文文档站][6]基于 [mobxjs/zh.mobx.js.org][7] 的官方中文文档构建，并按本站的路由、导航、搜索和 RSS 功能适配。生态扩展文档则依据各项目 README 翻译，并收录 MobX UI 库、组件和工程模板。
 
 ### 中文文档翻译计划
 
@@ -23,7 +23,7 @@ MobX 是一款广泛使用的状态管理库。本项目以 MobX 官方中文翻
 
 ### 翻译贡献者
 
-> Mobxjs Team衷心感谢以下参与文档翻译的同学(排名不分先后
+> MobX.js team 衷心感谢以下参与文档翻译的同学（排名不分先后）
 
 <table>
   <tr>
@@ -86,7 +86,7 @@ MobX 是一款广泛使用的状态管理库。本项目以 MobX 官方中文翻
 
 #### 翻译前确认
 
-核心文档请先对照 [MobX 官方中文文档][2]；生态扩展文档请以对应项目的 README 为准，保留代码示例和章节结构并逐段翻译。
+核心文档请先对照 [MobX 官方中文文档][7]；生态扩展文档请以对应项目的 README 为准，保留代码示例和章节结构并逐段翻译。
 
 #### 快速参与翻译
 
@@ -112,10 +112,14 @@ pnpm build
 pnpm start
 ```
 
-### 上游 README 许可
+### 上游许可
 
-本文件基于 [mobxjs/zh.mobx.js.org 的 README][3] 适配，遵循其 MIT 许可。
+本项目衍生于 [mobxjs/zh.mobx.js.org][7]，遵循其 MIT 许可。
 
-[1]: https://zh.mobx.js.org/
-[2]: https://github.com/mobxjs/zh.mobx.js.org
-[3]: https://github.com/mobxjs/zh.mobx.js.org/blob/main/README.md
+[1]: https://badge.fury.io/js/mobx
+[2]: https://mobx.js.org/backers-sponsors.html#backers
+[3]: https://mobx.js.org/backers-sponsors.html#sponsors
+[4]: https://github.com/mobxjs/mobx/discussions
+[5]: https://changelogs.xyz/mobx
+[6]: https://zh.mobx.js.org/
+[7]: https://github.com/mobxjs/zh.mobx.js.org

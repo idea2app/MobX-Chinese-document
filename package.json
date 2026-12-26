@@ -9,7 +9,7 @@
     "classnames": "^2.5.1",
     "idea-react": "3.0.0-rc.8",
     "lit": "^3.3.3",
-    "mobx": "^7.1.8",
+    "mobx": "^7.1.9",
     "mobx-react": "^10.0.4",
     "preact": "^11.3.0",
     "preact-render-to-string": "^6.8.4",
