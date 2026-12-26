@@ -30,7 +30,7 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
           rel="stylesheet"
           href="https://unpkg.com/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css"
         />
-        <link rel="stylesheet" href="https://unpkg.com/idea-react@3.0.0-rc.8/dist/style.css" />
+        <link rel="stylesheet" href="https://unpkg.com/idea-react@3.0.0-rc.9/dist/style.css" />
         <link
           rel="stylesheet"
           href="https://unpkg.com/github-markdown-css@5.8.1/github-markdown-light.css"

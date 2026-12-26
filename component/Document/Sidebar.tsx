@@ -115,7 +115,7 @@ function renderItem(
   const current = active === slug;
 
   return (
-    <NavItem key={slug || 'overview'}>
+    <NavItem key={slug || 'overview'} className={children?.length ? 'flex-column' : undefined}>
       <NavLink
         className={classNames(
           'border-0 text-wrap py-1 justify-content-start',
@@ -128,7 +128,7 @@ function renderItem(
         {label}
       </NavLink>
       {children?.length ? (
-        <Nav as="ul" className="mt-1 ms-3 border-start" vertical>
+        <Nav as="ul" className="mt-1 ms-6 border-start" vertical>
           {children.map(item => renderItem(active, item, depth + 1))}
         </Nav>
       ) : null}

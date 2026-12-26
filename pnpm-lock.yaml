@@ -236,12 +236,15 @@ importers:
       '@khmyznikov/pwa-install':
         specifier: ^0.7.0
         version: 0.7.0(@types/dom-chromium-installation-events@101.0.4)(@types/web-app-manifest@1.0.9)(lit@3.3.3)
+      '@shikijs/langs':
+        specifier: ^4.8.2
+        version: 4.8.2
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
       idea-react:
-        specifier: 3.0.0-rc.8
-        version: 3.0.0-rc.8(mobx-react@10.0.4(mobx@7.1.9)(react@19.3.1))(mobx@7.1.9)(react-dom@19.3.1(react@19.3.1))(react-element-to-jsx-string@18.0.0(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
+        specifier: 3.0.0-rc.9
+        version: 3.0.0-rc.9(mobx-react@10.0.4(mobx@7.1.9)(react@19.3.1))(mobx@7.1.9)(react-dom@19.3.1(react@19.3.1))(react-element-to-jsx-string@18.0.0(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1))(react@19.3.1)(typescript@7.1.2)
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -1528,13 +1531,16 @@ packages:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
     engines: {node: '>=0.10.0'}
 
+  idb-keyval@6.3.0:
+    resolution: {integrity: sha512-um+2dgAWmYsu615EXpWVwSmapJhON0G43t3Ka/EVaohzPQXSMqKEqeDK/oIW3Ow+BXaF2PvSc+oBTFp793A5Ow==}
+
   idb@8.0.3:
     resolution: {integrity: sha512-LtwtVyVYO5BqRvcsKuB2iUMnHwPVByPCXFXOpuU96IZPPoPN6xjOGxZQ74pgSVVLQWtUOYgyeL4GE98BY5D3wg==}
 
-  idea-react@3.0.0-rc.8:
-    resolution: {integrity: sha512-wbNd+C89AQhd5HzmYojN3670vSl9RuMPbVssAcS7dD3CX3ay65tNHHjBrB+bCqkPOtNiEenusO5az5U8Gfixfw==}
+  idea-react@3.0.0-rc.9:
+    resolution: {integrity: sha512-VASCVrbN75DUWvKC7jRhAYEftehZM/e7uMyQUZhLaDX4GM9jWtuosBsmXdG0vnPAUiE0+gHhEN/fGWArT988lQ==}
     peerDependencies:
-      mobx: '>=6'
+      mobx: '>=6.11'
       mobx-react: '>=9'
       react: '>=16'
       react-dom: '>=16.4.2'
@@ -1591,6 +1597,12 @@ packages:
 
   js-tokens@10.0.3:
     resolution: {integrity: sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==}
+
+  koajax@3.3.4:
+    resolution: {integrity: sha512-GHMha5vjOK8m5Avx2kJNGQinxSxTnd/jtCnZKqRslQkUCFVzz/41Wox4W5SbkPDWSJMCYxRuRQZRZYDvaScjrw==}
+    peerDependencies:
+      core-js: '>=3'
+      jsdom: '>=21'
 
   kolorist@1.8.0:
     resolution: {integrity: sha512-Y+60/zizpJ3HRH8DCss+q95yr6145JXZo46OTpFvDZWLfRCE4qChOyk1b26nMaNpfHHgxagk9dXT5OP0Tfe+dQ==}
@@ -1937,6 +1949,11 @@ packages:
     peerDependencies:
       mobx: ^7.0.0
       react: ^18 || ^19
+
+  mobx-restful@2.2.0:
+    resolution: {integrity: sha512-glkdMOvIbqtLL4qT/Z8j/5+u0KGx6+eG8cBnlJhPaJFO7Zc1kyVBb9MSKVHEgeWRUhpRl1nfMrWd8mvfDzkQJA==}
+    peerDependencies:
+      mobx: '>=6.11'
 
   mobx@7.1.9:
     resolution: {integrity: sha512-c9XsyGbVX+NOni1sofdqPkdve9b6/BgZ+d+t/IobgjKpNFaEgjQ1x4xJeIpsmtMRc43dCZs6WemvNxz4p2Drhg==}
@@ -2421,6 +2438,10 @@ packages:
     peerDependenciesMeta:
       vite:
         optional: true
+
+  web-streams-polyfill@4.5.1:
+    resolution: {integrity: sha512-pFmV/G8K9uKW3I3xx3vqpKYLBer7K1wZej5uU66zhtjzG1bfE6e+OHNxhmGb9UsXe+geX4/lndxJDgs7wbYO9g==}
+    engines: {node: '>= 8'}
 
   web-utility@4.8.4:
     resolution: {integrity: sha512-iqY3jXy03IY6NHqIwxS/uSuPJoxSlrwUU3PHmMIPFVptY2ZbjW5tjPonCSxnq3q7IS8jXOKiqEMNj6zAm5x1nA==}
@@ -3415,9 +3436,11 @@ snapshots:
       safer-buffer: 2.1.2
     optional: true
 
+  idb-keyval@6.3.0: {}
+
   idb@8.0.3: {}
 
-  idea-react@3.0.0-rc.8(mobx-react@10.0.4(mobx@7.1.9)(react@19.3.1))(mobx@7.1.9)(react-dom@19.3.1(react@19.3.1))(react-element-to-jsx-string@18.0.0(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1))(react@19.3.1)(typescript@7.1.2):
+  idea-react@3.0.0-rc.9(mobx-react@10.0.4(mobx@7.1.9)(react@19.3.1))(mobx@7.1.9)(react-dom@19.3.1(react@19.3.1))(react-element-to-jsx-string@18.0.0(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1))(react@19.3.1)(typescript@7.1.2):
     dependencies:
       '@floating-ui/dom': 1.8.1
       '@shikijs/langs': 4.8.2
@@ -3431,6 +3454,7 @@ snapshots:
       mobx: 7.1.9
       mobx-react: 10.0.4(mobx@7.1.9)(react@19.3.1)
       mobx-react-helper: 0.5.4(mobx@7.1.9)(react@19.3.1)(typescript@7.1.2)
+      mobx-restful: 2.2.0(mobx@7.1.9)(typescript@7.1.2)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       react-element-to-jsx-string: 18.0.0(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)
@@ -3439,7 +3463,9 @@ snapshots:
       vanilla-calendar-pro: 3.4.3
       web-utility: 4.8.4(typescript@7.1.2)
     transitivePeerDependencies:
+      - core-js
       - element-internals-polyfill
+      - jsdom
       - typescript
 
   inapp-spy@5.0.10: {}
@@ -3478,6 +3504,16 @@ snapshots:
       '@swc/helpers': 0.5.24
 
   js-tokens@10.0.3: {}
+
+  koajax@3.3.4(typescript@7.1.2):
+    dependencies:
+      '@swc/helpers': 0.5.24
+      regenerator-runtime: 0.14.1
+      web-streams-polyfill: 4.5.1
+      web-utility: 4.8.4(typescript@7.1.2)
+    transitivePeerDependencies:
+      - element-internals-polyfill
+      - typescript
 
   kolorist@1.8.0: {}
 
@@ -4100,6 +4136,20 @@ snapshots:
       mobx-react-lite: 5.1.4(mobx@7.1.9)(react@19.3.1)
       react: 19.3.1
 
+  mobx-restful@2.2.0(mobx@7.1.9)(typescript@7.1.2):
+    dependencies:
+      '@swc/helpers': 0.5.24
+      idb-keyval: 6.3.0
+      koajax: 3.3.4(typescript@7.1.2)
+      mobx: 7.1.9
+      regenerator-runtime: 0.14.1
+      web-utility: 4.8.4(typescript@7.1.2)
+    transitivePeerDependencies:
+      - core-js
+      - element-internals-polyfill
+      - jsdom
+      - typescript
+
   mobx@7.1.9: {}
 
   ms@2.1.3: {}
@@ -4689,6 +4739,8 @@ snapshots:
   vitefu@1.1.4(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(less@4.9.1)(tsx@4.23.16)(yaml@2.9.1)):
     optionalDependencies:
       vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(less@4.9.1)(tsx@4.23.16)(yaml@2.9.1)
+
+  web-streams-polyfill@4.5.1: {}
 
   web-utility@4.8.4(typescript@7.1.2):
     dependencies:
