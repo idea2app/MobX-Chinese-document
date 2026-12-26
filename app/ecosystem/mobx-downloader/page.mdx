@@ -1,0 +1,235 @@
+---
+title: MobX-downloader
+sidebar_label: MobX-downloader
+hide_title: true
+---
+
+# MobX-downloader
+
+由 [MobX][1] 驱动的浏览器端文件下载 SDK。
+
+[![MobX 兼容性](https://img.shields.io/badge/Compatible-1?logo=mobx&label=MobX%206%2F7)][1]
+[![NPM 依赖](https://img.shields.io/librariesio/github/idea2app/MobX-downloader.svg)][2]
+[![CI 与 CD](https://github.com/idea2app/MobX-downloader/actions/workflows/main.yml/badge.svg)][3]
+
+[![NPM](https://nodei.co/npm/mobx-downloader.png?downloads=true&downloadRank=true&stars=true)][4]
+
+## 用法
+
+### 安装
+
+```shell
+npm i mobx-downloader
+```
+
+#### ESM 问题
+
+如果遇到 ESM 问题，可以在 `package.json` 中添加以下配置：
+
+```json
+{
+    "resolutions": {
+        "native-file-system-adapter": "npm:@tech_query/native-file-system-adapter@^3.1.0"
+    }
+}
+```
+
+然后使用 [Yarn][5] 或 [PNPM][6] 安装项目。
+
+### `tsconfig.json`
+
+```json
+{
+    "compilerOptions": {
+        "target": "ES6",
+        "moduleResolution": "Node",
+        "useDefineForClassFields": true,
+        "experimentalDecorators": false,
+        "jsx": "react-jsx"
+    }
+}
+```
+
+### `model/Downloader.ts`
+
+```javascript
+import { Downloader } from 'mobx-downloader';
+import { githubClient, RepositoryModel } from 'mobx-github';
+
+const GithubToken = process.env.GITHUB_TOKEN;
+
+githubClient.use(({ request }, next) => {
+    if (GithubToken)
+        request.headers = {
+            ...request.headers,
+            Authorization: `Bearer ${GithubToken}`
+        };
+    return next();
+});
+
+export const repositoryStore = new RepositoryModel('idea2app');
+export const downloader = new Downloader();
+```
+
+### `component/Downloader.tsx`
+
+源码：[组件源码][7]
+
+```tsx
+import {
+    Button,
+    Card,
+    CardFooter,
+    CardTitle,
+    Icon,
+    Progress
+} from 'idea-react';
+import { DownloadTask } from 'mobx-downloader';
+import { observer } from 'mobx-react';
+import { FC } from 'react';
+
+import { downloader } from '../model/service';
+import { t } from '../model/Translation';
+
+export const DTCard: FC<{ task: DownloadTask }> = observer(({ task }) => (
+    <Card body>
+        <CardTitle>{task.name}</CardTitle>
+        <Progress
+                striped={task.percent < 100}
+                animated={task.executing}
+                value={task.percent}
+        >
+            {task.percent}%
+        </Progress>
+        <CardFooter className="d-flex justify-content-between align-items-center">
+            <small>
+                {task.loadedSize.toShortString()} /{' '}
+                {task.totalSize.toShortString()}
+            </small>
+            <div className="d-flex gap-3">
+                {task.percent < 100 &&
+                    (task.executing ? (
+                        <Button
+                            icon
+                            variant="solid"
+                            theme="warning"
+                            size="sm"
+                            aria-label={t('pause')}
+                            onClick={() => task.pause()}
+                        >
+                            <Icon name="pause" />
+                        </Button>
+                    ) : (
+                        <Button
+                            icon
+                            variant="solid"
+                            theme="success"
+                            size="sm"
+                            aria-label={t('resume')}
+                            onClick={() => task.start()}
+                        >
+                            <Icon name="play" />
+                        </Button>
+                    ))}
+                <Button
+                    icon
+                    variant="solid"
+                    theme="danger"
+                    size="sm"
+                    aria-label={t('delete')}
+                    disabled={task.executing}
+                    onClick={() => downloader.destroyTask(task.name)}
+                >
+                    <Icon name="trash" />
+                </Button>
+            </div>
+        </CardFooter>
+    </Card>
+));
+
+export const Downloader: FC = observer(() => (
+    <ol className="list-unstyled d-flex flex-column gap-3">
+        {downloader.tasks.map(task => (
+            <li key={task.id}>
+                <DTCard task={task} />
+            </li>
+        ))}
+    </ol>
+));
+```
+
+### `page/Downloader.tsx`
+
+源码：[页面源码][8]
+
+```tsx
+import {
+    Button,
+    Container,
+    Form,
+    FormControl,
+    FormFloatingLabel,
+    FormLabel,
+    Icon
+} from 'idea-react';
+import { textJoin } from 'mobx-i18n';
+import { observer } from 'mobx-react';
+import { FC, SubmitEvent } from 'react';
+import { formToJSON } from 'web-utility';
+
+import { Downloader } from '../component/Downloader';
+import { downloader } from '../model/service';
+import { t } from '../model/Translation';
+
+const addTask = async (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const { path } = formToJSON(form);
+
+    await downloader
+        .createTask(path as string)
+        .start({ chunkSize: 1024 ** 2 / 2 });
+
+    form.reset();
+};
+
+export const DownloaderPage: FC = observer(() => (
+    <Container>
+        <h1 className="my-4">{textJoin(t('downloader'), t('examples'))}</h1>
+
+        <Form
+            className="d-flex align-items-center gap-3 mb-3"
+            onSubmit={addTask}
+        >
+            <FormFloatingLabel className="flex-fill">
+                <FormLabel plain htmlFor="download-url">
+                    URL
+                </FormLabel>
+                <FormControl
+                    id="download-url"
+                    placeholder="URL"
+                    type="url"
+                    name="path"
+                    required
+                />
+            </FormFloatingLabel>
+
+            <Button type="submit" icon variant="solid" aria-label={t('create')}>
+                <Icon name="plus" />
+            </Button>
+        </Form>
+
+        <Downloader />
+    </Container>
+));
+```
+
+[1]: https://mobx.js.org/
+[2]: https://libraries.io/npm/mobx-downloader
+[3]: https://github.com/idea2app/MobX-downloader/actions/workflows/main.yml
+[4]: https://npm.im/mobx-downloader/
+[5]: https://yarnpkg.com/
+[6]: https://pnpm.io/
+[7]: https://github.com/idea2app/React-MobX-Bootstrap-ts/blob/master/src/component/Downloader.tsx
+[8]: https://github.com/idea2app/React-MobX-Bootstrap-ts/blob/master/src/page/Downloader.tsx

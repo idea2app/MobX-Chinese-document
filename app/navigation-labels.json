@@ -25,5 +25,17 @@
   "reactions": "副作用（Reactions） 🚀",
   "subclassing": "继承",
   "the-gist-of-mobx": "MobX 精要",
-  "understanding-reactivity": "理解响应性"
+  "understanding-reactivity": "理解响应性",
+  "ecosystem/mobx-restful": "MobX-RESTful",
+  "ecosystem/mobx-restful/strapi": "Strapi v4/5",
+  "ecosystem/mobx-restful/supabase": "Supabase（PostgREST）",
+  "ecosystem/mobx-restful/mobx-github": "MobX-GitHub",
+  "ecosystem/mobx-restful/mobx-lark": "MobX-Lark",
+  "ecosystem/mobx-restful/mobx-usa-congress": "MobX-USA-Congress",
+  "ecosystem/mobx-restful-migrator": "MobX-RESTful-migrator",
+  "ecosystem/mobx-downloader": "MobX-downloader",
+  "ecosystem/mobx-i18n": "MobX-i18n",
+  "ecosystem/mobx-react-helper": "MobX-React-helper",
+  "ecosystem/mobx-vue-helper": "MobX-Vue-helper",
+  "ecosystem/ui-and-templates": "UI 与模板"
 }

@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import mdx from '@mdx-js/rollup';
+import { serwist } from '@serwist/vite';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import vinext from 'vinext';
@@ -19,7 +20,7 @@ const MDX = perEnvironmentPlugin('@mdx-js/rollup', ({ config }) => {
   return { name: '@mdx-js/rollup', transform };
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '@document/MDXComponents': fileURLToPath(
@@ -30,6 +31,15 @@ export default defineConfig({
   plugins: [
     documentationSearch(fileURLToPath(new URL('./app/', import.meta.url))),
     { ...MDX, enforce: 'pre' },
-    vinext()
+    vinext(),
+    serwist({
+      swSrc: 'service-worker.ts',
+      swDest: 'client/sw.js',
+      swUrl: '/sw.js',
+      globDirectory: 'dist/client',
+      injectionPoint: 'self.__SW_MANIFEST',
+      rollupFormat: 'iife',
+      disable: mode !== 'production'
+    })
   ]
-});
+}));

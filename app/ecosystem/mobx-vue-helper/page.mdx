@@ -1,0 +1,178 @@
+---
+title: MobX-Vue-helper
+sidebar_label: MobX-Vue-helper
+hide_title: true
+---
+
+# MobX-Vue-helper
+
+为 Vue 3 组件提供 MobX 类与 [JSX 辅助工具][1]，在类组件与函数组件中实现 MobX 状态管理的无缝集成。
+
+[![NPM 发布](https://github.com/idea2app/MobX-Vue-helper/actions/workflows/publish.yml/badge.svg)][2]
+[![NPM](https://img.shields.io/npm/v/mobx-vue-helper.svg)][3]
+[![许可证：LGPL v2.1](https://img.shields.io/badge/License-LGPL%20v2.1-blue.svg)][4]
+
+## 功能
+
+- 🎯 **通用支持**：同时适用于 `class` 和 `function` 组件
+- 🔄 **自动响应性**：自动追踪 MobX 可观察状态的变化并作出响应
+- ⚡ **Reaction 装饰器**：使用 `@reaction()` 装饰器声明可观察值变化时执行的副作用
+- 🎨 **TypeScript 优先**：提供完整的 TypeScript 支持和类型定义
+- 🚀 **易于使用**：简单的 `@observer` 装饰器 API，类似 `mobx-react`
+- 💪 **兼容 Vue 3**：为 Vue 3 构建，并支持组合式 API
+
+## 安装
+
+```bash
+npm install mobx mobx-vue-helper vue-facing-decorator
+```
+
+## 用法
+
+### 类组件
+
+```tsx
+import { Vue, Component, toNative } from 'vue-facing-decorator';
+import { observer } from 'mobx-vue-helper';
+
+import counterStore from './models/Counter';
+
+@Component
+@observer
+class MyMobX extends Vue {
+  render() {
+    return <button onClick={() => counterStore.increment()}>Count: {counterStore.count}</button>;
+  }
+}
+export default toNative(MyMobX);
+```
+
+### 函数组件
+
+```tsx
+import { observer } from 'mobx-vue-helper';
+
+import counterStore from './models/Counter';
+
+export const MyMobX = observer(() => (
+  <button onClick={() => counterStore.increment()}>Count: {counterStore.count}</button>
+));
+```
+
+### MobX Store 示例
+
+```tsx
+import { observable } from 'mobx';
+
+export class CounterStore {
+  @observable
+  accessor count = 0;
+
+  increment() {
+    this.count++;
+  }
+
+  decrement() {
+    this.count--;
+  }
+}
+export default new CounterStore();
+```
+
+### 使用 `@reaction()` 装饰器
+
+`@reaction()` 装饰器用于定义副作用；当指定的可观察值发生变化时，副作用就会执行。它基于 MobX 的 [`reaction()`][5]。
+
+```tsx
+import { Vue, Component, toNative } from 'vue-facing-decorator';
+import { observer, reaction } from 'mobx-vue-helper';
+
+import counterStore from './models/Counter';
+
+@Component
+@observer
+class MyComponent extends Vue {
+  // count 发生变化时会调用此方法
+  @reaction(() => counterStore.count)
+  handleCountChange(newValue: number, oldValue: number) {
+    console.log(`Count changed from ${oldValue} to ${newValue}`);
+  }
+
+  render() {
+    return <button onClick={() => counterStore.increment()}>Count: {counterStore.count}</button>;
+  }
+}
+export default toNative(MyComponent);
+```
+
+**注意**：`@reaction()` 装饰器应与类上的 `@observer` 装饰器搭配使用。组件卸载时会自动释放 Reaction。
+
+## 工作原理
+
+`@observer` 装饰器会使用 `mobx-vue-lite` 中的 MobX `<Observer />` 组件包装组件的渲染函数。这样，渲染期间访问的可观察值会被自动追踪；被追踪的值发生变化时，组件会重新渲染。
+
+- **对于类组件**：装饰器通过类继承扩展原始组件，包装 `render()` 方法并管理 MobX Reaction 的生命周期。
+- **对于函数组件**：包装器会创建一个带有 setup 函数的 Vue 组件，用于包装函数组件。
+
+`@reaction()` 装饰器可以直接在类方法上定义 MobX Reaction。这些 Reaction 会在组件挂载时自动初始化，并在组件卸载时释放。
+
+### 限制
+
+由于 Vue 3 与 `vue-facing-decorator` 的实现依赖 `Proxy` API，而 MobX 6+ 与 [ES Decorator stage-3][6] 依赖 `accessor` 属性（其内部使用了[私有字段][7]），两者配合使用时会抛出错误。因此，我们无法像 React 和 WebCell 那样[直接在类组件字段上添加 `@observable`][8]。
+
+你需要创建单独的 Store 类，在其中定义带有 `@observable` 的属性，然后在 Vue 类组件中使用该 Store：
+
+```tsx
+import { Vue, Component, toNative } from 'vue-facing-decorator';
+import { observable } from 'mobx';
+import { observer } from 'mobx-vue-helper';
+
+class State {
+  @observable
+  accessor count = 0;
+
+  increment() {
+    this.count++;
+  }
+
+  decrement() {
+    this.count--;
+  }
+}
+const state = new State();
+
+@Component
+@observer
+class MyMobX extends Vue {
+  render() {
+    return <button onClick={() => state.increment()}>Count: {state.count}</button>;
+  }
+}
+export default toNative(MyMobX);
+```
+
+## 依赖要求
+
+- TypeScript 5.x
+- Vue 3.x
+- MobX 6.x
+- Vue-facing-decorator 4.x
+
+## 致谢
+
+此软件包属于 [idea2app][9] 生态系统，灵感来自 `mobx-react` 的 observer 模式。
+
+## 相关项目
+
+1. https://github.com/idea2app/MobX-React-helper
+2. https://github.com/idea2app/Vue-MobX-Prime-ts
+
+[1]: https://vuejs.org/guide/extras/render-function#jsx-tsx
+[2]: https://github.com/idea2app/MobX-Vue-helper/actions/workflows/publish.yml
+[3]: https://www.npmjs.com/package/mobx-vue-helper
+[4]: https://www.gnu.org/licenses/lgpl-2.1
+[5]: https://mobx.js.org/reactions.html#reaction
+[6]: https://github.com/tc39/proposal-decorators
+[7]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements
+[8]: https://github.com/EasyWebApp/WebCell/blob/main/guide/Migrating.md#react-style-state-has-been-totally-dropped
+[9]: https://idea2.app

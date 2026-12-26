@@ -1,5 +1,6 @@
 'use client';
 
+import csv from '@shikijs/langs/csv';
 import {
   type ComponentProps,
   type FC,
@@ -9,9 +10,11 @@ import {
 } from 'react';
 import reactElementToJSXString from 'react-element-to-jsx-string';
 
-import { Card, CodeBlock } from 'idea-react';
+import { Card, CodeBlock, highlighter } from 'idea-react';
 
 import styles from './Example.module.less';
+
+highlighter.loadLanguageSync(csv);
 
 const CLIENT_REFERENCE_TAG = Symbol.for('react.client.reference');
 const WRAPPED_TAGS = new Set([Symbol.for('react.memo'), Symbol.for('react.forward_ref')]);

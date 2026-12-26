@@ -1,0 +1,178 @@
+---
+title: MobX-Lark
+sidebar_label: MobX-Lark
+hide_title: true
+---
+
+# MobX-Lark
+
+基于 [MobX-RESTful][3] 的 [飞书/Lark API][2] 非官方 [TypeScript][1] SDK。
+
+[![MobX 兼容性](https://img.shields.io/badge/Compatible-1?logo=mobx&label=MobX%206%2F7)][4]
+[![NPM 依赖](https://img.shields.io/librariesio/github/idea2app/MobX-Lark.svg)][5]
+[![CI 与 CD](https://github.com/idea2app/MobX-Lark/actions/workflows/main.yml/badge.svg)][6]
+
+[![NPM](https://nodei.co/npm/mobx-lark.png?downloads=true&downloadRank=true&stars=true)][7]
+
+## 版本
+
+| SemVer | 分支 | 状态 | ES 装饰器 | MobX |
+| :--------: | :------: | :----------: | :----------: | :---------: |
+| `>=2` | `main` | ✅ 开发中 | stage-3 | `>=6.11` |
+| `>=0.8 <2` | `main` | ❌ 已弃用 | stage-2 | `>=4 <6.11` |
+| `<0.8` | `master` | ❌ 已弃用 | | |
+
+## 用法
+
+- [示例](https://github.com/idea2app/MobX-Lark/blob/main/test/index.spec.ts)
+    - [电子表格示例](https://idea2app.feishu.cn/wiki/RQXiwdDvtiPz6HkokTqcVDZWnhg)
+    - [BI 表格示例](https://idea2app.feishu.cn/wiki/Jzqbwv4biiY1Ckkqf95cS97Ynig)
+- [API 文档](https://idea2app.github.io/MobX-Lark/)
+
+### 1. 初始化飞书应用
+
+#### 用户访问令牌（前端）
+
+```ts
+import { LarkApp } from 'mobx-lark';
+import { parseCookie } from 'web-utility';
+
+const { token } = parseCookie();
+
+export const larkApp = new LarkApp({
+    id: process.env.LARK_APP_ID,
+    accessToken: token // 或通过其他方式获取 OAuth 令牌
+});
+```
+
+##### Next.js 的 OAuth 中间件
+
+1. [初始化](https://github.com/idea2app/Lark-Next-Bootstrap-ts/blob/afa51fad3b16e598bf3b10010b2dc47405b016a3/pages/api/Lark/core.ts#L40-L48)
+
+2. 页面路由中的用法：
+
+    ```ts
+    import { compose } from 'next-ssr-middleware';
+
+    import { larkOAuth2 } from '../utility/lark';
+
+    export const getServerSideProps = compose(larkOAuth2);
+    ```
+
+#### 租户访问令牌（后端）
+
+```ts
+import { LarkApp } from 'mobx-lark';
+
+export const larkApp = new LarkApp({
+    id: process.env.LARK_APP_ID,
+    secret: process.env.LARK_APP_SECRET
+});
+```
+
+### 2. 定义模型
+
+例如，我们使用 BI 表格作为数据库：
+
+```ts
+import { BiDataQueryOptions, BiDataTable, TableCellValue } from 'mobx-lark';
+
+import { larkClient } from '../utility/lark';
+import { LarkBaseId } from '../configuration';
+
+export type Client = Record<
+    'id' | 'name' | 'type' | 'partnership' | 'image' | 'summary' | 'address',
+    TableCellValue
+>;
+
+const CLIENT_TABLE = process.env.NEXT_PUBLIC_CLIENT_TABLE!;
+
+export class ClientModel extends BiDataTable<Client>() {
+    client = lark.client;
+
+    queryOptions: BiDataQueryOptions = { text_field_as_array: false };
+
+    keyMap = { name: '名称', type: '类型' } as const;
+
+    constructor(appId = LarkBaseId, tableId = CLIENT_TABLE) {
+        super(appId, tableId);
+    }
+}
+```
+
+### 3. 查询数据
+
+以下以 Next.js 页面路由为例：
+
+```tsx
+import { FC } from 'react';
+
+import { lark } from '../utility/lark';
+import { Client, ClientModel } from '../models/Client';
+
+export const getServerSideProps = async () => {
+    await lark.getAccessToken();
+
+    const clientStore = new ClientModel();
+
+    const fullList = await clientStore.getAll();
+
+    return { props: { fullList } };
+};
+
+const ClientIndexPage: FC<{ fullList: Client[] }> = ({ fullList }) => (
+    <main>
+        <h1>客户列表</h1>
+        <ol>
+            {fullList.map(({ id, name }) => (
+                <li key={id}>{name}</li>
+            ))}
+        </ol>
+    </main>
+);
+
+export default ClientIndexPage;
+```
+
+### 4. 渲染文档
+
+```ts
+import { writeFile } from 'fs/promises';
+import { DocumentModel, renderBlocks } from 'mobx-lark';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import { lark } from '../utility/lark';
+
+class MyDocumentModel extends DocumentModel {
+    client = lark.client;
+}
+const documentStore = new MyDocumentModel('idea2app.feishu.cn');
+
+const blocks = await documentStore.getOneBlocks('a_docx_token');
+
+const markup = renderToStaticMarkup(renderBlocks(blocks));
+
+await writeFile('document.html', markup);
+```
+
+## 脚手架
+
+1. https://github.com/idea2app/Lark-Next-Bootstrap-ts
+2. https://github.com/idea2app/Lark-Next-Shadcn-ts
+
+## 使用案例
+
+1. [idea2app 网站](https://github.com/idea2app/idea2app.github.io/tree/main/models)
+2. [Open-Source-Bazaar 网站](https://github.com/Open-Source-Bazaar/Open-Source-Bazaar.github.io/tree/main/models)
+
+## 相关项目
+
+- Lark 客户端 API：https://github.com/idea2app/Lark-client-API
+
+[1]: https://www.typescriptlang.org/
+[2]: https://open.feishu.cn/
+[3]: https://github.com/idea2app/MobX-RESTful
+[4]: https://mobx.js.org/
+[5]: https://libraries.io/npm/mobx-lark
+[6]: https://github.com/idea2app/MobX-Lark/actions/workflows/main.yml
+[7]: https://npm.im/mobx-lark/

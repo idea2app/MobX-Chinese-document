@@ -21,7 +21,7 @@ export class Navigation extends Component<PropsWithChildren> {
   @action
   componentDidMount() {
     this.headerTarget = document.getElementById('documentation-navigation-toggle');
-    this.desktop = window.matchMedia('(min-width: 1024px)');
+    this.desktop = window.matchMedia('(min-width: 768px)');
     this.desktop.addEventListener('change', this.handleBreakpoint);
   }
 

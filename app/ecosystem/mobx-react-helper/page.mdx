@@ -1,0 +1,194 @@
+---
+title: MobX React helper
+sidebar_label: MobX-React-helper
+hide_title: true
+---
+
+# MobX React helper
+
+为 [React][2] 组件引擎提供 [MobX][1] 辅助工具，并支持 [TypeScript][3] 类与装饰器。
+
+[![MobX 兼容性](https://img.shields.io/badge/Compatible-1?logo=mobx&label=MobX%206%2F7)][1]
+[![NPM 依赖](https://img.shields.io/librariesio/github/idea2app/MobX-React-helper.svg)][4]
+[![CI 与 CD](https://github.com/idea2app/MobX-React-helper/actions/workflows/main.yml/badge.svg)][5]
+
+[![NPM](https://nodei.co/npm/mobx-react-helper.png?downloads=true&downloadRank=true&stars=true)][6]
+
+## 版本
+
+| SemVer | 状态 | ES 装饰器 | MobX |
+| :-----: | :----------: | :--------------------: | :---------: |
+| `>=0.4` | ✅ 开发中 | stage-3（内部使用） | `>=6.11` |
+| `0.3.x` | ❌ 已弃用 | stage-3 | `>=6.11` |
+| `<0.3` | ❌ 已弃用 | stage-2 | `>=4 <6.11` |
+
+## 用法
+
+### 安装
+
+```shell
+npm i mobx react \
+    mobx-react \
+    mobx-react-helper
+```
+
+### 配置
+
+#### `tsconfig.json`
+
+兼容 MobX 6/7：
+
+```json
+{
+    "compilerOptions": {
+        "target": "ES6",
+        "moduleResolution": "Node",
+        "useDefineForClassFields": true,
+        "experimentalDecorators": false,
+        "jsx": "react-jsx"
+    }
+}
+```
+
+### 可观察的 Props、State 与 Context
+
+#### `source/index.tsx`
+
+```tsx
+import { createRoot } from 'react-dom/client';
+
+import { MyComponent } from './Component';
+import { session, MyContext } from './store';
+
+createRoot(document.body).render(
+    <MyContext.Provider value={session}>
+        <MyComponent />
+    </MyContext.Provider>
+);
+```
+
+#### `source/store.ts`
+
+```tsx
+import { createContext } from 'react';
+
+export const session = { email: 'tech-query@idea2.app' };
+
+export const MyContext = createContext(session);
+```
+
+#### `source/Component.tsx`
+
+```tsx
+import { computed } from 'mobx';
+import { observer } from 'mobx-react';
+import { ObservedComponent } from 'mobx-react-helper';
+
+import { session } from './store';
+
+export type MyComponentProps = { prefix: string };
+
+type State = { text: string };
+
+@observer
+export class MyComponent extends ObservedComponent<
+    MyComponentProps,
+    { email: string },
+    State
+> {
+    state: Readonly<State> = { text: '' };
+
+    @computed
+    get decoratedText() {
+        return (
+            this.observedProps.prefix +
+            this.observedState.text +
+            this.observedContext.email
+        );
+    }
+
+    render() {
+        return <p>{this.decoratedText}</p>;
+    }
+}
+```
+
+### 可观察副作用装饰器
+
+```tsx
+import { observable } from 'mobx';
+import { observer } from 'mobx-react';
+import { ObservedComponent, reaction } from 'mobx-react-helper';
+
+@observer
+export class MyComponent extends ObservedComponent {
+    @observable
+    accessor count = 0;
+
+    componentDidMount() {
+        super.componentDidMount();
+        // 如果下方还要编写更多 componentDidMount 逻辑，则必须调用父类方法
+        // 在此编写你的逻辑……
+    }
+
+    componentWillUnmount() {
+        super.componentWillUnmount();
+        // 如果下方还要编写更多 componentWillUnmount 逻辑，则必须调用父类方法
+        // 在此编写你的逻辑……
+    }
+
+    @reaction(({ count }) => count)
+    handleCountChange(newValue: number, oldValue: number) {
+        console.log(`Count changed from ${oldValue} to ${newValue}`);
+    }
+
+    render() {
+        return (
+            <button onClick={() => this.count++}>Up count {this.count}</button>
+        );
+    }
+}
+```
+
+### 抽象表单组件
+
+```tsx
+import { observer } from 'mobx-react';
+import { FormComponent } from 'mobx-react-helper';
+
+@observer
+export class MyField extends FormComponent {
+    render() {
+        const { onChange, ...props } = this.props,
+            { value, handleChange } = this;
+
+        return (
+            <>
+                <input
+                    {...props}
+                    onChange={({ currentTarget: { value } }) =>
+                        (this.innerValue = value)
+                    }
+                />
+                <output>{value}</output>
+            </>
+        );
+    }
+}
+```
+
+## 使用案例
+
+1. [Super Table & Form][7]
+2. [React Bootstrap extra][8]
+3. [Open Street Map][9]
+
+[1]: https://mobx.js.org/
+[2]: https://react.dev/
+[3]: https://www.typescriptlang.org/
+[4]: https://libraries.io/npm/mobx-react-helper
+[5]: https://github.com/idea2app/MobX-React-helper/actions/workflows/main.yml
+[6]: https://npm.im/mobx-react-helper/
+[7]: https://github.com/idea2app/MobX-RESTful-table
+[8]: https://github.com/idea2app/Idea-React
+[9]: https://github.com/idea2app/OpenReactMap
