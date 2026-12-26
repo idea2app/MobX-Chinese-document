@@ -41,7 +41,6 @@
     "singleQuote": true,
     "trailingComma": "none",
     "arrowParens": "avoid",
-    "tabWidth": 4,
     "printWidth": 100
   },
   "lint-staged": {
@@ -49,9 +48,9 @@
   },
   "scripts": {
     "prepare": "husky",
-    "test": "tsc --noEmit",
+    "test": "lint-staged  &&  tsc --noEmit",
     "dev": "vite dev",
-    "build": "vite build && tsx search/build.mts",
+    "build": "vite build  &&  tsx search/build.mts",
     "start": "vite preview"
   }
 }

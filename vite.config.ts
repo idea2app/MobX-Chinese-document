@@ -13,7 +13,7 @@ const MDX = perEnvironmentPlugin('@mdx-js/rollup', ({ config }) => {
   const { transform } = mdx({
     development: config.command === 'serve',
     providerImportSource: '@document/MDXComponents',
-    remarkPlugins: [remarkFrontmatter, remarkRemoveFrontmatter, remarkGfm],
+    remarkPlugins: [remarkFrontmatter, remarkRemoveFrontmatter, remarkGfm]
   });
 
   return { name: '@mdx-js/rollup', transform };
@@ -23,13 +23,13 @@ export default defineConfig({
   resolve: {
     alias: {
       '@document/MDXComponents': fileURLToPath(
-        new URL('./component/Document/MDXComponents.tsx', import.meta.url),
-      ),
-    },
+        new URL('./component/Document/MDXComponents.tsx', import.meta.url)
+      )
+    }
   },
   plugins: [
     documentationSearch(fileURLToPath(new URL('./app/', import.meta.url))),
     { ...MDX, enforce: 'pre' },
-    vinext(),
-  ],
+    vinext()
+  ]
 });

@@ -4,7 +4,12 @@ sidebar_label: Observable state
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 创建可观察状态
 
@@ -12,17 +17,17 @@ hide_title: true
 使得对象可观察的基本方法是使用 `makeObservable` 为每个属性指定一个注解。
 最重要的注解如下：
 
--   [`observable`][1] 定义一个存储 state 的可追踪字段。
--   [`action`][2] 将一个方法标记为可以修改 state 的 action。
--   [`computed`][3] 标记一个可以由 state 派生出新的值并且缓存其输出的 getter。
+- [`observable`][1] 定义一个存储 state 的可追踪字段。
+- [`action`][2] 将一个方法标记为可以修改 state 的 action。
+- [`computed`][3] 标记一个可以由 state 派生出新的值并且缓存其输出的 getter。
 
 ## `makeObservable`
 
 用法：
 
--   `makeObservable(target, annotations, options?)`
+- `makeObservable(target, annotations, options?)`
 
-这个函数可以捕获_已经存在_的对象属性并且使得它们可观察。任何 JavaScript 对象（包括类的实例）都可以作为 `target` 被传递给这个函数。
+这个函数可以捕获*已经存在*的对象属性并且使得它们可观察。任何 JavaScript 对象（包括类的实例）都可以作为 `target` 被传递给这个函数。
 一般情况下，`makeObservable` 是在类的构造函数中调用的，并且它的第一个参数是 `this` 。
 `annotations` 参数将会为每一个成员映射 [注解][4]。只有带注解的成员会受到影响。也可以使用装饰器标记类成员，而不在构造函数中调用 `makeObservable`。
 
@@ -31,37 +36,34 @@ hide_title: true
 
 Mobx 通过 `override` 注解 [支持子类的使用，但会有一些局限性][6]。
 
-
-
-
 ```javascript
-import { makeObservable, observable, computed, action, flow } from "mobx"
+import { makeObservable, observable, computed, action, flow } from 'mobx';
 
 class Doubler {
-    value
+  value;
 
-    constructor(value) {
-        makeObservable(this, {
-            value: observable,
-            double: computed,
-            increment: action,
-            fetch: flow
-        })
-        this.value = value
-    }
+  constructor(value) {
+    makeObservable(this, {
+      value: observable,
+      double: computed,
+      increment: action,
+      fetch: flow
+    });
+    this.value = value;
+  }
 
-    get double() {
-        return this.value * 2
-    }
+  get double() {
+    return this.value * 2;
+  }
 
-    increment() {
-        this.value++
-    }
+  increment() {
+    this.value++;
+  }
 
-    *fetch() {
-        const response = yield fetch("/api/value")
-        this.value = response.json()
-    }
+  *fetch() {
+    const response = yield fetch('/api/value');
+    this.value = response.json();
+  }
 }
 ```
 
@@ -72,85 +74,79 @@ class Doubler {
 注意，`@observable` 装饰器必须与 `accessor` 关键字搭配使用。
 
 ```javascript
-import { observable, computed, action, flow } from "mobx"
+import { observable, computed, action, flow } from 'mobx';
 
 class Doubler {
-    @observable accessor value
+  @observable accessor value;
 
-    constructor(value) {
-        this.value = value
-    }
+  constructor(value) {
+    this.value = value;
+  }
 
-    @computed
-    get double() {
-        return this.value * 2
-    }
+  @computed
+  get double() {
+    return this.value * 2;
+  }
 
-    @action
-    increment() {
-        this.value++
-    }
+  @action
+  increment() {
+    this.value++;
+  }
 
-    @flow
-    *fetch() {
-        const response = yield fetch("/api/value")
-        this.value = response.json()
-    }
+  @flow
+  *fetch() {
+    const response = yield fetch('/api/value');
+    this.value = response.json();
+  }
 }
 ```
 
-
-
 ```javascript
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable } from 'mobx';
 
 function createDoubler(value) {
-    return makeAutoObservable({
-        value,
-        get double() {
-            return this.value * 2
-        },
-        increment() {
-            this.value++
-        }
-    })
+  return makeAutoObservable({
+    value,
+    get double() {
+      return this.value * 2;
+    },
+    increment() {
+      this.value++;
+    }
+  });
 }
 ```
 
 注意，类也可以跟 `makeAutoObservable` 合用。
 示例中的差异就展示了将 MobX 应用于不同编程风格的方法。
 
-
-
 ```javascript
-import { observable } from "mobx"
+import { observable } from 'mobx';
 
 const todosById = observable({
-    "TODO-123": {
-        title: "find a decent task management system",
-        done: false
-    }
-})
+  'TODO-123': {
+    title: 'find a decent task management system',
+    done: false
+  }
+});
 
-todosById["TODO-456"] = {
-    title: "close all tickets older than two weeks",
-    done: true
-}
+todosById['TODO-456'] = {
+  title: 'close all tickets older than two weeks',
+  done: true
+};
 
-const tags = observable(["high prio", "medium prio", "low prio"])
-tags.push("prio: for fun")
+const tags = observable(['high prio', 'medium prio', 'low prio']);
+tags.push('prio: for fun');
 ```
 
 与第一个例子中的 `makeObservable` 不同，`observable` 支持为对象添加（和删除）字段。
 这使得 `observable` 非常适合用于像动态键控的对象、数组、Maps 和 Sets 之类的集合。
 
-
-
 ## `makeAutoObservable`
 
 使用：
 
--   `makeAutoObservable(target, overrides?, options?)`
+- `makeAutoObservable(target, overrides?, options?)`
 
 `makeAutoObservable` 就像是加强版的 `makeObservable`，在默认情况下它将推断所有的属性。你仍然可以使用 `overrides` 重写某些注解的默认行为。
 具体来说，`false` 可用于从自动处理中排除一个属性或方法。
@@ -160,19 +156,19 @@ tags.push("prio: for fun")
 
 推断规则：
 
--   所有 _自有_ 属性都成为 `observable`。
--   所有 `get`ters 都成为 `computed`。
--   所有 `set`ters 都成为 `action`。
--   所有 _functions_ 都成为 [`autoAction`][7]。
--   所有 _generator functions_ 都成为 `flow`。（需要注意，generators 函数在某些编译器配置中无法被检测到，如果 flow 没有正常运行，请务必明确地指定 `flow` 注解。）
--   在 `overrides` 参数中标记为 `false` 的成员将不会被添加注解。例如，将其用于像标识符这样的只读字段。
+- 所有 _自有_ 属性都成为 `observable`。
+- 所有 `get`ters 都成为 `computed`。
+- 所有 `set`ters 都成为 `action`。
+- 所有 _functions_ 都成为 [`autoAction`][7]。
+- 所有 _generator functions_ 都成为 `flow`。（需要注意，generators 函数在某些编译器配置中无法被检测到，如果 flow 没有正常运行，请务必明确地指定 `flow` 注解。）
+- 在 `overrides` 参数中标记为 `false` 的成员将不会被添加注解。例如，将其用于像标识符这样的只读字段。
 
 ## `observable`
 
 用法：
 
--   `observable(source, overrides?, options?)`
--   `@observable accessor` _（字段装饰器）_
+- `observable(source, overrides?, options?)`
+- `@observable accessor` _（字段装饰器）_
 
 `observable` 注解可以作为一个函数进行调用，从而一次性将整个对象变成可观察的。
 `source` 对象将会被克隆并且所有的成员都将会成为可观察的，类似于 `makeAutoObservable` 做的那样。
@@ -188,52 +184,48 @@ tags.push("prio: for fun")
 <details id="observable-array">
 <summary>**例子：** 可观察数组<a href="#observable-array" className="tip-anchor"></a></summary>
 
-
-
 下面的例子创建了一个可观察对象并且使用 [`autorun`][11] 观察它。
 使用 Map 和 Set 集合时，用法和这里类似。
 
 ```javascript
-import { observable, autorun } from "mobx"
+import { observable, autorun } from 'mobx';
 
 const todos = observable([
-    { title: "Spoil tea", completed: true },
-    { title: "Make coffee", completed: false }
-])
+  { title: 'Spoil tea', completed: true },
+  { title: 'Make coffee', completed: false }
+]);
 
 autorun(() => {
-    console.log(
-        "Remaining:",
-        todos
-            .filter(todo => !todo.completed)
-            .map(todo => todo.title)
-            .join(", ")
-    )
-})
+  console.log(
+    'Remaining:',
+    todos
+      .filter(todo => !todo.completed)
+      .map(todo => todo.title)
+      .join(', ')
+  );
+});
 // 打印: 'Remaining: Make coffee'
 
-todos[0].completed = false
+todos[0].completed = false;
 // 打印: 'Remaining: Spoil tea, Make coffee'
 
-todos[2] = { title: "Take a nap", completed: false }
+todos[2] = { title: 'Take a nap', completed: false };
 // 打印: 'Remaining: Spoil tea, Make coffee, Take a nap'
 
-todos.shift()
+todos.shift();
 // 打印: 'Remaining: Make coffee, Take a nap'
 ```
 
 可观察的数组还有一些特别好用的实用函数：
 
--   `clear()` 从数组中清除所有元素。
--   `replace(newItems)` 将数组中现有的元素全部替换成 newItems。
--   `remove(value)` 根据 value 从数组中删除一个元素。如果找到并删除了元素，返回  `true`。
+- `clear()` 从数组中清除所有元素。
+- `replace(newItems)` 将数组中现有的元素全部替换成 newItems。
+- `remove(value)` 根据 value 从数组中删除一个元素。如果找到并删除了元素，返回 `true`。
 
 </details>
 
 <details id="non-convertibles">
 <summary>**注意：** 原始值和类的实例永远不会被转化为可观察对象<a href="#non-convertibles" className="tip-anchor"></a></summary>
-
-
 
 MobX 无法使原始值可观察，因为它们在 JavaScript 中是不可变的（但是 Mobx 可以将它们 [包装][12]起来）。
 尽管在我们不使用库时通常不会用到这样的机制。
@@ -245,8 +237,6 @@ MobX 无法使原始值可观察，因为它们在 JavaScript 中是不可变的
 
 <details id="avoid-proxies">
 <summary>🚀 **提示：** observable 克隆与 makeObservable 原位更新<a href="#avoid-proxies" className="tip-anchor"></a></summary>
-
-
 
 `make(Auto)Observable` 和 `observable` 之间最主要的区别在于，`make(Auto)Observable` 会修改你作为第一个参数传入的对象，而 `observable` 会创建一个可观察的 _副本_ 对象。
 
@@ -261,22 +251,22 @@ MobX 无法使原始值可观察，因为它们在 JavaScript 中是不可变的
 
 ## 可用的注解
 
-| 注解                               | 描述                                                         |
-| ---------------------------------- | ------------------------------------------------------------ |
-| `observable`<br/>`observableDeep` | 定义一个存储 state 的可跟踪字段。如果可能，任何被赋值给 `observable` 的字段都会基于它自己的类型被（深度）转化为`observable`、`autoAction` 或 `flow`。只有 `plain object`、`array`、`Map`、`Set`、`function`、`generator function` 可以转换，类实例和其他实例不会被影响。 |
-| `observableRef`                   | 类似于 `observable`，但只有重新赋值才会被追踪。所赋的值会被完全忽略，并且将不会主动转化为 `observable`/`autoAction`/`flow`。比方说，在你打算将不可变数据存储在可观察字段中时，可以使用这个注解。 |
-| `observableShallow`               | 类似于 `observableRef` 但是是用于集合的。任何所赋的集合都会被转化为可观察值，但是其内部的值并不会变为可观察值。 |
-| `observableStruct`                | 类似于 `observable`，但是会忽略所赋的值中所有在结构上与当前值相同的值。 |
-| `action`                           | 把一个函数标记为会修改 state 的 action。查看 [actions][2] 获取更多信息。不可写。 |
-| `actionBound`                      | 类似于 action，但是会将 action 绑定到实例，因此将始终设置 `this`。不可写。 |
-| `computed`                         | 可以用在 [getter][14] 上，用来将其声明为可缓存的派生值。查看 [computeds][3] 获取更多信息。 |
-| `computedStruct`                   | 类似于 `computed`，但如果重新计算后的结果在结构上与之前的结果相等，那么观察者将不会收到通知。 |
-| `true`                             | 推断最佳注解。查看 [makeAutoObservable][15] 获取更多信息。 |
-| `false`                            | 刻意不为该属性指定注解。                                       |
-| `flow`                             | 创建一个 `flow` 管理异步进程。查看 [flow][16] 获取更多信息。需要注意的是，推断出来的 TypeScript 返回类型可能会出错。 不可写。 |
-| `flowBound`                        | 类似于 flow, 但是会将 flow 绑定到实例，因此将始终设置 `this`。 不可写。 |
-| `override`                         | [用于子类覆盖继承的 `action`，`flow`，`computed`，`actionBound`][6]。 |
-| <span id="autoAction"></span><span id="autoaction"></span> `autoAction` | 不应被显式调用，但 `makeAutoObservable` 内部会使用它，根据调用上下文在运行时决定方法是 action 还是派生值。 |
+| 注解                                                                    | 描述                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `observable`<br/>`observableDeep`                                       | 定义一个存储 state 的可跟踪字段。如果可能，任何被赋值给 `observable` 的字段都会基于它自己的类型被（深度）转化为`observable`、`autoAction` 或 `flow`。只有 `plain object`、`array`、`Map`、`Set`、`function`、`generator function` 可以转换，类实例和其他实例不会被影响。 |
+| `observableRef`                                                         | 类似于 `observable`，但只有重新赋值才会被追踪。所赋的值会被完全忽略，并且将不会主动转化为 `observable`/`autoAction`/`flow`。比方说，在你打算将不可变数据存储在可观察字段中时，可以使用这个注解。                                                                         |
+| `observableShallow`                                                     | 类似于 `observableRef` 但是是用于集合的。任何所赋的集合都会被转化为可观察值，但是其内部的值并不会变为可观察值。                                                                                                                                                          |
+| `observableStruct`                                                      | 类似于 `observable`，但是会忽略所赋的值中所有在结构上与当前值相同的值。                                                                                                                                                                                                  |
+| `action`                                                                | 把一个函数标记为会修改 state 的 action。查看 [actions][2] 获取更多信息。不可写。                                                                                                                                                                                         |
+| `actionBound`                                                           | 类似于 action，但是会将 action 绑定到实例，因此将始终设置 `this`。不可写。                                                                                                                                                                                               |
+| `computed`                                                              | 可以用在 [getter][14] 上，用来将其声明为可缓存的派生值。查看 [computeds][3] 获取更多信息。                                                                                                                                                                               |
+| `computedStruct`                                                        | 类似于 `computed`，但如果重新计算后的结果在结构上与之前的结果相等，那么观察者将不会收到通知。                                                                                                                                                                            |
+| `true`                                                                  | 推断最佳注解。查看 [makeAutoObservable][15] 获取更多信息。                                                                                                                                                                                                               |
+| `false`                                                                 | 刻意不为该属性指定注解。                                                                                                                                                                                                                                                 |
+| `flow`                                                                  | 创建一个 `flow` 管理异步进程。查看 [flow][16] 获取更多信息。需要注意的是，推断出来的 TypeScript 返回类型可能会出错。 不可写。                                                                                                                                            |
+| `flowBound`                                                             | 类似于 flow, 但是会将 flow 绑定到实例，因此将始终设置 `this`。 不可写。                                                                                                                                                                                                  |
+| `override`                                                              | [用于子类覆盖继承的 `action`，`flow`，`computed`，`actionBound`][6]。                                                                                                                                                                                                    |
+| <span id="autoAction"></span><span id="autoaction"></span> `autoAction` | 不应被显式调用，但 `makeAutoObservable` 内部会使用它，根据调用上下文在运行时决定方法是 action 还是派生值。                                                                                                                                                               |
 
 <a id="limitations"></a>
 
@@ -305,18 +295,18 @@ MobX 无法使原始值可观察，因为它们在 JavaScript 中是不可变的
 
 上面的 API 都有一个可选的 `options` 参数，该参数是一个对象，支持以下选项：
 
--   **`autoBind: true`** 默认使用 `actionBound`/`flowBound`，而不使用 `action`/`flow`。不影响被显式注解过的成员。
--   **`deep: false`** 默认使用 `observableRef`，而不使用 `observable`。不影响被显式注解过的成员。
--   **`name: <string>`** 为对象提供一个调试名称，该名称将被打印在错误消息和 reflection API 中。
+- **`autoBind: true`** 默认使用 `actionBound`/`flowBound`，而不使用 `action`/`flow`。不影响被显式注解过的成员。
+- **`deep: false`** 默认使用 `observableRef`，而不使用 `observable`。不影响被显式注解过的成员。
+- **`name: <string>`** 为对象提供一个调试名称，该名称将被打印在错误消息和 reflection API 中。
 
 <details id="one-options-per-target">
 <summary>**注意：** options 是*粘性的*并且只能被提供一次<a href="#one-options-per-target" className="tip-anchor"></a></summary>
-
 
 `options` 参数可以只被提供给还不是可观察对象的 `target`。<br />
 一旦可观察对象被初始化，将无法更改 options。<br />
 options 会被保存在 target 中并且不会被之后的 `makeObservable`/`extendObservable` 调用干扰。<br />
 你不能在 [子类][6] 中传入不同的 options。
+
 </details>
 
 <a id="converting-observables-back-to-vanilla-javascript-collections"></a>
@@ -329,9 +319,9 @@ options 会被保存在 target 中并且不会被之后的 `makeObservable`/`ext
 要进行浅转换，用常用的 JavaScript 操作就可以做到：
 
 ```javascript
-const plainObject = { ...observableObject }
-const plainArray = observableArray.slice()
-const plainMap = new Map(observableMap)
+const plainObject = { ...observableObject };
+const plainArray = observableArray.slice();
+const plainMap = new Map(observableMap);
 ```
 
 要将数据树递归地转换为普通对象，可使用 [`toJS`][19] 工具函数。

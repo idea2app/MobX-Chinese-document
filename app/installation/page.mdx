@@ -4,7 +4,12 @@ sidebar_label: 安装
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 安装
 
@@ -12,9 +17,9 @@ MobX 可在提供原生 `Proxy` 支持的浏览器和 Node.js 环境中运行。
 
 React 绑定有以下三种：
 
--   [mobx-react-lite][1]：用于手动为组件添加响应式能力的工具。
--   [mobx-react-plugin][2]：构建插件，可自动用 mobx-react-lite 的 `observer` 包装组件，并避免 [React Compiler][3] 编译这些组件。
--   [mobx-react][4]：支持 class 组件。
+- [mobx-react-lite][1]：用于手动为组件添加响应式能力的工具。
+- [mobx-react-plugin][2]：构建插件，可自动用 mobx-react-lite 的 `observer` 包装组件，并避免 [React Compiler][3] 编译这些组件。
+- [mobx-react][4]：支持 class 组件。
 
 根据你的使用场景，在下面的命令中添加相应的绑定包：
 
@@ -39,34 +44,39 @@ React 绑定有以下三种：
 
 使用 MobX 和 TypeScript 或 Babel，并计划使用类时，请确保更新配置，以便按照符合 TC-39 规范的方式转译类字段，因为这不一定是默认设置。如果没有这样配置，类字段在初始化之前将无法变为可观察对象。
 
--   **TypeScript**：设置编译器选项 `"useDefineForClassFields": true`。
--   **Babel**：使用至少 7.12 版，并采用以下配置：
+- **TypeScript**：设置编译器选项 `"useDefineForClassFields": true`。
+- **Babel**：使用至少 7.12 版，并采用以下配置：
 
-    ```json
-    {
-        // Babel < 7.13.0
-        "plugins": [["@babel/plugin-proposal-class-properties", { "loose": false }]],
+  ```json
+  {
+    // Babel < 7.13.0
+    "plugins": [["@babel/plugin-proposal-class-properties", { "loose": false }]],
 
-        // Babel >= 7.13.0 (https://babeljs.io/docs/en/assumptions)
-        "plugins": [["@babel/plugin-proposal-class-properties"]],
-        "assumptions": {
-            "setPublicClassFields": false
-        }
+    // Babel >= 7.13.0 (https://babeljs.io/docs/en/assumptions)
+    "plugins": [["@babel/plugin-proposal-class-properties"]],
+    "assumptions": {
+      "setPublicClassFields": false
     }
-    ```
+  }
+  ```
 
 要验证配置，请在源文件开头（例如 `index.js`）插入以下代码：
 
 ```javascript
-if (!new (class { x })().hasOwnProperty("x")) throw new Error("转译器配置错误")
+if (
+  !new (class {
+    x;
+  })().hasOwnProperty('x')
+)
+  throw new Error('转译器配置错误');
 ```
 
 ## 其他框架 / 平台上的 MobX
 
--   [MobX.dart][6]：MobX 的 Flutter / Dart 实现
--   [lit-mobx][7]：MobX 的 lit-element 适配
--   [mobx-angular][8]：MobX 的 Angular 适配
--   [mobx-vue][9]：MobX 的 Vue 适配
+- [MobX.dart][6]：MobX 的 Flutter / Dart 实现
+- [lit-mobx][7]：MobX 的 lit-element 适配
+- [mobx-angular][8]：MobX 的 Angular 适配
+- [mobx-vue][9]：MobX 的 Vue 适配
 
 [1]: https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-lite
 [2]: https://github.com/mobxjs/mobx/tree/main/packages/mobx-react-plugin

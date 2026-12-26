@@ -4,18 +4,23 @@ sidebar_label: Actions
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 使用 actions 更新 state
 
 用法：
 
--   `action` _（注解）_
--   `action(fn)`
--   `action(name, fn)`
--   `@action` _（方法 / 字段装饰器）_
+- `action` _（注解）_
+- `action(fn)`
+- `action(name, fn)`
+- `@action` _（方法 / 字段装饰器）_
 
-所有的应用程序都有 actions。action 就是任意一段修改 state 的代码。原则上，actions 总会为了对一个事件做出响应而发生。例如，点击了一个按钮，一些输入被改变了，一个 websocket 消息被送达了，等等。 
+所有的应用程序都有 actions。action 就是任意一段修改 state 的代码。原则上，actions 总会为了对一个事件做出响应而发生。例如，点击了一个按钮，一些输入被改变了，一个 websocket 消息被送达了，等等。
 
 尽管 [`makeAutoObservable`][1] 可以自动帮你声明一部分 actions，但是 MobX 还是要求你声明你的 actions。Actions 可以帮助你更好的组织你的代码并提供以下性能优势：
 
@@ -23,126 +28,113 @@ hide_title: true
 
 2. 默认情况下，不允许在 actions 之外改变 state。这有助于在代码中清楚地对状态更新发生的位置进行定位。
 
-`action` 注解应该仅用于会_修改_ state 的函数。派生其他信息（执行查询或者过滤数据）的函数_不应该_被标记为 actions，以便 MobX 可以对它们的调用进行跟踪。 带有 `action` 注解的成员是不可枚举的。
+`action` 注解应该仅用于会*修改* state 的函数。派生其他信息（执行查询或者过滤数据）的函数*不应该*被标记为 actions，以便 MobX 可以对它们的调用进行跟踪。 带有 `action` 注解的成员是不可枚举的。
 
 <a id="examples"></a>
 
 ## 例子
 
-
-
-
 ```javascript
-import { makeObservable, observable, action } from "mobx"
+import { makeObservable, observable, action } from 'mobx';
 
 class Doubler {
-    value = 0
+  value = 0;
 
-    constructor() {
-        makeObservable(this, {
-            value: observable,
-            increment: action
-        })
-    }
+  constructor() {
+    makeObservable(this, {
+      value: observable,
+      increment: action
+    });
+  }
 
-    increment() {
-        // 观察者不会看到中间状态.
-        this.value++
-        this.value++
-    }
+  increment() {
+    // 观察者不会看到中间状态.
+    this.value++;
+    this.value++;
+  }
 }
 ```
 
 ```javascript
-import { observable, action } from "mobx"
+import { observable, action } from 'mobx';
 
 class Doubler {
-    @observable accessor value = 0
+  @observable accessor value = 0;
 
-    @action
-    increment() {
-        // 观察者不会看到中间状态。
-        this.value++
-        this.value++
-    }
+  @action
+  increment() {
+    // 观察者不会看到中间状态。
+    this.value++;
+    this.value++;
+  }
 }
 ```
 
-
-
 ```javascript
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable } from 'mobx';
 
 class Doubler {
-    value = 0
+  value = 0;
 
-    constructor() {
-        makeAutoObservable(this)
-    }
+  constructor() {
+    makeAutoObservable(this);
+  }
 
-    increment() {
-        this.value++
-        this.value++
-    }
+  increment() {
+    this.value++;
+    this.value++;
+  }
 }
 ```
 
-
-
 ```javascript
-import { makeObservable, observable, actionBound } from "mobx"
+import { makeObservable, observable, actionBound } from 'mobx';
 
 class Doubler {
-    value = 0
+  value = 0;
 
-    constructor() {
-        makeObservable(this, {
-            value: observable,
-            increment: actionBound
-        })
-    }
+  constructor() {
+    makeObservable(this, {
+      value: observable,
+      increment: actionBound
+    });
+  }
 
-    increment() {
-        this.value++
-        this.value++
-    }
+  increment() {
+    this.value++;
+    this.value++;
+  }
 }
 
-const doubler = new Doubler()
+const doubler = new Doubler();
 
 // 这样调用 increment 是安全的, 因为它已经被绑定了。
-setInterval(doubler.increment, 1000)
+setInterval(doubler.increment, 1000);
 ```
 
-
-
 ```javascript
-import { observable, action } from "mobx"
+import { observable, action } from 'mobx';
 
-const state = observable({ value: 0 })
+const state = observable({ value: 0 });
 
 const increment = action(state => {
-    state.value++
-    state.value++
-})
+  state.value++;
+  state.value++;
+});
 
-increment(state)
+increment(state);
 ```
-
-
 
 ```javascript
-import { observable, runInAction } from "mobx"
+import { observable, runInAction } from 'mobx';
 
-const state = observable({ value: 0 })
+const state = observable({ value: 0 });
 
 runInAction(() => {
-    state.value++
-    state.value++
-})
+  state.value++;
+  state.value++;
+});
 ```
-
-
 
 ## 使用 `action` 包装函数
 
@@ -154,24 +146,22 @@ runInAction(() => {
 
 ```javascript
 const ResetButton = ({ formState }) => (
-    <button
-        onClick={action(e => {
-            formState.resetPendingUploads()
-            formState.resetValues()
-            e.preventDefault()
-        })}
-    >
-        Reset form
-    </button>
-)
+  <button
+    onClick={action(e => {
+      formState.resetPendingUploads();
+      formState.resetValues();
+      e.preventDefault();
+    })}
+  >
+    Reset form
+  </button>
+);
 ```
 
 为了更好的调试体验，我们推荐为被包装的函数命名，或者将名称作为 `action` 的第一个参数进行传递。
 
 <details id="actions-are-untracked">
 <summary>**注意：** actions 不会被追踪<a href="#actions-are-untracked" className="tip-anchor"></a></summary>
-
-
 
 actions 的另一个特征是它们是 [不可追踪][3] 的。当从副作用或者计算值（非常罕见）中调用 action 时，该 action 读取的可观察对象将不会算作该 derivation 的依赖项。
 
@@ -184,34 +174,32 @@ actions 的另一个特征是它们是 [不可追踪][3] 的。当从副作用�
 
 用法：
 
--   `actionBound` _（注解）_
+- `actionBound` _（注解）_
 
 `actionBound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
 
 <details id="auto-bind">
 <summary>**提示：** 使用 `makeAutoObservable(o, {}, { autoBind: true })` 自动绑定所有的 actions 和 flows <a href="#auto-bind" className="tip-anchor"></a></summary>
 
-
-
 ```javascript
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable } from 'mobx';
 
 class Doubler {
-    value = 0
+  value = 0;
 
-    constructor() {
-        makeAutoObservable(this, {}, { autoBind: true })
-    }
+  constructor() {
+    makeAutoObservable(this, {}, { autoBind: true });
+  }
 
-    increment() {
-        this.value++
-        this.value++
-    }
-    
-    *flow() {
-        const response = yield fetch("http://example.com/value")
-        this.value = yield response.json()
-    }
+  increment() {
+    this.value++;
+    this.value++;
+  }
+
+  *flow() {
+    const response = yield fetch('http://example.com/value');
+    this.value = yield response.json();
+  }
 }
 ```
 
@@ -221,7 +209,7 @@ class Doubler {
 
 用法：
 
--   `runInAction(fn)`
+- `runInAction(fn)`
 
 使用这个工具函数来创建一个会被立即调用的临时 action。在异步进程中非常有用。
 请查看 [上面代码块][5] 中的实例。
@@ -237,144 +225,133 @@ class Doubler {
 
 例如，在处理 Promise 时，更新 state 的处理程序应该被 `action` 包装起来，或者被标记为 actions，如下所示。
 
-
-
-
 Promise 的决议处理程序是我们以内联的方式处理的，但是会在一开始的 action 执行完成之后运行，因此需要使用 `action` 对它们进行包装：
 
 ```javascript
-import { action, makeAutoObservable } from "mobx"
+import { action, makeAutoObservable } from 'mobx';
 
 class Store {
-    githubProjects = []
-    state = "pending" // "pending", "done" or "error"
+  githubProjects = [];
+  state = 'pending'; // "pending", "done" or "error"
 
-    constructor() {
-        makeAutoObservable(this)
-    }
+  constructor() {
+    makeAutoObservable(this);
+  }
 
-    fetchProjects() {
-        this.githubProjects = []
-        this.state = "pending"
-        fetchGithubProjectsSomehow().then(
-            action("fetchSuccess", projects => {
-                const filteredProjects = somePreprocessing(projects)
-                this.githubProjects = filteredProjects
-                this.state = "done"
-            }),
-            action("fetchError", error => {
-                this.state = "error"
-            })
-        )
-    }
+  fetchProjects() {
+    this.githubProjects = [];
+    this.state = 'pending';
+    fetchGithubProjectsSomehow().then(
+      action('fetchSuccess', projects => {
+        const filteredProjects = somePreprocessing(projects);
+        this.githubProjects = filteredProjects;
+        this.state = 'done';
+      }),
+      action('fetchError', error => {
+        this.state = 'error';
+      })
+    );
+  }
 }
 ```
-
-
 
 如果 Promise 的处理函数是类的字段，它们将由 `makeAutoObservable` 自动包装为 `action`：
 
 ```javascript
-import { makeAutoObservable } from "mobx"
+import { makeAutoObservable } from 'mobx';
 
 class Store {
-    githubProjects = []
-    state = "pending" // "pending", "done" or "error"
+  githubProjects = [];
+  state = 'pending'; // "pending", "done" or "error"
 
-    constructor() {
-        makeAutoObservable(this)
-    }
+  constructor() {
+    makeAutoObservable(this);
+  }
 
-    fetchProjects() {
-        this.githubProjects = []
-        this.state = "pending"
-        fetchGithubProjectsSomehow().then(this.projectsFetchSuccess, this.projectsFetchFailure)
-    }
+  fetchProjects() {
+    this.githubProjects = [];
+    this.state = 'pending';
+    fetchGithubProjectsSomehow().then(this.projectsFetchSuccess, this.projectsFetchFailure);
+  }
 
-    projectsFetchSuccess = projects => {
-        const filteredProjects = somePreprocessing(projects)
-        this.githubProjects = filteredProjects
-        this.state = "done"
-    }
+  projectsFetchSuccess = projects => {
+    const filteredProjects = somePreprocessing(projects);
+    this.githubProjects = filteredProjects;
+    this.state = 'done';
+  };
 
-    projectsFetchFailure = error => {
-        this.state = "error"
-    }
+  projectsFetchFailure = error => {
+    this.state = 'error';
+  };
 }
 ```
-
-
 
 `await` 之后的任何操作都不与其同在一个 tick 中，因此它们需要使用 action 包装。
 在这里，我们可以利用 `runInAction`：
 
 ```javascript
-import { runInAction, makeAutoObservable } from "mobx"
+import { runInAction, makeAutoObservable } from 'mobx';
 
 class Store {
-    githubProjects = []
-    state = "pending" // "pending", "done" or "error"
+  githubProjects = [];
+  state = 'pending'; // "pending", "done" or "error"
 
-    constructor() {
-        makeAutoObservable(this)
-    }
+  constructor() {
+    makeAutoObservable(this);
+  }
 
-    async fetchProjects() {
-        this.githubProjects = []
-        this.state = "pending"
-        try {
-            const projects = await fetchGithubProjectsSomehow()
-            const filteredProjects = somePreprocessing(projects)
-            runInAction(() => {
-                this.githubProjects = filteredProjects
-                this.state = "done"
-            })
-        } catch (e) {
-            runInAction(() => {
-                this.state = "error"
-            })
-        }
+  async fetchProjects() {
+    this.githubProjects = [];
+    this.state = 'pending';
+    try {
+      const projects = await fetchGithubProjectsSomehow();
+      const filteredProjects = somePreprocessing(projects);
+      runInAction(() => {
+        this.githubProjects = filteredProjects;
+        this.state = 'done';
+      });
+    } catch (e) {
+      runInAction(() => {
+        this.state = 'error';
+      });
     }
+  }
 }
 ```
-
-
 
 ```javascript
-import { flow, makeAutoObservable, flowResult } from "mobx"
+import { flow, makeAutoObservable, flowResult } from 'mobx';
 
 class Store {
-    githubProjects = []
-    state = "pending"
+  githubProjects = [];
+  state = 'pending';
 
-    constructor() {
-        makeAutoObservable(this, {
-            fetchProjects: flow
-        })
-    }
+  constructor() {
+    makeAutoObservable(this, {
+      fetchProjects: flow
+    });
+  }
 
-    // 注意星号, 这是一个 generator 函数!
-    *fetchProjects() {
-        this.githubProjects = []
-        this.state = "pending"
-        try {
-            // Yield 代替 await.
-            const projects = yield fetchGithubProjectsSomehow()
-            const filteredProjects = somePreprocessing(projects)
-            this.state = "done"
-            this.githubProjects = filteredProjects
-            return projects
-        } catch (error) {
-            this.state = "error"
-        }
+  // 注意星号, 这是一个 generator 函数!
+  *fetchProjects() {
+    this.githubProjects = [];
+    this.state = 'pending';
+    try {
+      // Yield 代替 await.
+      const projects = yield fetchGithubProjectsSomehow();
+      const filteredProjects = somePreprocessing(projects);
+      this.state = 'done';
+      this.githubProjects = filteredProjects;
+      return projects;
+    } catch (error) {
+      this.state = 'error';
     }
+  }
 }
 
-const store = new Store()
-const projects = await flowResult(store.fetchProjects())
+const store = new Store();
+const projects = await flowResult(store.fetchProjects());
 ```
-
-
 
 <a id="using-flow-instead-of-async--await-"></a>
 
@@ -382,9 +359,9 @@ const projects = await flowResult(store.fetchProjects())
 
 用法：
 
--   `flow` _（注解）_
--   `flow(function* (args) { })`
--   `@flow` _（方法装饰器）_
+- `flow` _（注解）_
+- `flow(function* (args) { })`
+- `@flow` _（方法装饰器）_
 
 `flow` 包装器是一个可选的 `async` / `await` 替代方案，它让 MobX action 使用起来更加容易。
 
@@ -416,40 +393,39 @@ flow 机制将会确保 generator 在 Promise resolve 之后继续运行或者�
 <details id="flow-wrap">
 <summary>🚀 **注意：** 将 flow 用于对象字段<a href="#flow-wrap" className="tip-anchor"></a></summary>
 
-
 像 `action` 一样，`flow` 也可以直接用来包装函数。上面的例子本来还可以改写成下面的样子：
 
 ```typescript
-import { flow, makeObservable, observable } from "mobx"
+import { flow, makeObservable, observable } from 'mobx';
 
 class Store {
-    githubProjects = []
-    state = "pending"
+  githubProjects = [];
+  state = 'pending';
 
-    constructor() {
-        makeObservable(this, {
-            githubProjects: observable,
-            state: observable
-        })
+  constructor() {
+    makeObservable(this, {
+      githubProjects: observable,
+      state: observable
+    });
+  }
+
+  fetchProjects = flow(function* (this: Store) {
+    this.githubProjects = [];
+    this.state = 'pending';
+    try {
+      // yield 代替 await.
+      const projects = yield fetchGithubProjectsSomehow();
+      const filteredProjects = somePreprocessing(projects);
+      this.state = 'done';
+      this.githubProjects = filteredProjects;
+    } catch (error) {
+      this.state = 'error';
     }
-
-    fetchProjects = flow(function* (this: Store) {
-        this.githubProjects = []
-        this.state = "pending"
-        try {
-            // yield 代替 await.
-            const projects = yield fetchGithubProjectsSomehow()
-            const filteredProjects = somePreprocessing(projects)
-            this.state = "done"
-            this.githubProjects = filteredProjects
-        } catch (error) {
-            this.state = "error"
-        }
-    })
+  });
 }
 
-const store = new Store()
-const projects = await store.fetchProjects()
+const store = new Store();
+const projects = await store.fetchProjects();
 ```
 
 这样做的好处是我们不再需要 `flowResult` 了，坏处是需要指定 `this` 的类型，以便确保它的类型会被正确推断出来。
@@ -460,7 +436,7 @@ const projects = await store.fetchProjects()
 
 用法：
 
--   `flowBound` _（注解）_
+- `flowBound` _（注解）_
 
 `flowBound` 注解可用于将方法自动绑定到正确的实例，这样 `this` 会始终被正确绑定在函数内部。
 与 actions 一样，flows 默认可以使用 [`autoBind` 选项][9]。

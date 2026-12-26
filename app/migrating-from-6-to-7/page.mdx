@@ -4,7 +4,12 @@ sidebar_label: 迁移到 MobX 7 🚀
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 迁移到 MobX 7 🚀
 
@@ -14,31 +19,31 @@ MobX 7 主要是一个清理性版本。大多数已经按照推荐方式使用 
 
 MobX 7 仍将 React 绑定分为两个包：
 
--   `mobx-react-lite` 支持函数组件和 `forwardRef`。
--   `mobx-react` 是 `mobx-react-lite` 的轻量封装，还支持类组件和 `@observer` 类装饰器。
+- `mobx-react-lite` 支持函数组件和 `forwardRef`。
+- `mobx-react` 是 `mobx-react-lite` 的轻量封装，还支持类组件和 `@observer` 类装饰器。
 
 `mobx-react-lite` 和 `mobx-react` 要求 React 18 或更高版本。
 
 公开的 React 绑定仅保留仍推荐使用的 API：
 
--   `observer`
--   `Observer`
--   `useLocalObservable`
--   `enableStaticRendering`
--   `isUsingStaticRendering`
+- `observer`
+- `Observer`
+- `useLocalObservable`
+- `enableStaticRendering`
+- `isUsingStaticRendering`
 
 以下 API 已被移除：
 
-| 已移除的 API                                                                                               | 替代方式                                                                                                                              |
-| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `disposeOnUnmount`                                                                                         | 在 `componentWillUnmount` 中清理 reaction，或从 `useEffect` 返回清理函数。                                                            |
-| `PropTypes`                                                                                                | 使用 TypeScript 或普通的 `prop-types` 包。                                                                                            |
-| `useLocalStore`                                                                                            | 使用 `useLocalObservable`。                                                                                                           |
-| `useAsObservableSource`                                                                                    | 在本地存储所需的值，并通过 `useEffect` 从 props 同步。                                                                                |
-| `useObserver`                                                                                              | 使用 `observer` 包裹组件，或使用 `<Observer>` 组件。                                                                                  |
-| `useStaticRendering`                                                                                       | 使用 `enableStaticRendering`。                                                                                                         |
-| `observerBatching`, `isObserverBatched`, `batchingForReactDom`, `batchingOptOut`, `batchingForReactNative` | 移除这些导入。React 18 及以上版本的渲染器会自动处理批量更新，也不再需要导入 React Native 副作用模块。                               |
-| `mobx-react` 中的 `Provider`、`inject`、`MobXProviderContext`                                              | 直接使用 `React.createContext`。                                                                                                      |
+| 已移除的 API                                                                                               | 替代方式                                                                                              |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `disposeOnUnmount`                                                                                         | 在 `componentWillUnmount` 中清理 reaction，或从 `useEffect` 返回清理函数。                            |
+| `PropTypes`                                                                                                | 使用 TypeScript 或普通的 `prop-types` 包。                                                            |
+| `useLocalStore`                                                                                            | 使用 `useLocalObservable`。                                                                           |
+| `useAsObservableSource`                                                                                    | 在本地存储所需的值，并通过 `useEffect` 从 props 同步。                                                |
+| `useObserver`                                                                                              | 使用 `observer` 包裹组件，或使用 `<Observer>` 组件。                                                  |
+| `useStaticRendering`                                                                                       | 使用 `enableStaticRendering`。                                                                        |
+| `observerBatching`, `isObserverBatched`, `batchingForReactDom`, `batchingOptOut`, `batchingForReactNative` | 移除这些导入。React 18 及以上版本的渲染器会自动处理批量更新，也不再需要导入 React Native 副作用模块。 |
+| `mobx-react` 中的 `Provider`、`inject`、`MobXProviderContext`                                              | 直接使用 `React.createContext`。                                                                      |
 
 ## 迁移旧版装饰器
 
@@ -74,34 +79,34 @@ class Todo {
 
 将编译器切换到现代装饰器：
 
--   TypeScript：使用 TypeScript 5 或更高版本，并禁用或移除 `experimentalDecorators` 选项。
--   Babel：使用 `@babel/plugin-proposal-decorators` 和当前的 Stage 3 配置。有关具体的编译器配置，请参阅[启用装饰器 🚀][1]。
+- TypeScript：使用 TypeScript 5 或更高版本，并禁用或移除 `experimentalDecorators` 选项。
+- Babel：使用 `@babel/plugin-proposal-decorators` 和当前的 Stage 3 配置。有关具体的编译器配置，请参阅[启用装饰器 🚀][1]。
 
 如果不想继续使用装饰器，请将其移除，并向 `makeObservable` 显式传入注解映射：
 
 ```javascript
-import { makeObservable, observable, computed, action } from "mobx"
+import { makeObservable, observable, computed, action } from 'mobx';
 
 class Todo {
-    title = ""
-    finished = false
+  title = '';
+  finished = false;
 
-    constructor() {
-        makeObservable(this, {
-            title: observable,
-            finished: observable,
-            label: computed,
-            toggle: action
-        })
-    }
+  constructor() {
+    makeObservable(this, {
+      title: observable,
+      finished: observable,
+      label: computed,
+      toggle: action
+    });
+  }
 
-    get label() {
-        return `${this.finished ? "[DONE]" : "[OPEN]"} ${this.title}`
-    }
+  get label() {
+    return `${this.finished ? '[DONE]' : '[OPEN]'} ${this.title}`;
+  }
 
-    toggle() {
-        this.finished = !this.finished
-    }
+  toggle() {
+    this.finished = !this.finished;
+  }
 }
 ```
 
@@ -212,13 +217,13 @@ MobX 7 要求原生支持 Proxy，不再包含 ES5 回退实现。
 `trace` API 已被移除。要调试响应性，请使用 [`getDependencyTree`][2]、[`getObserverTree`][3]、[`spy`][4]、MobX 开发者工具或 `mobx-log` 等包。
 
 ```javascript
-import { autorun, getDependencyTree } from "mobx"
+import { autorun, getDependencyTree } from 'mobx';
 
 const disposer = autorun(() => {
-    console.log(message.title)
-})
+  console.log(message.title);
+});
 
-console.log(getDependencyTree(disposer))
+console.log(getDependencyTree(disposer));
 ```
 
 ## 替换 `Provider` 和 `inject`
@@ -228,70 +233,70 @@ console.log(getDependencyTree(disposer))
 修改前：
 
 ```javascript
-import { Provider, inject, observer } from "mobx-react"
+import { Provider, inject, observer } from 'mobx-react';
 
 // prettier-ignore
 const UserName = inject("userStore")(
     observer(({ userStore }) => <span>{userStore.name}</span>)
-)
+);
 
 const App = ({ userStore }) => (
-    <Provider userStore={userStore}>
-        <UserName />
-    </Provider>
-)
+  <Provider userStore={userStore}>
+    <UserName />
+  </Provider>
+);
 ```
 
 修改后，使用函数组件：
 
 ```javascript
-import React, { createContext, useContext } from "react"
-import { observer } from "mobx-react"
+import React, { createContext, useContext } from 'react';
+import { observer } from 'mobx-react';
 
-const RootStoreContext = createContext(null)
+const RootStoreContext = createContext(null);
 
 export const RootStoreProvider = ({ rootStore, children }) => (
-    <RootStoreContext.Provider value={rootStore}>{children}</RootStoreContext.Provider>
-)
+  <RootStoreContext.Provider value={rootStore}>{children}</RootStoreContext.Provider>
+);
 
 export const useRootStore = () => {
-    const store = useContext(RootStoreContext)
-    if (!store) {
-        throw new Error("RootStoreProvider is missing")
-    }
-    return store
-}
+  const store = useContext(RootStoreContext);
+  if (!store) {
+    throw new Error('RootStoreProvider is missing');
+  }
+  return store;
+};
 
 const UserName = observer(() => {
-    const { userStore } = useRootStore()
-    return <span>{userStore.name}</span>
-})
+  const { userStore } = useRootStore();
+  return <span>{userStore.name}</span>;
+});
 
 const App = () => (
-    <RootStoreProvider rootStore={{ userStore: new UserStore() }}>
-        <UserName />
-    </RootStoreProvider>
-)
+  <RootStoreProvider rootStore={{ userStore: new UserStore() }}>
+    <UserName />
+  </RootStoreProvider>
+);
 ```
 
 修改后，使用类组件：
 
 ```javascript
-import React from "react"
-import { observer } from "mobx-react"
+import React from 'react';
+import { observer } from 'mobx-react';
 
-const RootStoreContext = React.createContext(null)
+const RootStoreContext = React.createContext(null);
 
 class UserName extends React.Component {
-    static contextType = RootStoreContext
+  static contextType = RootStoreContext;
 
-    render() {
-        const { userStore } = this.context
-        return <span>{userStore.name}</span>
-    }
+  render() {
+    const { userStore } = this.context;
+    return <span>{userStore.name}</span>;
+  }
 }
 
-const ObservedUserName = observer(UserName)
+const ObservedUserName = observer(UserName);
 ```
 
 [1]: /enabling-decorators/

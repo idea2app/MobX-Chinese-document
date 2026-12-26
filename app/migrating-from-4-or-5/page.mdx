@@ -4,7 +4,12 @@ sidebar_label: 从MobX 4/5迁移 🚀
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 从MobX 4/5迁移 🚀
 
@@ -20,11 +25,11 @@ _⚠️ **警告**: 根据你的代码库的大小和复杂性、MobX使用模�
 2. 将`mobx`更新到版本6。
 3. 如果你从Mobx 4升级，并且需要兼容不支持Proxy的IE / React Native，请在应用初始化时引入`import { configure } from "mobx"; configure({ useProxies: "never" })`以禁用Proxy实现。 查看 [Proxy Support][2] 章节以了解更多细节
 4. 对于babel用户:
-    - 如果你正在使用Babel并启用了类属性，那么请禁用loose字段: `["@babel/plugin-proposal-class-properties", { "loose": false }]`
-    - (可选) 在MobX 6中，decorators已经变为可选项。如果你不想再使用decorators，从你的babel配置和dependencies中移除`plugin-proposal-decorators`。 查看 [Enabling decorators 🚀][3] 章节以了解更多细节。
+   - 如果你正在使用Babel并启用了类属性，那么请禁用loose字段: `["@babel/plugin-proposal-class-properties", { "loose": false }]`
+   - (可选) 在MobX 6中，decorators已经变为可选项。如果你不想再使用decorators，从你的babel配置和dependencies中移除`plugin-proposal-decorators`。 查看 [Enabling decorators 🚀][3] 章节以了解更多细节。
 5. 对于Typescript用户:
-    - 在你的编译器配置中添加`"useDefineForClassFields": true`。
-    - (可选) 在MobX 6中，decorators已经变为可选项。 如果你不想再使用旧版装饰器，在你的TypeScript配置中移除或者禁用`experimentalDecorators`。 查看 [Enabling decorators 🚀][3] 章节以了解更多细节。
+   - 在你的编译器配置中添加`"useDefineForClassFields": true`。
+   - (可选) 在MobX 6中，decorators已经变为可选项。 如果你不想再使用旧版装饰器，在你的TypeScript配置中移除或者禁用`experimentalDecorators`。 查看 [Enabling decorators 🚀][3] 章节以了解更多细节。
 6. MobX默认配置变得更加严格。 我们建议在完成升级后采用新的默认值，查看 [Configuration 🚀][4] 章节。 在迁移过程中，我们建议以v4/v5开箱即用的相同方式配置MobX: `import {configure} from "mobx"; configure({ enforceActions: "never" });`。 在完成整个迁移过程并确认您的项目按预期工作之后，请考虑启用`computedRequiresReaction`、`reactionRequiresObservable`和`observableRequiresReaction`以及`enforceActions: "observed"`来编写更符合MobX习惯的代码。
 
 ## 升级类以使用 `makeObservable` 或 Stage 3 装饰器

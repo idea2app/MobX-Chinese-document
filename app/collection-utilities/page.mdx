@@ -4,7 +4,12 @@ sidebar_label: 集合工具 🚀
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 集合工具 🚀
 
@@ -18,32 +23,32 @@ hide_title: true
 
 Access:
 
--   `values(collection)` 返回一个包含集合所有值的数组。
--   `keys(collection)` 返回一个包含集合所有键的数组。
--   `entries(collection)` 返回一个包含集合所有键值对的数组。
+- `values(collection)` 返回一个包含集合所有值的数组。
+- `keys(collection)` 返回一个包含集合所有键的数组。
+- `entries(collection)` 返回一个包含集合所有键值对的数组。
 
 Mutation:
 
--   `set(collection, key, value)` 或 `set(collection, { key: value })` 使用提供的键值更新集合。
--   `remove(collection, key)` 从集合中删除指定子元素。
--   `has(collection, key)` 如果集合具有指定的可观察属性，则返回`true`。
--   `get(collection, key)` 返回指定的子元素。
+- `set(collection, key, value)` 或 `set(collection, { key: value })` 使用提供的键值更新集合。
+- `remove(collection, key)` 从集合中删除指定子元素。
+- `has(collection, key)` 如果集合具有指定的可观察属性，则返回`true`。
+- `get(collection, key)` 返回指定的子元素。
 
 ```javascript
-import { autorun, get, set, observable, values } from "mobx"
+import { autorun, get, set, observable, values } from 'mobx';
 
 const twitterUrls = observable.object({
-    Joe: "twitter.com/joey"
-})
+  Joe: 'twitter.com/joey'
+});
 
 autorun(() => {
-    // Get can track not yet existing properties.
-    console.log(get(twitterUrls, "Sara"))
-})
+  // Get can track not yet existing properties.
+  console.log(get(twitterUrls, 'Sara'));
+});
 
 autorun(() => {
-    console.log("All urls: " + values(twitterUrls).join(", "))
-})
+  console.log('All urls: ' + values(twitterUrls).join(', '));
+});
 
-set(twitterUrls, { Sara: "twitter.com/horsejs" })
+set(twitterUrls, { Sara: 'twitter.com/horsejs' });
 ```

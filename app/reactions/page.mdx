@@ -4,13 +4,18 @@ sidebar_label: Reactions 🚀
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 使用 reactions 处理副作用 🚀
 
 reactions 是需要理解的重要概念，因为他可以将 MobX 中所有的特性有机地融合在一起。
 reactions 的目的是对自动发生的副作用进行建模。
-它们的意义在于为你的可观察状态创建消费者，以及每当_关联_的值发生变化时，_自动_运行副作用。
+它们的意义在于为你的可观察状态创建消费者，以及每当*关联*的值发生变化时，*自动*运行副作用。
 
 然而，理解了这一点之后，重要的是要认识到这里所讨论的 API 应该很少会被用到。
 它们经常被抽象到其他的库里面（例如，mobx-react）或者你的应用程序中其他特定的抽象库。
@@ -23,14 +28,14 @@ reactions 的目的是对自动发生的副作用进行建模。
 
 用法：
 
--   `autorun(effect: (reaction) => void, options?)`
+- `autorun(effect: (reaction) => void, options?)`
 
 `autorun` 函数接受一个函数作为参数，每当该函数所观察的值发生变化时，它都应该运行。
 当你自己创建 `autorun` 时，它也会运行一次。它仅仅对可观察状态的变化做出响应，比如那些你用 `observable` 或者 `computed` 注解的。
 
 ### tracking 如何工作
 
-Autorun 通过在*响应式上下文*运行 `effect` 来工作。在给定的函数执行期间，MobX 会持续跟踪被 effect 直接或间接_读取_过的所有可观察对象和计算值。
+Autorun 通过在*响应式上下文*运行 `effect` 来工作。在给定的函数执行期间，MobX 会持续跟踪被 effect 直接或间接*读取*过的所有可观察对象和计算值。
 一旦函数执行完毕，MobX 将收集并订阅所有被读取过的可观察对象，并等待其中任意一个再次发生改变。
 一旦有改变发生，`autorun` 将会再次触发，重复整个过程。
 
@@ -41,44 +46,44 @@ Autorun 通过在*响应式上下文*运行 `effect` 来工作。在给定的函
 ### 例子
 
 ```javascript
-import { makeAutoObservable, autorun } from "mobx"
+import { makeAutoObservable, autorun } from 'mobx';
 
 class Animal {
-    name
-    energyLevel
+  name;
+  energyLevel;
 
-    constructor(name) {
-        this.name = name
-        this.energyLevel = 100
-        makeAutoObservable(this)
-    }
+  constructor(name) {
+    this.name = name;
+    this.energyLevel = 100;
+    makeAutoObservable(this);
+  }
 
-    reduceEnergy() {
-        this.energyLevel -= 10
-    }
+  reduceEnergy() {
+    this.energyLevel -= 10;
+  }
 
-    get isHungry() {
-        return this.energyLevel < 50
-    }
+  get isHungry() {
+    return this.energyLevel < 50;
+  }
 }
 
-const giraffe = new Animal("Gary")
+const giraffe = new Animal('Gary');
 
 autorun(() => {
-    console.log("Energy level:", giraffe.energyLevel)
-})
+  console.log('Energy level:', giraffe.energyLevel);
+});
 
 autorun(() => {
-    if (giraffe.isHungry) {
-        console.log("Now I'm hungry!")
-    } else {
-        console.log("I'm not hungry!")
-    }
-})
+  if (giraffe.isHungry) {
+    console.log("Now I'm hungry!");
+  } else {
+    console.log("I'm not hungry!");
+  }
+});
 
-console.log("Now let's change state!")
+console.log("Now let's change state!");
 for (let i = 0; i < 10; i++) {
-    giraffe.reduceEnergy()
+  giraffe.reduceEnergy();
 }
 ```
 
@@ -107,20 +112,20 @@ Energy level: 0
 每当 `autorun` 观察到可观察状态的变化时，
 我们将会看到一条新的 log 条目被打印出来：
 
-1.  对于_“Energy level”_函数，它总是可以检测到 `energyLevel` 可观察对象的变化，总共发生 10 次。
+1.  对于*“Energy level”*函数，它总是可以检测到 `energyLevel` 可观察对象的变化，总共发生 10 次。
 
-2.  对于_“Now I'm hungry”_函数，它总是可以检测到 `isHungry` 计算值的变化，
-总共发生 1 次。
+2.  对于*“Now I'm hungry”*函数，它总是可以检测到 `isHungry` 计算值的变化，
+    总共发生 1 次。
 
 ## Reaction
 
 用法：
 
--   `reaction(() => value, (value, previousValue, reaction) => { sideEffect }, options?)`.
+- `reaction(() => value, (value, previousValue, reaction) => { sideEffect }, options?)`.
 
 `reaction` 类似于 `autorun`，但可以让你更加精细地控制要跟踪的可观察对象。
 它接受两个函数作为参数：第一个，_data_ 函数，其是被跟踪的函数并且其返回值将会作为第二个函数，_effect_ 函数，的输入。
-重要的是要注意，副作用_只会_对 data 函数中_被访问过_的数据做出反应，这些数据可能少于 effect 函数中实际使用的数据。
+重要的是要注意，副作用*只会*对 data 函数中*被访问过*的数据做出反应，这些数据可能少于 effect 函数中实际使用的数据。
 
 一般的模式是在 _data_ 函数中返回你在副作用中需要的所有数据，
 并以这种方式更精确地控制副作用触发的时机。
@@ -129,51 +134,49 @@ Energy level: 0
 <details id="reaction-example">
 <summary>**例子：** 数据和副作用函数<a href="#reaction-example" className="tip-anchor"></a></summary>
 
-
-
 在下面的例子中，reaction 只会在 `isHungry` 发生改变时被触发一次。
 在 _effect_ 函数中使用的 `giraffe.energyLevel` 的更改，并不会触发 _effect_ 函数。如果你想要 `reaction` 也对这个值的变化做出反应，
 你需要在 _data_ 函数中访问并返回它。
 
 ```javascript
-import { makeAutoObservable, reaction } from "mobx"
+import { makeAutoObservable, reaction } from 'mobx';
 
 class Animal {
-    name
-    energyLevel
+  name;
+  energyLevel;
 
-    constructor(name) {
-        this.name = name
-        this.energyLevel = 100
-        makeAutoObservable(this)
-    }
+  constructor(name) {
+    this.name = name;
+    this.energyLevel = 100;
+    makeAutoObservable(this);
+  }
 
-    reduceEnergy() {
-        this.energyLevel -= 10
-    }
+  reduceEnergy() {
+    this.energyLevel -= 10;
+  }
 
-    get isHungry() {
-        return this.energyLevel < 50
-    }
+  get isHungry() {
+    return this.energyLevel < 50;
+  }
 }
 
-const giraffe = new Animal("Gary")
+const giraffe = new Animal('Gary');
 
 reaction(
-    () => giraffe.isHungry,
-    isHungry => {
-        if (isHungry) {
-            console.log("Now I'm hungry!")
-        } else {
-            console.log("I'm not hungry!")
-        }
-        console.log("Energy level:", giraffe.energyLevel)
+  () => giraffe.isHungry,
+  isHungry => {
+    if (isHungry) {
+      console.log("Now I'm hungry!");
+    } else {
+      console.log("I'm not hungry!");
     }
-)
+    console.log('Energy level:', giraffe.energyLevel);
+  }
+);
 
-console.log("Now let's change state!")
+console.log("Now let's change state!");
 for (let i = 0; i < 10; i++) {
-    giraffe.reduceEnergy()
+  giraffe.reduceEnergy();
 }
 ```
 
@@ -191,8 +194,8 @@ Energy level: 40
 
 使用：
 
--   `when(predicate: () => boolean, effect?: () => void, options?)`
--   `when(predicate: () => boolean, options?): Promise`
+- `when(predicate: () => boolean, effect?: () => void, options?)`
+- `when(predicate: () => boolean, options?): Promise`
 
 `when` 会观察并运行给定的 _predicate_ 函数，直到其返回 `true`。
 一旦 predicate 返回了 true，给定的 _effect_ 函数就会执行并且自动执行器函数将会被清理掉。
@@ -202,32 +205,30 @@ Energy level: 40
 <details id="when-example">
 <summary>**例子：**以一种响应式的方式将值清理掉<a href="#when-example" className="tip-anchor"></a></summary>
 
-
-
 `when` 对于以响应式的方式将值清理或取消掉十分有用。
 例如：
 
 ```javascript
-import { when, makeAutoObservable } from "mobx"
+import { when, makeAutoObservable } from 'mobx';
 
 class MyResource {
-    constructor() {
-        makeAutoObservable(this, { dispose: false })
-        when(
-            // Once...
-            () => !this.isVisible,
-            // ... then.
-            () => this.dispose()
-        )
-    }
+  constructor() {
+    makeAutoObservable(this, { dispose: false });
+    when(
+      // Once...
+      () => !this.isVisible,
+      // ... then.
+      () => this.dispose()
+    );
+  }
 
-    get isVisible() {
-        // 表示此项目是否可见.
-    }
+  get isVisible() {
+    // 表示此项目是否可见.
+  }
 
-    dispose() {
-        // 清理一些资源.
-    }
+  dispose() {
+    // 清理一些资源.
+  }
 }
 ```
 
@@ -255,7 +256,7 @@ async function() {
 
 1. 默认情况下，如果可观察对象发生了改变，受其影响的 reactions 会立即（同步）运行。然而，它们直到当前最外层的 (trans)action 执行结束后才会运行。
 2. autorun 只会跟踪给定函数在同步执行过程中所读取的可观察对象，不会跟踪异步发生的变化。
-3. autorun 不会跟踪被其调用的 action 所读取的可观察对象，因为 action 始终_不会被追踪_。
+3. autorun 不会跟踪被其调用的 action 所读取的可观察对象，因为 action 始终*不会被追踪*。
 
 有关 MobX 会与不会对各种值作出响应的更多示例，请查看 [理解响应性][5] 部分。
 对于依赖跟踪如何工作的更详细的技术细节，请阅读博客 [Becoming fully reactive: an in-depth explanation of MobX][6]。
@@ -268,21 +269,21 @@ async function() {
 为了阻止 reactions 永远地等待下去，它们总是会返回一个 disposer 函数，该函数可以用来停止执行并且取消订阅所使用的任何可观察对象。
 
 ```javascript
-const counter = observable({ count: 0 })
+const counter = observable({ count: 0 });
 
 // 初始化一个 autorun 并且打印 0.
 const disposer = autorun(() => {
-    console.log(counter.count)
-})
+  console.log(counter.count);
+});
 
 // 打印: 1
-counter.count++
+counter.count++;
 
 // 停止 autorun.
-disposer()
+disposer();
 
 // 不会打印消息.
-counter.count++
+counter.count++;
 ```
 
 我们强烈建议你，一旦不再需要这些方法中的副作用时，请务必调用它们所返回的 disposer 函数。
@@ -293,46 +294,44 @@ counter.count++
 <details id="mem-leak-example">
 <summary>**例子：** 内存泄漏<a href="#mem-leak-example" className="tip-anchor"></a></summary>
 
-
-
 ```javascript
 class Vat {
-    value = 1.2
+  value = 1.2;
 
-    constructor() {
-        makeAutoObservable(this)
-    }
+  constructor() {
+    makeAutoObservable(this);
+  }
 }
 
-const vat = new Vat()
+const vat = new Vat();
 
 class OrderLine {
-    price = 10
-    amount = 1
-    constructor() {
-        makeAutoObservable(this)
+  price = 10;
+  amount = 1;
+  constructor() {
+    makeAutoObservable(this);
 
-        // 这个 autorun 将会和本 OrderLine 实例一起进行 GC,
-        // 因为它只使用了来自 `this` 的可观察对象.
-        // 所以不一定非要在删除 OrderLine 实例后立刻把它清理掉。
-        this.disposer1 = autorun(() => {
-            doSomethingWith(this.price * this.amount)
-        })
+    // 这个 autorun 将会和本 OrderLine 实例一起进行 GC,
+    // 因为它只使用了来自 `this` 的可观察对象.
+    // 所以不一定非要在删除 OrderLine 实例后立刻把它清理掉。
+    this.disposer1 = autorun(() => {
+      doSomethingWith(this.price * this.amount);
+    });
 
-        // 这个 autorun 将不会和本 OrderLine 实例一起进行 GC,
-        // 因为 vat 保存了对这个 autorun 的引用用于通知改变,
-        // 这样反过来又会把 'this' 保存在作用域中。
-        this.disposer2 = autorun(() => {
-            doSomethingWith(this.price * this.amount * vat.value)
-        })
-    }
+    // 这个 autorun 将不会和本 OrderLine 实例一起进行 GC,
+    // 因为 vat 保存了对这个 autorun 的引用用于通知改变,
+    // 这样反过来又会把 'this' 保存在作用域中。
+    this.disposer2 = autorun(() => {
+      doSomethingWith(this.price * this.amount * vat.value);
+    });
+  }
 
-    dispose() {
-        // 所以, 为了避免内存问题, 当不再需要 reactions 之后
-        // 务必要调用 disposers.
-        this.disposer1()
-        this.disposer2()
-    }
+  dispose() {
+    // 所以, 为了避免内存问题, 当不再需要 reactions 之后
+    // 务必要调用 disposers.
+    this.disposer1();
+    this.disposer2();
+  }
 }
 ```
 
@@ -347,42 +346,42 @@ class OrderLine {
 function createSomeDisposableResource() {}
 
 class Vat {
-    value = 1.2
+  value = 1.2;
 
-    constructor() {
-        makeAutoObservable(this)
-    }
+  constructor() {
+    makeAutoObservable(this);
+  }
 }
 
-const vat = new Vat()
+const vat = new Vat();
 
 class OrderLine {
-    price = 10
-    amount = 1
-    disposableStack = new DisposableStack()
-    someDisposableResource
+  price = 10;
+  amount = 1;
+  disposableStack = new DisposableStack();
+  someDisposableResource;
 
-    constructor() {
-        makeAutoObservable(this)
+  constructor() {
+    makeAutoObservable(this);
 
-        this.disposableStack.use(
-            autorun(() => {
-                doSomethingWith(this.price * this.amount)
-            })
-        )
+    this.disposableStack.use(
+      autorun(() => {
+        doSomethingWith(this.price * this.amount);
+      })
+    );
 
-        this.disposableStack.use(
-            autorun(() => {
-                doSomethingWith(this.price * this.amount * vat.value)
-            })
-        )
+    this.disposableStack.use(
+      autorun(() => {
+        doSomethingWith(this.price * this.amount * vat.value);
+      })
+    );
 
-        this.someDisposableResource = this.disposableStack.use(createSomeDisposableResource())
-    }
+    this.someDisposableResource = this.disposableStack.use(createSomeDisposableResource());
+  }
 
-    [Symbol.dispose]() {
-        this.disposableStack[Symbol.dispose]()
-    }
+  [Symbol.dispose]() {
+    this.disposableStack[Symbol.dispose]();
+  }
 }
 ```
 
@@ -398,9 +397,9 @@ class OrderLine {
 1. **只有在引起副作用的一方与副作用之间没有直接关系的情况下才使用 reaction**： 如果一个副作用会为了响应很小的一组 events 或 actions 而执行，那么直接从那些特定的 action 中触发这个副作用通常会更容易理解。例如，如果按下表单提交按钮会导致一个 POST 网络请求的发送，那么为了响应 `onClick` 事件，直接触发这个副作用就会比通过 reaction 间接触发更容易理解。相比之下，如果你对表单状态的一切修改最后都会被自动存储到 localStorage，那么使用一个 reaction 可能就会很有帮助，这样你就不用在每个独立的 `onChange` 事件中触发这个副作用了。
 1. **reactions 不应该更新其他可观察对象**：这个 reaction 是否会修改其他可观察对象？如果答案是肯定的，那么你一般应该把你想要更新的可观察对象注解为 [`computed`][8] 值。例如，如果一个待办事项的集合 `todos` 发生了变化，那么请不要使用 reaction 来计算剩余待办 `remainingTodos` 的数量，而要把 `remainingTodos` 注解为计算值。这将使得代码更容易理解和调试。reaction 不应该计算生成新的数据，而只应该触发副作用。
 1. **reactions 应该是独立的**：你的代码是否依赖其他必须首先运行的 reaction？如果发生这种情况，你可能违反了第一条规则，
-或者应该将需要创建的新 reaction 合并到它所依赖的 reaction 中。MobX 并不能保证 reaction 的执行顺序。
+   或者应该将需要创建的新 reaction 合并到它所依赖的 reaction 中。MobX 并不能保证 reaction 的执行顺序。
 
-有些实践并不符合上述原则。这就是为什么它们是_原则_，而不是_法则_。
+有些实践并不符合上述原则。这就是为什么它们是*原则*，而不是*法则*。
 但是，例外情况很少见，只有在万不得已的情况下才违反它们。
 
 <a id="options-"></a>

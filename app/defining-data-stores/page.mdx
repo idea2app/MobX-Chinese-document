@@ -4,7 +4,12 @@ sidebar_label: 定义数据存储
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 定义数据存储
 
@@ -36,16 +41,16 @@ Stores 的主要职责是将 _逻辑（logic）_ 和 _状态(state)_ 从组件�
 
 Store 的职责:
 
--   实例化领域对象，确保领域对象知道它们所属的 store。
--   确保每个领域对象只有一个实例。
-    同一个用户、订单或者待办事项不应该在内存中存储两次。
-    这样，你可以可以安全地使用引用，并确保正在查看的实例是最新的，而无需解析引用。
-    这一点在调试的时候十分快速、简单、方便。
--   提供后端集成，当需要时存储数据。
--   如果从后端接收到更新，则更新现有实例。
--   为应用提供一个独立、通用、可测试的组件。
--   要确保 store 是可测试的并且可以在服务端运行，你可能需要将实际的 websocket / http 请求移到单独的对象中，以便你可以抽象出通信层。
--   Store 应该只有一个实例。
+- 实例化领域对象，确保领域对象知道它们所属的 store。
+- 确保每个领域对象只有一个实例。
+  同一个用户、订单或者待办事项不应该在内存中存储两次。
+  这样，你可以可以安全地使用引用，并确保正在查看的实例是最新的，而无需解析引用。
+  这一点在调试的时候十分快速、简单、方便。
+- 提供后端集成，当需要时存储数据。
+- 如果从后端接收到更新，则更新现有实例。
+- 为应用提供一个独立、通用、可测试的组件。
+- 要确保 store 是可测试的并且可以在服务端运行，你可能需要将实际的 websocket / http 请求移到单独的对象中，以便你可以抽象出通信层。
+- Store 应该只有一个实例。
 
 ### 领域对象
 
@@ -56,129 +61,126 @@ Store 的职责:
 请记住：我们想让我们的操作和视图尽可能的简单，需要管理引用和自己做垃圾回收可能是一种退步。
 与 Redux 等许多 Flux 架构不同，MobX 不需要对你的数据进行标准化处理，这使得业务规则、操作和用户界面这些在构建应用时 _本质上_ 最复杂的部分变得简单得多。
 
-
 只要适合你的应用，领域对象可以将它们的所有逻辑委托给 store。
 将领域对象表达为普通对象是可能的，但相比普通对象，类有一些重要的优势：
 
--   它们可以有方法。
-    这使得领域概念更容易独立使用，并减少应用所需感知的上下文的数量。
-    只传递对象。
-    不需要到处传递 store。如果它们只是作为实例方法可用，那你也不需要弄清楚哪些操作可以在对象上使用。
-    这一点在大型应用中尤为重要。
--   它们对属性和方法的可见性提供精细的控制。
--   使用构造函数创建的对象可以自由地混合 observable 属性和函数、以及非 observable 属性和函数。
--   它们很容易辨认，并且可以进行严格的类型检查。
+- 它们可以有方法。
+  这使得领域概念更容易独立使用，并减少应用所需感知的上下文的数量。
+  只传递对象。
+  不需要到处传递 store。如果它们只是作为实例方法可用，那你也不需要弄清楚哪些操作可以在对象上使用。
+  这一点在大型应用中尤为重要。
+- 它们对属性和方法的可见性提供精细的控制。
+- 使用构造函数创建的对象可以自由地混合 observable 属性和函数、以及非 observable 属性和函数。
+- 它们很容易辨认，并且可以进行严格的类型检查。
 
 ### 领域 store 示例
 
 ```javascript
-import { makeAutoObservable, action } from "mobx"
-import uuid from "node-uuid"
+import { makeAutoObservable, action } from 'mobx';
+import uuid from 'node-uuid';
 
 export class TodoStore {
-    authorStore
-    transportLayer
-    todos = []
-    isLoading = true
+  authorStore;
+  transportLayer;
+  todos = [];
+  isLoading = true;
 
-    constructor(transportLayer, authorStore) {
-        makeAutoObservable(this)
-        this.authorStore = authorStore // 可以提供 author 的 store
-        this.transportLayer = transportLayer // 可以发起服务端请求的东西
-        this.transportLayer.onReceiveTodoUpdate(updatedTodo =>
-            this.updateTodoFromServer(updatedTodo)
-        )
-        this.loadTodos()
-    }
+  constructor(transportLayer, authorStore) {
+    makeAutoObservable(this);
+    this.authorStore = authorStore; // 可以提供 author 的 store
+    this.transportLayer = transportLayer; // 可以发起服务端请求的东西
+    this.transportLayer.onReceiveTodoUpdate(updatedTodo => this.updateTodoFromServer(updatedTodo));
+    this.loadTodos();
+  }
 
-    // 从服务端拉取所有的 todo 数据
-    loadTodos() {
-        this.isLoading = true
-        this.transportLayer.fetchTodos().then(
-            action(fetchedTodos => {
-                fetchedTodos.forEach(json => this.updateTodoFromServer(json))
-                this.isLoading = false
-            })
-        )
-    }
+  // 从服务端拉取所有的 todo 数据
+  loadTodos() {
+    this.isLoading = true;
+    this.transportLayer.fetchTodos().then(
+      action(fetchedTodos => {
+        fetchedTodos.forEach(json => this.updateTodoFromServer(json));
+        this.isLoading = false;
+      })
+    );
+  }
 
-    // 用来自服务器的信息更新一个 Todo。保证一个 Todo 只存在一次
-    // 可以构建一个新的 Todo，更新一个现有的 Todo
-    // 如果一个 Todo 在服务器上被删除，则删除该 Todo
-    updateTodoFromServer(json) {
-        let todo = this.todos.find(todo => todo.id === json.id)
-        if (!todo) {
-            todo = new Todo(this, json.id)
-            this.todos.push(todo)
-        }
-        if (json.isDeleted) {
-            this.removeTodo(todo)
-        } else {
-            todo.updateFromJson(json)
-        }
+  // 用来自服务器的信息更新一个 Todo。保证一个 Todo 只存在一次
+  // 可以构建一个新的 Todo，更新一个现有的 Todo
+  // 如果一个 Todo 在服务器上被删除，则删除该 Todo
+  updateTodoFromServer(json) {
+    let todo = this.todos.find(todo => todo.id === json.id);
+    if (!todo) {
+      todo = new Todo(this, json.id);
+      this.todos.push(todo);
     }
+    if (json.isDeleted) {
+      this.removeTodo(todo);
+    } else {
+      todo.updateFromJson(json);
+    }
+  }
 
-    // 在客户端和服务器上创建一个新的 Todo
-    createTodo() {
-        const todo = new Todo(this)
-        this.todos.push(todo)
-        return todo
-    }
+  // 在客户端和服务器上创建一个新的 Todo
+  createTodo() {
+    const todo = new Todo(this);
+    this.todos.push(todo);
+    return todo;
+  }
 
-    // 一个 Todo 被删除了，就从客户端内存中清除掉
-    removeTodo(todo) {
-        this.todos.splice(this.todos.indexOf(todo), 1)
-    }
+  // 一个 Todo 被删除了，就从客户端内存中清除掉
+  removeTodo(todo) {
+    this.todos.splice(this.todos.indexOf(todo), 1);
+  }
 }
 
 // Todo 的领域对象
 export class Todo {
-    id = null // todo 的唯一 id, 不可改变（immutable）。
-    completed = false
-    task = ""
-    author = null // 引用一个 author 对象 (来自 authorStore)
-    store = null
-    constructor(store, id = uuid.v4()) {
-        makeAutoObservable(this)
-        this.store = store
-        this.id = id
-    }
+  id = null; // todo 的唯一 id, 不可改变（immutable）。
+  completed = false;
+  task = '';
+  author = null; // 引用一个 author 对象 (来自 authorStore)
+  store = null;
+  constructor(store, id = uuid.v4()) {
+    makeAutoObservable(this);
+    this.store = store;
+    this.id = id;
+  }
 
-    setTask(task) {
-        this.task = task
-        this.save()
-    }
+  setTask(task) {
+    this.task = task;
+    this.save();
+  }
 
-    toggle() {
-        this.completed = !this.completed
-        this.save()
-    }
+  toggle() {
+    this.completed = !this.completed;
+    this.save();
+  }
 
-    save() {
-        this.store.transportLayer.saveTodo(this.asJson)
-    }
+  save() {
+    this.store.transportLayer.saveTodo(this.asJson);
+  }
 
-    // 在客户端和服务端中删除此 Todo
-    delete() {
-        this.store.transportLayer.deleteTodo(this.id)
-        this.store.removeTodo(this)
-    }
+  // 在客户端和服务端中删除此 Todo
+  delete() {
+    this.store.transportLayer.deleteTodo(this.id);
+    this.store.removeTodo(this);
+  }
 
-    get asJson() {
-        return {
-            id: this.id,
-            completed: this.completed,
-            task: this.task,
-            authorId: this.author ? this.author.id : null
-        }
-    }
+  get asJson() {
+    return {
+      id: this.id,
+      completed: this.completed,
+      task: this.task,
+      authorId: this.author ? this.author.id : null
+    };
+  }
 
-    // 使用服务端信息更新此 Todo
-    updateFromJson(json) {
-        this.completed = json.completed
-        this.task = json.task
-        this.author = this.store.authorStore.resolveAuthor(json.authorId)
-    }
+  // 使用服务端信息更新此 Todo
+  updateFromJson(json) {
+    this.completed = json.completed;
+    this.task = json.task;
+    this.author = this.store.authorStore.resolveAuthor(json.authorId);
+  }
 }
 ```
 
@@ -191,19 +193,19 @@ _UI 状态 store_ 通常对应用来说非常具体，但一般也很简单。�
 
 通常可以在 UI stores 中找到:
 
--   Session 信息
--   应用加载阶段的信息
--   不会存储到后端的信息
--   影响全局 UI 的信息
-    -   Window 尺寸
-    -   可访问性信息
-    -   当前语言
-    -   当前主题
--   会影响多个无关组件的界面状态：
-    -   当前选中项
-    -   工具栏可见性等等
-    -   向导的状态
-    -   全局遮罩层的状态
+- Session 信息
+- 应用加载阶段的信息
+- 不会存储到后端的信息
+- 影响全局 UI 的信息
+  - Window 尺寸
+  - 可访问性信息
+  - 当前语言
+  - 当前主题
+- 会影响多个无关组件的界面状态：
+  - 当前选中项
+  - 工具栏可见性等等
+  - 向导的状态
+  - 全局遮罩层的状态
 
 这些信息很可能一开始只是某个组件的内部状态（例如一个工具条的可见性），但过了一段时间，你发现在应用的其他地方也需要这些信息。
 在这种情况下，你不需要像在普通的 React 应用中那样，把状态往组件树的上级移动，只需要把状态移到 _UI 状态 store_ 中。
@@ -214,28 +216,28 @@ _UI 状态 store_ 通常对应用来说非常具体，但一般也很简单。�
 store 示例（使用 ES6 语法）：
 
 ```javascript
-import { makeAutoObservable, observableStruct } from "mobx"
+import { makeAutoObservable, observableStruct } from 'mobx';
 
 export class UiState {
-    language = "en_US"
-    pendingRequestCount = 0
+  language = 'en_US';
+  pendingRequestCount = 0;
 
-    // observableStruct 确保只有维度对象深度比较发生变化时才会通知 observer。
-    windowDimensions = {
-        width: window.innerWidth,
-        height: window.innerHeight
-    }
+  // observableStruct 确保只有维度对象深度比较发生变化时才会通知 observer。
+  windowDimensions = {
+    width: window.innerWidth,
+    height: window.innerHeight
+  };
 
-    constructor() {
-        makeAutoObservable(this, { windowDimensions: observableStruct })
-        window.onresize = () => {
-            this.windowDimensions = getWindowDimensions()
-        }
-    }
+  constructor() {
+    makeAutoObservable(this, { windowDimensions: observableStruct });
+    window.onresize = () => {
+      this.windowDimensions = getWindowDimensions();
+    };
+  }
 
-    get appIsInSync() {
-        return this.pendingRequestCount === 0
-    }
+  get appIsInSync() {
+    return this.pendingRequestCount === 0;
+  }
 }
 ```
 
@@ -253,31 +255,31 @@ export class UiState {
 
 ```javascript
 class RootStore {
-    constructor() {
-        this.userStore = new UserStore(this)
-        this.todoStore = new TodoStore(this)
-    }
+  constructor() {
+    this.userStore = new UserStore(this);
+    this.todoStore = new TodoStore(this);
+  }
 }
 
 class UserStore {
-    constructor(rootStore) {
-        this.rootStore = rootStore
-    }
+  constructor(rootStore) {
+    this.rootStore = rootStore;
+  }
 
-    getTodos(user) {
-        // 通过 root store 来访问 todoStore
-        return this.rootStore.todoStore.todos.filter(todo => todo.author === user)
-    }
+  getTodos(user) {
+    // 通过 root store 来访问 todoStore
+    return this.rootStore.todoStore.todos.filter(todo => todo.author === user);
+  }
 }
 
 class TodoStore {
-    todos = []
-    rootStore
+  todos = [];
+  rootStore;
 
-    constructor(rootStore) {
-        makeAutoObservable(this)
-        this.rootStore = rootStore
-    }
+  constructor(rootStore) {
+    makeAutoObservable(this);
+    this.rootStore = rootStore;
+  }
 }
 ```
 

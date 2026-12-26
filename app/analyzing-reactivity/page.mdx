@@ -4,7 +4,12 @@ sidebar_label: 分析响应性 🚀
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 分析响应性 🚀
 
@@ -16,7 +21,7 @@ hide_title: true
 
 用法：
 
--   `getDebugName(thing, property?)`
+- `getDebugName(thing, property?)`
 
 为可监听对象，属性，`reaction`等返回一个（生成的）便于调试的名字。比如，这个方法就被 [MobX 开发者工具][2]所使用。
 
@@ -24,7 +29,7 @@ hide_title: true
 
 用法：
 
--   `getDependencyTree(thing, property?)`.
+- `getDependencyTree(thing, property?)`.
 
 返回指定 reaction 或 computation 当前所依赖的所有可监听值所组成的树结构。
 
@@ -32,7 +37,7 @@ hide_title: true
 
 用法：
 
--   `getObserverTree(thing, property?)`.
+- `getObserverTree(thing, property?)`.
 
 返回正在监听指定可监听对象的所有 `reaction` 和计算值所组成的树结构。
 
@@ -40,7 +45,7 @@ hide_title: true
 
 用法：
 
--   `getAtom(thing, property?)`.
+- `getAtom(thing, property?)`.
 
 返回指定可监听对象，属性或 `reaction` 背后的 _Atom_.
 
@@ -48,7 +53,7 @@ hide_title: true
 
 用法：
 
--   `spy(listener)`
+- `spy(listener)`
 
 注册一个全局的 spy 监听器来监听 Mobx 里发生的所有事件，相当于一次性给**所有**可监听对象添加了 `observe` 监听器，但也会通知到运行着的 transaction, reaction 和 computation。
 比如，这个方法就被 [MobX 开发者工具][2]所使用。
@@ -57,22 +62,22 @@ hide_title: true
 
 ```javascript
 spy(event => {
-    if (event.type === "action") {
-        console.log(`${event.name} with args: ${event.arguments}`)
-    }
-})
+  if (event.type === 'action') {
+    console.log(`${event.name} with args: ${event.arguments}`);
+  }
+});
 ```
 
 `spy`监听器始终接收一个对象，这个对象一般至少带有一个`type`字段。下面的事件都是 `spy` 默认触发的：
 
-| 类型                             | 可监听类型      | 其他字段                                                        | 是否嵌套 |
-| ------------------------------- | -------------- | -------------------------------------------------------------- | ------ |
-| action                          |                | name, object (scope), arguments[]                              | yes    |
-| scheduled-reaction              |                | name                                                           | no     |
-| reaction                        |                | name                                                           | yes    |
-| error                           |                | name, message, error                                           | no     |
-| add,update,remove,delete,splice |                | 参考 [Intercept & observe 🚀][3]       | yes    |
-| report-end                      |                | spyReportEnd=true, time? (毫秒单位的总执行时间)                   | no     |
+| 类型                            | 可监听类型 | 其他字段                                        | 是否嵌套 |
+| ------------------------------- | ---------- | ----------------------------------------------- | -------- |
+| action                          |            | name, object (scope), arguments[]               | yes      |
+| scheduled-reaction              |            | name                                            | no       |
+| reaction                        |            | name                                            | yes      |
+| error                           |            | name, message, error                            | no       |
+| add,update,remove,delete,splice |            | 参考 [Intercept & observe 🚀][3]                | yes      |
+| report-end                      |            | spyReportEnd=true, time? (毫秒单位的总执行时间) | no       |
 
 `report-end` 事件是一个先前触发的、带有 `spyReportStart: true` 属性的事件的一部分，这个事件表示一个事件的结束，而这样一来，几个由若干子事件组成的事件组就被创建出来了。这个事件也可能会报告总执行时间。
 

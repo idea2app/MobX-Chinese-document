@@ -4,7 +4,12 @@ sidebar_label: 装饰器 🚀
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 装饰器
 
@@ -15,9 +20,9 @@ hide_title: true
 
 2022.3 装饰器支持：
 
--   TypeScript 5.0 及以上版本（确保未启用 `experimentalDecorators` 标志）。[示例提交][1]。
-    -   注意：现代装饰器需要转译，与 `experimentalDecorators` 相比可能会增加 bundle 体积。启用 [`importHelpers`][2]，以便在不同文件之间共享装饰器辅助函数，而不是在每个文件中重复生成。
--   Babel：确保启用了最高版本（目前为 `2023-05`）的 [`proposal-decorators`][3] 插件。[示例提交][4]。
+- TypeScript 5.0 及以上版本（确保未启用 `experimentalDecorators` 标志）。[示例提交][1]。
+  - 注意：现代装饰器需要转译，与 `experimentalDecorators` 相比可能会增加 bundle 体积。启用 [`importHelpers`][2]，以便在不同文件之间共享装饰器辅助函数，而不是在每个文件中重复生成。
+- Babel：确保启用了最高版本（目前为 `2023-05`）的 [`proposal-decorators`][3] 插件。[示例提交][4]。
 
 ```js
 // tsconfig.json
@@ -40,51 +45,51 @@ hide_title: true
 }
 ```
 
--   Vite 配置：
+- Vite 配置：
 
 ```js
 // vite.config.js
 {
-    plugins: [
-        react({
-            babel: {
-                plugins: [
-                    [
-                        "@babel/plugin-proposal-decorators",
-                        {
-                            version: "2023-05"
-                        }
-                    ]
-                ]
+  plugins: [
+    react({
+      babel: {
+        plugins: [
+          [
+            '@babel/plugin-proposal-decorators',
+            {
+              version: '2023-05'
             }
-        })
-    ]
+          ]
+        ]
+      }
+    })
+  ];
 }
 ```
 
 ## 使用装饰器
 
 ```javascript
-import { observable, computed, action } from "mobx"
+import { observable, computed, action } from 'mobx';
 
 class Todo {
-    id = Math.random()
-    @observable accessor title = ""
-    @observable accessor finished = false
+  id = Math.random();
+  @observable accessor title = '';
+  @observable accessor finished = false;
 
-    @action
-    toggle() {
-        this.finished = !this.finished
-    }
+  @action
+  toggle() {
+    this.finished = !this.finished;
+  }
 }
 
 class TodoList {
-    @observable accessor todos = []
+  @observable accessor todos = [];
 
-    @computed
-    get unfinishedTodoCount() {
-        return this.todos.filter(todo => !todo.finished).length
-    }
+  @computed
+  get unfinishedTodoCount() {
+    return this.todos.filter(todo => !todo.finished).length;
+  }
 }
 ```
 
@@ -111,10 +116,10 @@ MobX 7 要求迁移到现代装饰器。
 
 MobX 的 2022.3 装饰器有一些需要注意的地方：
 
--   `@observable accessor` 装饰器**不可枚举**。`accessor` 在过去没有直接对应的概念，它是语言中的新特性。为了遵循 ES 语言的设计理念和 `accessor` 的含义，我们将其实现为不可枚举、非自有属性。
-    -   对于序列化，在面向对象的代码中隐式序列化所有属性可能并不理想，因此这不算严重问题（可以考虑实现 `toJSON` 或使用 `serializr`）。[`toJS`][5] 会包含 `@observable accessor` 字段。
-    -   对于剩余解构，这在 MobX 中属于反模式——它可能会触及所有 observable，导致 observer 产生过多响应。
--   `@action some_field = () => {}` 是有效写法。如果父类的字段使用 `@action` 装饰，子类可以覆盖该字段。但子类字段若未在声明处也使用 `@action` 装饰，就不会成为 action。
+- `@observable accessor` 装饰器**不可枚举**。`accessor` 在过去没有直接对应的概念，它是语言中的新特性。为了遵循 ES 语言的设计理念和 `accessor` 的含义，我们将其实现为不可枚举、非自有属性。
+  - 对于序列化，在面向对象的代码中隐式序列化所有属性可能并不理想，因此这不算严重问题（可以考虑实现 `toJSON` 或使用 `serializr`）。[`toJS`][5] 会包含 `@observable accessor` 字段。
+  - 对于剩余解构，这在 MobX 中属于反模式——它可能会触及所有 observable，导致 observer 产生过多响应。
+- `@action some_field = () => {}` 是有效写法。如果父类的字段使用 `@action` 装饰，子类可以覆盖该字段。但子类字段若未在声明处也使用 `@action` 装饰，就不会成为 action。
 
 </details>
 
@@ -125,7 +130,7 @@ MobX 的 2022.3 装饰器有一些需要注意的地方：
 ```javascript
 @observer
 class Timer extends React.Component {
-    /* ... */
+  /* ... */
 }
 ```
 

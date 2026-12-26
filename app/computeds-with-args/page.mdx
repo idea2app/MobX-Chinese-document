@@ -4,7 +4,12 @@ sidebar_label: 含参数的计算值 🚀
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # 含参数的计算值 🚀
 
@@ -13,20 +18,19 @@ hide_title: true
 那么我们要如何实现一个类似于 `store.isSelected(item.id)` 的 derivation（派生值）呢？
 
 ```javascript
-import * as React from "react"
-import { observer } from "mobx-react-lite"
+import * as React from 'react';
+import { observer } from 'mobx-react-lite';
 
 const Item = observer(({ item, store }) => (
-    <div className={store.isSelected(item.id) ? "selected" : ""}>{item.title}</div>
-))
+  <div className={store.isSelected(item.id) ? 'selected' : ''}>{item.title}</div>
+));
 ```
 
 我们有四种方法可以实现它，你可以在[这里][1]运行这些实现。
 
-> 译者注：*任何* 来源是*State(状态)* 并且不需要进一步交互的东西都是 Derivation(派生)。Derivations 包括许多方式，如用户界面、computed值等。
+> 译者注：_任何_ 来源是*State(状态)* 并且不需要进一步交互的东西都是 Derivation(派生)。Derivations 包括许多方式，如用户界面、computed值等。
 
 ## 1. Derivation 不一定*需要*用 `computed` 实现
-
 
 一个函数不一定要被 `computed` 包裹才能被mobx跟踪。上面的例子即便不被包裹也能够正常运行。
 我们需要认识到计算值（computed values）仅仅是 _缓存点_ 。
@@ -41,14 +45,14 @@ const Item = observer(({ item, store }) => (
 相比之前的例子，下面是一个更高效的实现。
 
 ```javascript
-import * as React from "react"
-import { computed } from "mobx"
-import { observer } from "mobx-react-lite"
+import * as React from 'react';
+import { computed } from 'mobx';
+import { observer } from 'mobx-react-lite';
 
 const Item = observer(({ item, store }) => {
-    const isSelected = computed(() => store.isSelected(item.id)).get()
-    return <div className={isSelected ? "selected" : ""}>{item.title}</div>
-})
+  const isSelected = computed(() => store.isSelected(item.id)).get();
+  return <div className={isSelected ? 'selected' : ''}>{item.title}</div>;
+});
 ```
 
 我们在对observable的reaction中间加入了一段新的计算值。
@@ -63,7 +67,7 @@ const Item = observer(({ item, store }) => {
 
 ## 4. 使用 computedFn 🚀
 
-最后，来自 `mobx-utils` 的 [`computedFn`][2]  可以被用于定义 `todoStore.selected` 以便自动记忆 `isSelected` 的值。它会创建一个函数用于记忆每一种参数组合对应的输出值。
+最后，来自 `mobx-utils` 的 [`computedFn`][2] 可以被用于定义 `todoStore.selected` 以便自动记忆 `isSelected` 的值。它会创建一个函数用于记忆每一种参数组合对应的输出值。
 
 我们并不推荐你过早的使用它。它更针对记忆化的场景，你需要考虑清楚函数会接收到多少种不同的参数才能准确地评估出内存的消耗。
 不过，它确实会自动的清理掉那些没有被观测的缓存结果，所以你通常不需要担心内存泄露。

@@ -4,13 +4,22 @@ sidebar_label: MobX API 参考
 hide_title: true
 ---
 
-<script async type="text/javascript" src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg" id="_carbonads_js"></script>
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
 
 # MobX API 参考
 
 用 🚀 标记的函数被视为进阶部分，通常不需要使用。请考虑下载我们的速查表，它用一页篇幅解释了所有重要的 API:
 
-<div className="cheat"><a href="https://gum.co/fSocU"><button title="下载 MobX 6 速查表赞助本项目">获取 MobX 6 速查表（£5）</button></a></div>
+<div className="cheat">
+  <a href="https://gum.co/fSocU">
+    <button title="下载 MobX 6 速查表赞助本项目">获取 MobX 6 速查表（£5）</button>
+  </a>
+</div>
 
 ## 核心 API
 
@@ -44,10 +53,10 @@ _把事物转化成 observable。_
 
 ```javascript
 function Person(firstName, lastName) {
-    extendObservable(this, { firstName, lastName })
+  extendObservable(this, { firstName, lastName });
 }
 
-const person = new Person("Michel", "Weststrate")
+const person = new Person('Michel', 'Weststrate');
 ```
 
 使用 `extendObservable` 在一个对象实例化之后再为其添加 observable 字段也是可以的，但要注意，以这种方式添加 observable 属性这一行为本身并不能被观察。
@@ -74,9 +83,9 @@ const person = new Person("Michel", "Weststrate")
 
 基于所提供的 `initialValues` 创建一个新的 observable 数组。如果要把 observable 数组转化回普通的数组，就请使用 `.slice()` 方法，或者参阅 [toJS][8] 进行递归转化。除了语言中内置的所有数组方法之外，observable 数组中还有以下好用的工具函数供你使用：
 
--   `clear()` 删除数组中所有现存的元素。
--   `replace(newItems)` 用新元素替换数组中所有现存的元素。
--   `remove(value)` 从数组中删除一个值为 `value` 的元素，在找到并删除该元素后返回 `true`。
+- `clear()` 删除数组中所有现存的元素。
+- `replace(newItems)` 用新元素替换数组中所有现存的元素。
+- `remove(value)` 从数组中删除一个值为 `value` 的元素，在找到并删除该元素后返回 `true`。
 
 如果你不想把数组中的值自动转化成 observable，则可使用 `{ deep: false }` 选项将该数组转化成浅层 observable。
 
@@ -90,9 +99,9 @@ const person = new Person("Michel", "Weststrate")
 
 除了语言中内置的所有 Map 方法之外，observable Maps 中还有以下好用的工具函数供你使用：
 
--   `toJSON()` 返回该 Map 的浅层普通对象表示（使用 [toJS][8] 进行深拷贝）。
--   `merge(values)` 将所提供的 `values` （普通的对象、数组或以字符串为键的 ES6 Map ）的所有条目复制到该 Map 中。
--   `replace(values)` 用所提供的 `values` 替换该 Map 的全部内容。
+- `toJSON()` 返回该 Map 的浅层普通对象表示（使用 [toJS][8] 进行深拷贝）。
+- `merge(values)` 将所提供的 `values` （普通的对象、数组或以字符串为键的 ES6 Map ）的所有条目复制到该 Map 中。
+- `replace(values)` 用所提供的 `values` 替换该 Map 的全部内容。
 
 如果你不想把 Map 中的值自动转化成 observable，则可使用 `{ deep: false }` 选项将该 Map 转化成浅层 observable。
 
@@ -143,16 +152,16 @@ JavaScript 中的所有原始值都是不可变的，所以它们当然都不是
 `observable.box(value)` 接受一个任意值并将其存储在一个 box 中。我们可以通过 `.get()` 对其当前值进行访问，并使用 `.set(newValue)` 对其进行更新。
 
 ```javascript
-import { observable, autorun } from "mobx"
+import { observable, autorun } from 'mobx';
 
-const cityName = observable.box("Vienna")
+const cityName = observable.box('Vienna');
 
 autorun(() => {
-    console.log(cityName.get())
-})
+  console.log(cityName.get());
+});
 // Prints: 'Vienna'
 
-cityName.set("Amsterdam")
+cityName.set('Amsterdam');
 // Prints: 'Amsterdam'
 ```
 
@@ -295,13 +304,13 @@ _这些工具函数可能会使得 observable 或计算值的使用更加方便�
 
 ```javascript
 const obj = mobx.observable({
-    x: 1
-})
+  x: 1
+});
 
-const clone = mobx.toJS(obj)
+const clone = mobx.toJS(obj);
 
-console.log(mobx.isObservableObject(obj)) // true
-console.log(mobx.isObservableObject(clone)) // false
+console.log(mobx.isObservableObject(obj)); // true
+console.log(mobx.isObservableObject(clone)); // false
 ```
 
 ---
@@ -464,8 +473,8 @@ _在极少数情况下，你需要扩展 MobX 本身。_
 
 创建你自己的 observable 数据结构并将其接入 MobX。所有 observable 数据类型内部都使用了该方法。Atom 暴露了两个 _report_ 方法，用来在以下情况下对 MobX 进行通知：
 
--   `reportObserved()`：该 atom 已经开始被观察，并且应被视为当前 derivation 的依赖所组成的树状结构的一部分。
--   `reportChanged()`: 该 atom 已经发生改变，并且所有依赖它的 derivations 都应失效。
+- `reportObserved()`：该 atom 已经开始被观察，并且应被视为当前 derivation 的依赖所组成的树状结构的一部分。
+- `reportChanged()`: 该 atom 已经发生改变，并且所有依赖它的 derivations 都应失效。
 
 ### `getAtom`
 
@@ -484,20 +493,20 @@ _Transaction 是底层 API。推荐改用 [`action`][4] 或 [`runInAction`][37]�
 它只接受一个没有形参的 `worker` 函数作为实参，并返回这个函数返回的任何值。请注意 `transaction` 是完全同步执行的并且可以被嵌套。正在等待的 reactions 只有当最外层的 `transaction` 完成之后才会被执行。
 
 ```javascript
-import { observable, transaction, autorun } from "mobx"
+import { observable, transaction, autorun } from 'mobx';
 
-const numbers = observable([])
+const numbers = observable([]);
 
-autorun(() => console.log(numbers.length, "numbers!"))
+autorun(() => console.log(numbers.length, 'numbers!'));
 // Prints: '0 numbers!'
 
 transaction(() => {
-    transaction(() => {
-        numbers.push(1)
-        numbers.push(2)
-    })
-    numbers.push(3)
-})
+  transaction(() => {
+    numbers.push(1);
+    numbers.push(2);
+  });
+  numbers.push(3);
+});
 // Prints: '3 numbers!'
 ```
 
@@ -511,25 +520,25 @@ _Untracked 是底层 API。推荐改用 [`reaction`][3]、[`action`][4] 或 [`ru
 
 ```javascript
 const person = observable({
-    firstName: "Michel",
-    lastName: "Weststrate"
-})
+  firstName: 'Michel',
+  lastName: 'Weststrate'
+});
 
 autorun(() => {
-    console.log(
-        person.lastName,
-        ",",
-        // This untracked block will return the person's
-        // firstName without establishing a dependency.
-        untracked(() => person.firstName)
-    )
-})
+  console.log(
+    person.lastName,
+    ',',
+    // This untracked block will return the person's
+    // firstName without establishing a dependency.
+    untracked(() => person.firstName)
+  );
+});
 // Prints: 'Weststrate, Michel'
 
-person.firstName = "G.K."
+person.firstName = 'G.K.';
 // Doesn't print!
 
-person.lastName = "Chesterton"
+person.lastName = 'Chesterton';
 // Prints: 'Chesterton, G.K.'
 ```
 

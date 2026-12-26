@@ -1,26 +1,26 @@
 :root.color-scheme-light {
-    --bs-body-font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial,
-        sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
-    --bs-bg-body: #fff;
-    --bs-border-color: #dfe2e5;
-    --bs-fg-body: #24292e;
-    --bs-fg-3: #6a737d;
-    --bs-link-color: #035193;
-    --bs-primary-base: #035193;
-    --bs-primary-bg: #035193;
-    --bs-primary-fg: #035193;
-    color-scheme: light;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
+  --bs-body-font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
+  --bs-bg-body: #fff;
+  --bs-border-color: #dfe2e5;
+  --bs-fg-body: #24292e;
+  --bs-fg-3: #6a737d;
+  --bs-link-color: #035193;
+  --bs-primary-base: #035193;
+  --bs-primary-bg: #035193;
+  --bs-primary-fg: #035193;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-    min-width: 320px;
+  min-width: 320px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    html {
-        scroll-behavior: smooth;
-    }
+  html {
+    scroll-behavior: smooth;
+  }
 }
