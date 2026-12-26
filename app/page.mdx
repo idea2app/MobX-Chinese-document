@@ -18,6 +18,177 @@ _一款基于信号、久经考验的状态管理库_
 
 ---
 
+## 文档翻译贡献者
+
+> 不再支持的旧版文档链接可以在这里找到：[MobX 5](https://cn.mobx.js.org)、[MobX 4（LTS）](https://github.com/SangKa/MobX-Docs-CN/tree/4.0.0/docs)、[MobX 3](https://github.com/SangKa/MobX-Docs-CN/tree/3.0.0/docs)。\
+> 不过请务必[首先阅读当前版本的文档](/about-this-documentation/)。\
+> Mobxjs Team 衷心感谢以下参与文档翻译的同学（排名不分先后）
+
+<table>
+  <tbody>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/Neo42" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/22409868?s=100&v=4" width="50px" />
+          <br />
+          <sup className="text-xs">Neo42</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/BlackHole1" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/8198408?s=100&v=4" width="50px" />
+          <br />
+          <sup className="text-xs">Black-Hole</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/lichangwei" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/718802?s=100&v=4" width="50px" />
+          <br />
+          <sup className="text-xs">lichangwei</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/njueyupeng" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/13177502?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">njueyupeng</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/ai-xiaihai" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/12586770?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">ai-xiaihai</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/ObservedObserver" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/22167673?s=100&v=4" width="50px" />
+          <br />
+          <sup className="text-xs">ObservedObserver</sup>
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/berber1016" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/31471551?s=100&v=4" width="50px" />
+          <br />
+          <sup className="text-xs">berber1016</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/BM-laoli" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/60060313?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">BM-laoli</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/wangjq4214" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/35188480?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">wangjq4214</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/WanderWang" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/2238280?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">WanderWang</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/standout-jjc" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/17778067?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">standout-jjc</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/wuxyman" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/34463605?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">wuxyman</sup>
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/newraina" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/10708802?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">newraina</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/YuFengDing" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/23763023?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">YuFengDing</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/TheFirstSunday" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/20334663?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">TheFirstSunday</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/Cufoon" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/65291826?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">Cufoon</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/PiersZhang" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/17962458?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">PiersZhang</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/Rain120" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/20939839?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">Rain120</sup>
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <a href="https://github.com/TechQuery" target="_blank">
+          <img src="https://avatars.githubusercontent.com/u/19969570?v=4&s=100" width="50px" />
+          <br />
+          <sup className="text-xs">TechQuery</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/mobxjs/zh.mobx.js.org" target="_blank">
+          <img
+            src="https://raw.githubusercontent.com/mobxjs/zh.mobx.js.org/main/website/static/img/placeholder.svg"
+            width="50px"
+          />
+          <br />
+          <sup className="text-xs">虚位以待</sup>
+        </a>
+      </td>
+      <td align="center">
+        <a href="https://github.com/mobxjs/zh.mobx.js.org" target="_blank">
+          <img width="50px" src="https://mobx.js.org/assets/mobx.png" />
+          <br />
+          <sup className="text-xs">立即参与翻译 ↗️</sup>
+        </a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## MobX 项目赞助商
+
 MobX 因为以下赞助商和其他许多[独立资助者][5]的慷慨相助而成为可能。赞助直接影响着这个项目的长久发展。
 
 **🥇🥇 白金赞助商（总赞助 \$5000+）: 🥇🥇**
@@ -359,9 +530,9 @@ MobX 的灵感来源于在电子表格中被发现的响应式编程原则，也
 [2]: https://img.shields.io/badge/discuss%20on-GitHub-orange
 [3]: https://badge.fury.io/js/mobx
 [4]: https://badge.fury.io/js/mobx.svg
-[5]: /backers-sponsors/#backers
+[5]: https://mobx.js.org/backers-sponsors.html#backers
 [6]: https://opencollective.com/mobx/backers/badge.svg
-[7]: /backers-sponsors/#sponsors
+[7]: https://mobx.js.org/backers-sponsors.html#sponsors
 [8]: https://opencollective.com/mobx/sponsors/badge.svg
 [9]: https://changelogs.xyz/mobx
 [10]: https://img.shields.io/badge/changelogs.xyz-Explore%20Changelog-brightgreen

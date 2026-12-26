@@ -16,7 +16,7 @@ type NavGroup = Record<'label' | 'icon', string> & {
 
 const labelFor = (slug: string) =>
   !slug
-    ? '概览'
+    ? localizedLabels.README
     : (localizedLabels[slug as keyof typeof localizedLabels] ??
       slug
         .split('/')
@@ -31,90 +31,45 @@ const pages = (paths: string[]): NavLinkData[] =>
 
 export const documentGroups: NavGroup[] = [
   {
-    label: 'MobX',
-    icon: 'diagram-3',
-    items: pages([''])
-  },
-  {
-    label: '入门',
+    label: '简介',
     icon: 'rocket-takeoff',
-    items: pages([
-      'about-this-documentation',
-      'installation',
-      'the-gist-of-mobx',
-      'intro/concepts',
-      'intro/how-to-read',
-      'intro/installation'
-    ])
+    items: pages(['', 'about-this-documentation', 'installation', 'the-gist-of-mobx'])
   },
   {
     label: 'MobX 核心',
     icon: 'gear',
-    items: pages([
-      'actions',
-      'analyzing-reactivity',
-      'collection-utilities',
-      'computeds',
-      'computeds-with-args',
-      'configuration',
-      'custom-observables',
-      'defining-data-stores',
-      'enabling-decorators',
-      'intercept-and-observe',
-      'lazy-observables',
-      'migrating-from-4-or-5',
-      'migrating-from-6-to-7',
-      'mobx-utils',
-      'observable-state',
-      'reactions',
-      'subclassing',
-      'understanding-reactivity'
-    ])
+    items: pages(['observable-state', 'actions', 'computeds', 'reactions', 'api'])
   },
   {
     label: 'MobX 与 React',
     icon: 'code-slash',
+    items: pages(['react-integration', 'react-optimizations', 'react-compiler'])
+  },
+  {
+    label: '技巧与窍门',
+    icon: 'lightbulb',
     items: pages([
-      'react-compiler',
-      'react-integration',
-      'react-optimizations',
-      'react/react-integration',
-      'react/react-performance'
+      'defining-data-stores',
+      'understanding-reactivity',
+      'subclassing',
+      'analyzing-reactivity',
+      'errors',
+      'computeds-with-args',
+      'mobx-utils',
+      'custom-observables',
+      'lazy-observables',
+      'collection-utilities',
+      'intercept-and-observe'
     ])
   },
   {
-    label: 'API 参考',
-    icon: 'braces',
+    label: '进阶配置',
+    icon: 'sliders',
     items: pages([
-      'api',
-      'refguide/action',
-      'refguide/api',
-      'refguide/autorun',
-      'refguide/computed',
-      'refguide/computed-with-args',
-      'refguide/configure',
-      'refguide/extending',
-      'refguide/mobx-utils',
-      'refguide/modifiers',
-      'refguide/object',
-      'refguide/object-api',
-      'refguide/observable',
-      'refguide/observe',
-      'refguide/on-become-observed',
-      'refguide/set'
-    ])
-  },
-  {
-    label: '更多',
-    icon: 'three-dots',
-    items: pages([
-      'backers-sponsors',
-      'best/debugging-mobx',
-      'best/decorators',
-      'best/store',
-      'best/what-does-mobx-react-to',
-      'faq/migrate-to-6',
-      'LINKS'
+      'configuration',
+      'enabling-decorators',
+      'migrating-from-6-to-7',
+      'migrating-from-4-or-5'
     ])
   }
 ];

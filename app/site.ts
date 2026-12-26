@@ -11,6 +11,5 @@ export const site = {
 
 export const navigation = [
   { label: '文档', href: '/' },
-  { label: 'API 参考', href: '/api/' },
-  { label: 'GitHub', href: site.repository }
+  { label: 'API 参考', href: '/api/' }
 ];

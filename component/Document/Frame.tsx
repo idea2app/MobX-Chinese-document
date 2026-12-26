@@ -38,18 +38,23 @@ export const DocumentFrame: FC<PropsWithChildren> = ({ children }) => (
       <Sidebar />
     </Navigation>
 
-    <footer className="py-6 px-7 border-top fg-3 fs-sm text-center">
-      MobX 文档 ·{' '}
-      <a className="fg-primary text-decoration-none" href={site.repository}>
-        GitHub
-      </a>{' '}
-      ·{' '}
-      <a className="fg-primary text-decoration-none" href={site.docs}>
-        英文原文
-      </a>{' '}
-      ·{' '}
-      <a className="fg-primary text-decoration-none" href={site.translations}>
-        中文文档源码
+    <footer className="d-flex flex-wrap justify-content-between align-items-center gap-3 py-6 px-7 border-top fg-3 fs-sm text-center">
+      <span>
+        MobX 文档 ·{' '}
+        <a className="fg-primary text-decoration-none" href={site.repository}>
+          GitHub
+        </a>{' '}
+        ·{' '}
+        <a className="fg-primary text-decoration-none" href={site.docs}>
+          英文原文
+        </a>{' '}
+        ·{' '}
+        <a className="fg-primary text-decoration-none" href={site.translations}>
+          中文文档源码
+        </a>
+      </span>
+      <a className="fg-primary text-decoration-none ms-auto" href="https://idea2app.cn">
+        idea2app 用❤重建
       </a>
     </footer>
   </>

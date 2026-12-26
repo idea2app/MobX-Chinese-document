@@ -16,7 +16,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
 }) => (
   <Menu
     className={className}
-    menuClassName="mt-3"
+    menuClassName="mt-3 color-scheme-light theme-inverse"
     autoClose="outside"
     toggleProps={{
       variant: 'text',

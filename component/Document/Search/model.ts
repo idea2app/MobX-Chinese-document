@@ -54,9 +54,7 @@ export class DocumentSearchModel {
   }
 
   @action
-  search(query: string) {
-    this.query = query;
-  }
+  search = (query: string) => (this.query = query);
 
   @computed
   get results() {

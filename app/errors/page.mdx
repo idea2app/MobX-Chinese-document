@@ -1,0 +1,51 @@
+---
+title: MobX 错误代码
+sidebar_label: 错误代码
+hide_title: true
+---
+
+# MobX 错误代码
+
+在开发构建中，MobX 会抛出完整的错误消息。生产构建会将已知消息替换为简短的数字代码，以减小发布包的体积。
+
+| 代码 | 消息 |
+| ---- | ---- |
+| 0 | 配置项 `enforceActions` 的值无效，应为 `never`、`always` 或 `observed`。 |
+| 1 | 无法将 `{annotationType}` 应用于 `{key}`：找不到该字段。 |
+| 5 | `keys()` 只能用于可观察对象、数组、集合和映射。 |
+| 6 | `values()` 只能用于可观察对象、数组、集合和映射。 |
+| 7 | `entries()` 只能用于可观察对象、数组和映射。 |
+| 8 | `set()` 只能用于可观察对象、数组和映射。 |
+| 9 | `remove()` 只能用于可观察对象、数组和映射。 |
+| 10 | `has()` 只能用于可观察对象、数组和映射。 |
+| 11 | `get()` 只能用于可观察对象、数组和映射。 |
+| 12 | 无效的注解。 |
+| 13 | 无法冻结动态可观察对象。如果向调用 `Object.freeze` 的第三方组件或函数传递可观察对象，请改为传递副本：`toJS(observable)`。 |
+| 14 | 拦截处理函数应不返回任何内容，或返回一个变更对象。 |
+| 15 | 无法冻结可观察数组。如果向调用 `Object.freeze` 的第三方组件或函数传递可观察对象，请改为传递副本：`toJS(observable)`。 |
+| 16 | 修改异常：可观察数组的内部结构已更改。 |
+| 19 | 无法从继承 `Map` 的类初始化：`{other}`。 |
+| 20 | 无法从 `{other}` 初始化映射。 |
+| 21 | 无法将 `{dataStructure}` 转换为映射。 |
+| 23 | 无法从数组获取索引 atom。 |
+| 24 | 无法从 `{thing}` 获取管理对象。 |
+| 25 | 可观察映射 `{name}` 中不存在条目 `{property}`。 |
+| 26 | 请指定一个属性。 |
+| 27 | 可观察对象 `{name}` 中找不到可观察属性 `{property}`。 |
+| 28 | 无法从 `{thing}` 获取 atom。 |
+| 29 | 需要一个对象。 |
+| 30 | 无效的 action 栈。是否忘记结束某个 action？ |
+| 31 | computed 缺少 `get` 选项。 |
+| 32 | 在计算 `{name}` 中检测到循环：`{derivation}`。 |
+| 33 | 计算值 `{name}` 的 setter 正在尝试更新自身。你是否想要更新一个可观察值，而不是计算属性？ |
+| 34 | 计算值 `{name}`：无法为计算值赋予新值。 |
+| 35 | 存在多个不同版本的 MobX。请确保只加载一次 MobX，或使用 `configure({ isolateGlobalState: true })`。 |
+| 36 | 应在 MobX 运行任何 reaction 之前调用 `isolateGlobalState`。 |
+| 37 | `observableArray.{method}()` 会原地修改数组，这在派生过程中是不允许的。请改用 `array.slice().{method}()`。 |
+| 38 | `ownKeys()` 只能用于可观察对象。 |
+| 39 | `defineProperty()` 只能用于可观察对象。 |
+| 40 | 超出范围：`{length}`。 |
+| 41 | 无法从 `{other}` 初始化集合。 |
+| 42 | 无效的索引：`{key}`。 |
+| 43 | 无法将 `{annotationType}` 应用于 `{name}`（类型：`{kind}`）：`{annotationType}` 只能用于值为函数的属性。 |
+| 44 | `{annotationType}` 只能与 `makeObservable` 一起使用。 |

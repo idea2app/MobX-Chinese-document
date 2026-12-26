@@ -35,27 +35,28 @@ export const DocumentHeader: FC<DocumentHeaderProps> = ({
       跳转到正文
     </a>
     <Navbar
-      expand="lg"
+      expand="md"
       theme="dark"
-      className="bg-primary d-flex flex-wrap lg:flex-nowrap align-items-center justify-content-between gap-5 px-5 py-4 md:px-7"
+      className="bg-primary d-flex flex-wrap md:flex-nowrap align-items-center justify-content-between gap-5 px-5 py-4 md:px-7"
       aria-label="主导航"
     >
       <div className="d-flex align-items-center gap-5 flex-shrink-0">
         <NavbarBrand
-          className="d-inline-flex fg-white fw-bold text-decoration-none"
+          className="d-inline-flex align-items-center gap-2 fg-white fw-bold text-decoration-none"
           href={homeHref}
           aria-label={`${brand}首页`}
         >
+          <img src="https://mobx.js.org/assets/mobx.png" alt="" width="28" height="28" />
           {brand}
         </NavbarBrand>
-        <NavbarNav as="div" className="d-none lg:d-flex flex-row align-items-center gap-5">
+        <NavbarNav as="div" className="d-none md:d-flex flex-row align-items-center gap-5">
           {links.map(({ href, label }) => (
             <a key={label} className="nav-link" href={href}>
               {label}
             </a>
           ))}
         </NavbarNav>
-        <div className="lg:d-none">
+        <div className="md:d-none">
           <DropdownMenu label="导航" toggleProps={{ className: 'fg-white' }}>
             {links.map(({ href, label }) => (
               <MenuItem key={label} href={href}>
@@ -67,6 +68,16 @@ export const DocumentHeader: FC<DocumentHeaderProps> = ({
       </div>
       {search}
       <div className="d-flex align-items-center gap-5 ms-auto flex-shrink-0">
+        <a
+          className="d-inline-flex"
+          href="https://standwithukraine.com.ua/"
+          aria-label="声援乌克兰"
+        >
+          <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+            <path fill="#0057b7" d="M0 0h24v8H0z" />
+            <path fill="#ffdd00" d="M0 8h24v8H0z" />
+          </svg>
+        </a>
         <a className="d-inline-flex fg-white" href={repositoryHref} aria-label="GitHub">
           <Icon name="github" />
         </a>

@@ -119,7 +119,7 @@ export class DocumentSearch extends Component<DocumentSearchProps> {
   render() {
     return (
       <>
-        <div className="color-scheme-light order-3 lg:order-0 w-100 lg:w-auto flex-grow-1 min-w-0">
+        <div className="color-scheme-light order-3 md:order-0 w-100 md:w-auto flex-grow-1 min-w-0">
           <Button
             className="w-100 d-flex align-items-center gap-3 rounded-7 border bg-1 fg-2 px-4 py-3 text-sm text-start"
             onClick={this.open}
