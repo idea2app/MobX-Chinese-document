@@ -1,0 +1,93 @@
+---
+title: MobX i18n
+sidebar_label: MobX i18n
+hide_title: true
+---
+
+# MobX i18n
+
+原项目：[MobX i18n](https://github.com/idea2app/MobX-i18n)
+
+基于 [TypeScript][1] 与 [MobX][2] 的响应式翻译工具。
+
+## 功能
+
+- 文本键的类型提示。
+- Lambda 表达式值。
+- 中日韩及其他字符的空格工具。
+- 响应式重新渲染。
+- 异步加载语言包。
+- 支持服务端渲染的 HTTP 协议。
+- 支持客户端渲染的 BOM / DOM 语言 API。
+- 支持 [Speech Synthesis API][6] 文本转语音（TTS）。
+
+## 版本
+
+|  SemVer   |   分支   |  状态  | ES 装饰器 |    MobX     |
+| :-------: | :------: | :----: | :-------: | :---------: |
+| `>=0.5.0` |  `main`  | 开发中 |  stage-3  |  `>=6.11`   |
+| `<0.5.0`  | `master` | 已弃用 |  stage-2  | `>=4 <6.11` |
+
+## 文本国际化（React 示例）
+
+### 安装
+
+```shell
+npm i mobx mobx-react mobx-i18n
+```
+
+### 配置
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "useDefineForClassFields": true,
+    "experimentalDecorators": false
+  }
+}
+```
+
+### 翻译资源
+
+`translation/zh-CN.ts`：
+
+```typescript
+import { textJoin } from 'mobx-i18n';
+
+export default {
+  open_source: '开源',
+  project: '项目',
+  love: ({ a, b }: Record<'a' | 'b', string>) => textJoin(a, '爱', b)
+} as const;
+```
+
+### 初始化
+
+```ts
+import { TranslationModel } from 'mobx-i18n';
+
+export const i18n = new TranslationModel({
+  'zh-CN': zhCN,
+  'en-US': () => import('../translation/en-US')
+});
+
+export const LanguageName = {
+  'zh-CN': '简体中文',
+  'en-US': 'English'
+};
+```
+
+组件读取 `currentLanguage` 与 `t()`，切换语言时调用 `loadLanguages()`。
+
+## 服务端渲染（Next.js 示例）
+
+README 提供 Next.js 服务端渲染示例，包括加载语言包、读取翻译和输出首屏内容。
+
+## 文本转语音（WebCell 示例）
+
+README 提供 WebCell 页面示例，演示浏览器 `SpeechSynthesis` 能力。
+
+[1]: https://www.typescriptlang.org
+[2]: https://github.com/mobxjs/mobx
+[6]: https://developer.mozilla.org/docs/Web/API/SpeechSynthesis

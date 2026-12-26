@@ -1,0 +1,126 @@
+---
+title: MobX RESTful
+sidebar_label: MobX RESTful
+hide_title: true
+---
+
+# MobX RESTful
+
+[MobX RESTful](https://github.com/idea2app/MobX-RESTful) 是面向 [RESTful API][3] 的 [MobX][1] 抽象基类与[装饰器][2]工具集。
+
+只需定义数据模型与客户端 HTTP 方法，其余工作交给 MobX。
+
+## 版本
+
+|  SemVer   |  状态  | ES 装饰器 |    MobX     |
+| :-------: | :----: | :-------: | :---------: |
+| `>=0.7.0` | 开发中 |  stage-3  |  `>=6.11`   |
+| `<0.7.0`  | 已弃用 |  stage-2  | `>=4 <6.11` |
+
+## 用法
+
+### 安装
+
+```bash
+npm install koajax mobx mobx-restful
+```
+
+### `tsconfig.json`
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "moduleResolution": "Node",
+    "useDefineForClassFields": true,
+    "experimentalDecorators": false,
+    "jsx": "react-jsx"
+  }
+}
+```
+
+### 简单列表
+
+```tsx
+export class Repository extends ListModel {
+  baseURI = 'https://api.github.com';
+
+  get countPerPage() {
+    return 10;
+  }
+
+  pageData: Repository[] = [];
+}
+```
+
+### 预加载列表
+
+```tsx
+export class Repository extends ListModel {
+  baseURI = 'https://api.github.com';
+
+  preload = 100;
+  pageData: Repository[] = [];
+}
+```
+
+### 多数据源列表
+
+```tsx
+export class Repository extends ListModel {
+  baseURI = 'https://api.github.com';
+
+  pageData: Repository[] = [];
+  extraData: Repository[] = [];
+}
+```
+
+### 数据持久化
+
+`RestfulModel` 可用于持久化数据、缓存数据和管理创建、更新、删除状态。
+
+## 包装器
+
+README 提供兼容式包装器，用于将现有接口适配到 MobX RESTful 的数据模型。
+
+## 工具
+
+仓库提供常用的列表、装饰器和数据转换工具。
+
+## 组件
+
+配套组件项目包括分页表格、滚动列表、文件上传和编辑器。
+
+## 脚手架
+
+项目可与 React、Vue、Taro 等 Web 与小程序脚手架配合使用。
+
+## 限制
+
+- 不支持直接扩展浏览器内置的数据结构。
+- 旧版本使用 stage-2 装饰器，版本升级时需要同步调整装饰器配置。
+
+[1]: https://github.com/mobxjs/mobx
+[2]: https://github.com/mobxjs/mobx/blob/main/docs/enabling-decorators.md
+[3]: https://en.wikipedia.org/wiki/Representational_state_transfer
+
+{
+"compilerOptions": {
+"experimentalDecorators": true
+}
+}
+
+```
+
+## 基本用法
+
+文档推荐从数据模型定义接口响应类型，再通过继承 `RestList` 或 `RestTable` 管理集合。组件只需读取模型暴露的 `pageIndex`、`pageSize`、`totalCount`、`allItems` 等状态，并在需要翻页或刷新时调用模型方法。
+
+如果后端接口未采用标准分页格式，也可以覆盖模型的请求映射方法，使其适配现有 API，而不必在每个页面重复实现请求状态。
+
+## 配套项目
+
+- [MobX RESTful 表格组件](https://github.com/idea2app/MobX-RESTful-table)：面向 React 的分页表格、滚动列表和文件上传组件。
+- [MobX RESTful Shadcn](https://github.com/idea2app/MobX-RESTful-Shadcn)：面向 Shadcn UI 的分页表格、滚动列表与编辑器组件。
+- [MobX RESTful 数据迁移](https://github.com/idea2app/MobX-RESTful-migrator)：数据库迁移与数据爬取工具。
+```

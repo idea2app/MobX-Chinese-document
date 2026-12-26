@@ -1,0 +1,65 @@
+---
+title: MobX Downloader
+sidebar_label: MobX Downloader
+hide_title: true
+---
+
+# MobX Downloader
+
+原项目：[MobX Downloader](https://github.com/idea2app/MobX-downloader)
+
+## 用法
+
+### 安装
+
+```shell
+npm i mobx-downloader
+```
+
+### ESM 问题
+
+如遇 ESM 问题，可在 `package.json` 中添加 resolution：
+
+```json
+{
+  "resolutions": {
+    "native-file-system-adapter": "npm:@tech_query/native-file-system-adapter@^3.1.0"
+  }
+}
+```
+
+然后使用 Yarn 或 pnpm 安装项目。
+
+### `tsconfig.json`
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "moduleResolution": "Node",
+    "useDefineForClassFields": true,
+    "experimentalDecorators": false,
+    "jsx": "react-jsx"
+  }
+}
+```
+
+### `model/Downloader.ts`
+
+```typescript
+import { Downloader } from 'mobx-downloader';
+
+export const downloader = new Downloader();
+```
+
+### `component/Downloader.tsx`
+
+README 展示了 `DTCard` 组件：任务卡片读取 `task.name`、`task.percent`、`task.executing` 和 `task.loadedSize` / `task.totalSize`，并提供暂停、继续和删除按钮。下载列表组件通过 `downloader.tasks.map()` 渲染任务卡片。
+
+### `page/Downloader.tsx`
+
+页面示例通过表单提交下载路径，并调用：
+
+```typescript
+await downloader.createTask(path as string).start({ chunkSize: 1024 ** 2 / 2 });
+```

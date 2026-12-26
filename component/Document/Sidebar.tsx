@@ -76,13 +76,13 @@ export const documentGroups: NavGroup[] = [
     label: '生态扩展',
     icon: 'boxes',
     items: pages([
-      '扩展/mobx-restful',
-      '扩展/mobx-restful-migrator',
-      '扩展/mobx-github',
-      '扩展/mobx-lark',
-      '扩展/mobx-i18n',
-      '扩展/mobx-downloader',
-      '扩展/ui-and-templates'
+      'extensions/mobx-restful',
+      'extensions/mobx-restful-migrator',
+      'extensions/mobx-github',
+      'extensions/mobx-lark',
+      'extensions/mobx-i18n',
+      'extensions/mobx-downloader',
+      'extensions/ui-and-templates'
     ])
   }
 ];

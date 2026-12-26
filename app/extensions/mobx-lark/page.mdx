@@ -1,0 +1,95 @@
+---
+title: MobX Lark
+sidebar_label: MobX Lark
+hide_title: true
+---
+
+# MobX Lark
+
+原项目：[MobX-Lark](https://github.com/idea2app/MobX-Lark)
+
+基于 [MobX-RESTful][3] 的飞书 / Lark API [TypeScript][1] 非官方 SDK。
+
+## 版本
+
+|   SemVer   |   分支   |  状态  | ES 装饰器 |    MobX     |
+| :--------: | :------: | :----: | :-------: | :---------: |
+|   `>=2`    |  `main`  | 开发中 |  stage-3  |  `>=6.11`   |
+| `>=0.8 <2` |  `main`  | 已弃用 |  stage-2  | `>=4 <6.11` |
+|   `<0.8`   | `master` | 已弃用 |           |             |
+
+## 用法
+
+- [示例](https://github.com/idea2app/MobX-Lark/blob/main/test/index.spec.ts)
+  - [电子表格示例](https://idea2app.feishu.cn/wiki/RQXiwdDvtiPz6HkokTqcVDZWnhg)
+  - [BI 表格示例](https://idea2app.feishu.cn/wiki/Jzqbwv4biiY1Ckkqf95cS97Ynig)
+- [API 文档](https://idea2app.github.io/MobX-Lark/)
+
+### 1. 初始化飞书应用
+
+#### 用户访问令牌（前端）
+
+```ts
+import { LarkApp } from 'mobx-lark';
+import { parseCookie } from 'web-utility';
+
+const { token } = parseCookie();
+
+export const larkApp = new LarkApp({
+  id: process.env.LARK_APP_ID,
+  accessToken: token
+});
+```
+
+#### OAuth 中间件（Next.js）
+
+Next.js 项目可使用 `next-ssr-middleware` 组合 `larkOAuth2` 中间件，并在服务器端获取回调或访问令牌。
+
+#### 租户访问令牌（后端）
+
+```ts
+import { LarkApp } from 'mobx-lark';
+
+export const larkApp = new LarkApp({
+  id: process.env.LARK_APP_ID,
+  secret: process.env.LARK_APP_SECRET
+});
+```
+
+### 2. 定义模型
+
+README 使用飞书 BI 表格作为数据库，示例继承 `BiDataTable`：
+
+```ts
+export class ClientModel extends BiDataTable<Client>() {
+  client = lark.client;
+  queryOptions: BiDataQueryOptions = { text_field_as_array: false };
+  keyMap = { name: '名称', type: '类型' } as const;
+}
+```
+
+### 3. 查询数据
+
+Next.js 页面路由示例先调用 `lark.getAccessToken()`，再创建 `ClientModel` 并调用 `getAll()`。
+
+### 4. 渲染文档
+
+README 通过 `DocumentModel` 获取文档块，再使用 `renderBlocks()` 和 `renderToStaticMarkup()` 渲染为静态 HTML。
+
+## 脚手架
+
+1. https://github.com/idea2app/Lark-Next-Bootstrap-ts
+2. https://github.com/idea2app/Lark-Next-Shadcn-ts
+
+## 使用案例
+
+1. idea2app 网站
+2. Open-Source-Bazaar 网站
+
+## 相关项目
+
+- Lark 客户端 API：https://github.com/idea2app/Lark-client-API
+
+[1]: https://www.typescriptlang.org/
+[2]: https://open.feishu.cn/
+[3]: https://github.com/idea2app/MobX-RESTful
