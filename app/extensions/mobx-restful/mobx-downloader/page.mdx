@@ -1,10 +1,10 @@
 ---
-title: MobX downloader
-sidebar_label: MobX Downloader
+title: MobX-downloader
+sidebar_label: MobX-downloader
 hide_title: true
 ---
 
-# MobX downloader
+# MobX-downloader
 
 由 [MobX][1] 驱动的浏览器端文件下载 SDK。
 
@@ -54,35 +54,54 @@ npm i mobx-downloader
 
 ```javascript
 import { Downloader } from 'mobx-downloader';
+import { githubClient, RepositoryModel } from 'mobx-github';
 
+const GithubToken = process.env.GITHUB_TOKEN;
+
+githubClient.use(({ request }, next) => {
+    if (GithubToken)
+        request.headers = {
+            ...request.headers,
+            Authorization: `Bearer ${GithubToken}`
+        };
+    return next();
+});
+
+export const repositoryStore = new RepositoryModel('idea2app');
 export const downloader = new Downloader();
 ```
 
 ### `component/Downloader.tsx`
 
-源码：[https://github.com/idea2app/React-MobX-Bootstrap-ts/blob/master/src/component/Downloader.tsx][7]
+源码：[组件源码][7]
 
 ```tsx
-import { Icon } from 'idea-react';
-import { observer } from 'mobx-react';
+import {
+    Button,
+    Card,
+    CardFooter,
+    CardTitle,
+    Icon,
+    Progress
+} from 'idea-react';
 import { DownloadTask } from 'mobx-downloader';
+import { observer } from 'mobx-react';
 import { FC } from 'react';
-import { Button, Card, ProgressBar } from 'react-bootstrap';
 
-import { downloader } from '../model/Downloader';
+import { downloader } from '../model/service';
+import { t } from '../model/Translation';
 
 export const DTCard: FC<{ task: DownloadTask }> = observer(({ task }) => (
-    <Card>
-        <Card.Body>
-            <Card.Title>{task.name}</Card.Title>
-            <ProgressBar
+    <Card body>
+        <CardTitle>{task.name}</CardTitle>
+        <Progress
                 striped={task.percent < 100}
                 animated={task.executing}
-                now={task.percent}
-                label={`${task.percent}%`}
-            />
-        </Card.Body>
-        <Card.Footer className="d-flex justify-content-between align-items-center">
+                value={task.percent}
+        >
+            {task.percent}%
+        </Progress>
+        <CardFooter className="d-flex justify-content-between align-items-center">
             <small>
                 {task.loadedSize.toShortString()} /{' '}
                 {task.totalSize.toShortString()}
@@ -91,31 +110,40 @@ export const DTCard: FC<{ task: DownloadTask }> = observer(({ task }) => (
                 {task.percent < 100 &&
                     (task.executing ? (
                         <Button
+                            icon
+                            variant="solid"
+                            theme="warning"
                             size="sm"
-                            variant="warning"
+                            aria-label={t('pause')}
                             onClick={() => task.pause()}
                         >
                             <Icon name="pause" />
                         </Button>
                     ) : (
                         <Button
+                            icon
+                            variant="solid"
+                            theme="success"
                             size="sm"
-                            variant="success"
+                            aria-label={t('resume')}
                             onClick={() => task.start()}
                         >
                             <Icon name="play" />
                         </Button>
                     ))}
                 <Button
+                    icon
+                    variant="solid"
+                    theme="danger"
                     size="sm"
-                    variant="danger"
+                    aria-label={t('delete')}
                     disabled={task.executing}
                     onClick={() => downloader.destroyTask(task.name)}
                 >
                     <Icon name="trash" />
                 </Button>
             </div>
-        </Card.Footer>
+        </CardFooter>
     </Card>
 ));
 
@@ -132,18 +160,28 @@ export const Downloader: FC = observer(() => (
 
 ### `page/Downloader.tsx`
 
-源码：[https://github.com/idea2app/React-MobX-Bootstrap-ts/blob/master/src/page/Downloader.tsx][8]
+源码：[页面源码][8]
 
 ```tsx
+import {
+    Button,
+    Container,
+    Form,
+    FormControl,
+    FormFloatingLabel,
+    FormLabel,
+    Icon
+} from 'idea-react';
+import { textJoin } from 'mobx-i18n';
 import { observer } from 'mobx-react';
-import { FC, FormEvent } from 'react';
-import { Button, Container, FloatingLabel, Form } from 'react-bootstrap';
+import { FC, SubmitEvent } from 'react';
 import { formToJSON } from 'web-utility';
 
 import { Downloader } from '../component/Downloader';
-import { downloader } from '../model/Downloader';
+import { downloader } from '../model/service';
+import { t } from '../model/Translation';
 
-const addTask = async (event: FormEvent<HTMLFormElement>) => {
+const addTask = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -158,22 +196,28 @@ const addTask = async (event: FormEvent<HTMLFormElement>) => {
 
 export const DownloaderPage: FC = observer(() => (
     <Container>
-        <h1 className="my-4">下载器</h1>
+        <h1 className="my-4">{textJoin(t('downloader'), t('examples'))}</h1>
 
         <Form
             className="d-flex align-items-center gap-3 mb-3"
             onSubmit={addTask}
         >
-            <FloatingLabel className="flex-fill" label="URL">
-                <Form.Control
+            <FormFloatingLabel className="flex-fill">
+                <FormLabel plain htmlFor="download-url">
+                    URL
+                </FormLabel>
+                <FormControl
+                    id="download-url"
                     placeholder="URL"
                     type="url"
                     name="path"
                     required
                 />
-            </FloatingLabel>
+            </FormFloatingLabel>
 
-            <Button type="submit">+</Button>
+            <Button type="submit" icon variant="solid" aria-label={t('create')}>
+                <Icon name="plus" />
+            </Button>
         </Form>
 
         <Downloader />

@@ -6,17 +6,17 @@ hide_title: true
 
 # UI 与模板
 
-这一节汇总 idea2app 开源生态中的 MobX UI 库、组件项目和工程模板。UI 项目可以按组件或工具库接入；模板仓库则适合作为新项目的起点。
+这一节汇总 idea2app 开源生态中的 MobX UI 库、组件项目和工程模板。UI 项目可以按组件或工具库接入；模板仓库则适合作为新项目的起点。UI 引擎可参阅 [WebCell][16]。
 
 ## UI 开源库与组件
 
-### MobX AI
+### MobX-AI
 
-[MobX-AI](https://github.com/idea2app/MobX-AI) 提供基于 MobX 的 AI SDK 与 UI 集成方案。适合把聊天状态、模型配置、流式响应和界面交互统一放入可观察模型。
+[MobX-AI][1] 提供基于 MobX 的 AI SDK 与 UI 集成方案。适合把聊天状态、模型配置、流式响应和界面交互统一放入可观察模型。
 
-### MobX RESTful 表格
+### MobX-RESTful-table
 
-[MobX RESTful Table](https://github.com/idea2app/MobX-RESTful-table) 是基于 MobX RESTful 与 React 的分页表格组件套件，包含分页表格、滚动列表、文件上传和国际化支持。
+[MobX-RESTful-table][2] 是基于 MobX-RESTful 与 React 的分页表格组件套件，包含分页表格、滚动列表、文件上传和国际化支持。
 
 ```shell
 npm i react react-dom mobx mobx-react mobx-restful-table
@@ -24,9 +24,9 @@ npm i react react-dom mobx mobx-react mobx-restful-table
 
 组件适合从数据模型直接读取分页、排序和加载状态，并在表格、列表和上传界面中复用相同的数据源。
 
-### MobX RESTful Shadcn
+### MobX-RESTful-Shadcn
 
-[MobX RESTful Shadcn](https://github.com/idea2app/MobX-RESTful-Shadcn) 是面向 Shadcn UI 的组件注册表和示例项目，提供分页表格、滚动列表、文件上传和编辑器等组件。
+[MobX-RESTful-Shadcn][3] 是面向 Shadcn UI 的组件注册表和示例项目，提供分页表格、滚动列表、文件上传和编辑器等组件。
 
 ```shell
 npx shadcn-helper add @mobx-restful-shadcn/rest-table
@@ -34,25 +34,9 @@ npx shadcn-helper add @mobx-restful-shadcn/rest-table
 
 可通过组件注册表按需安装，并在项目中替换国际化、数据源和表格字段配置。
 
-### MobX React Helper
-
-[MobX React Helper](https://github.com/idea2app/MobX-React-helper) 为 React Class Component 与装饰器提供 MobX 适配，支持可观察属性、状态、Context 和 Reaction 装饰器，以及抽象表单组件。
-
-```shell
-npm i mobx mobx-react mobx-react-helper
-```
-
-### MobX Vue Helper
-
-[MobX Vue Helper](https://github.com/idea2app/MobX-Vue-helper) 为 Vue 3 Class Component 与 JSX 提供 MobX 适配，支持类组件、函数组件、`@reaction()` 装饰器和响应式 Store 绑定。
-
-```shell
-npm install mobx mobx-vue-helper vue-facing-decorator
-```
-
 ### OpenReactMap
 
-[OpenReactMap](https://github.com/idea2app/OpenReactMap) 是兼容多种开放地图库的 React 地图组件，支持 `openstreetmap` 等瓦片服务，并可在 Next.js 中使用。
+[OpenReactMap][4] 是兼容多种开放地图库的 React 地图组件，支持 Open Street Map 等瓦片服务，并可在 Next.js 中使用。
 
 ```shell
 npm i open-react-map mobx mobx-react react react-dom
@@ -66,7 +50,7 @@ npm i open-react-map mobx mobx-react react react-dom
 
 ### Taro + Vant
 
-[Taro-Vant-MobX-ts](https://github.com/idea2app/Taro-Vant-MobX-ts) 是基于 TypeScript、Taro、MobX 和 Vant 的跨端小程序模板。
+[Taro-Vant-MobX-ts][5] 是基于 TypeScript、Taro、MobX 和 Vant 的跨端小程序模板。
 
 ```shell
 npm i pnpm -g
@@ -79,7 +63,7 @@ pnpm dev weapp
 
 ### Taro + Shadcn UI
 
-[Taro-Shadcn-MobX-ts](https://github.com/idea2app/Taro-Shadcn-MobX-ts) 是基于 TypeScript、Taro、React、MobX、Tailwind CSS 和 Shadcn UI 的跨端模板。
+[Taro-Shadcn-MobX-ts][6] 是基于 TypeScript、Taro、React、MobX、Tailwind CSS 和 Shadcn UI 的跨端模板。
 
 ```shell
 npm i pnpm@12.15.0 -g
@@ -92,7 +76,7 @@ pnpm dev-wx
 
 ### Vue + Shadcn UI
 
-[Vue-MobX-Shadcn-ts](https://github.com/idea2app/Vue-MobX-Shadcn-ts) 是 Vue 3、TypeScript、MobX 6 和 Shadcn-Vue 模板。
+[Vue-MobX-Shadcn-ts][7] 是基于 Vue 3、TypeScript 5+、MobX 6+ 和 Shadcn-Vue 的模板。
 
 ```shell
 npm i pnpm -g
@@ -105,7 +89,7 @@ pnpm build
 
 ### Nuxt + Shadcn Vue
 
-[Nuxt-MobX-Shadcn-ts](https://github.com/idea2app/Nuxt-MobX-Shadcn-ts) 是 Nuxt 4、MobX 6、TypeScript 5 与 Shadcn-Vue 模板，包含动态 MDX 渲染和类组件示例。
+[Nuxt-MobX-Shadcn-ts][8] 是基于 Nuxt 4、MobX 6+、TypeScript 5+ 与 Shadcn-Vue 的模板，包含动态 MDX 渲染和类组件示例。
 
 ```shell
 pnpm install
@@ -118,15 +102,15 @@ pnpm preview
 
 ### React + Ant Design
 
-[React-MobX-Ant-Design-ts](https://github.com/idea2app/React-MobX-Ant-Design-ts) 是基于 React、MobX 和 Ant Design 的 TypeScript 模板。
+[React-MobX-Ant-Design-ts][9] 是基于 React、MobX 和 Ant Design 的 TypeScript 模板。
 
 ### React + Bootstrap
 
-[React-MobX-Bootstrap-ts](https://github.com/idea2app/React-MobX-Bootstrap-ts) 提供基于 React、MobX 和 Bootstrap 的工程结构。
+[React-MobX-Bootstrap-ts][10] 提供基于 React、MobX 和 Bootstrap 的工程结构。
 
 ### React + Material UI
 
-[React-MobX-MUI-ts](https://github.com/idea2app/React-MobX-MUI-ts) 提供基于 React、MobX 和 Material UI 的工程结构。
+[React-MobX-MUI-ts][11] 提供基于 React、MobX 和 Material UI 的工程结构。
 
 ```shell
 npm i pnpm -g
@@ -139,7 +123,7 @@ pnpm build
 
 ### Vite + React + Bootstrap
 
-[Vite-React-MobX-Bootstrap-ts](https://github.com/idea2app/Vite-React-MobX-Bootstrap-ts) 使用 Vite 启动 React、MobX 与 Bootstrap 项目，适合追求快速开发和轻量构建配置的应用。
+[Vite-React-MobX-Bootstrap-ts][12] 使用 Vite 启动 React、MobX 与 Bootstrap 项目，适合追求快速开发和轻量构建配置的应用。
 
 ```shell
 pnpm install
@@ -151,7 +135,7 @@ pnpm preview
 
 ### Preact + MobX + M3E
 
-[Preact-MobX-M3E-Tailwind-ts](https://github.com/idea2app/Preact-MobX-M3E-Tailwind-ts) 使用 Preact、MobX、M3E 和 Tailwind CSS。
+[Preact-MobX-M3E-Tailwind-ts][13] 使用 Preact、MobX、M3E 和 Tailwind CSS。
 
 ```shell
 npm i pnpm -g
@@ -164,7 +148,7 @@ pnpm build
 
 ### Lark + Next.js + Shadcn
 
-[Lark-Next-Shadcn-ts](https://github.com/idea2app/Lark-Next-Shadcn-ts) 是飞书应用方向的 Next.js 模板，基于 TypeScript、React、Shadcn、MobX 与 Workbox，包含 PWA、环境变量、Vercel、Docker 和 CDN 部署示例。
+[Lark-Next-Shadcn-ts][14] 是飞书应用方向的 Next.js 模板，基于 TypeScript、React、Shadcn、MobX 与 Workbox，包含 PWA、环境变量、Vercel、Docker 和 CDN 部署示例。
 
 ```shell
 npm i pnpm -g
@@ -176,7 +160,7 @@ pnpm build
 
 ### Next.js + Shadcn
 
-[Next-shadcn-ts](https://github.com/idea2app/Next-shadcn-ts) 是基于 Next.js、shadcn/ui 与 Tailwind CSS 的 React 模板，可按需加入 Shadcn Helper 组件。
+[Next-shadcn-ts][15] 是基于 Next.js、shadcn/ui 与 Tailwind CSS 的 React 模板，可按需加入 Shadcn Helper 组件。
 
 ```shell
 npm run dev
@@ -184,13 +168,19 @@ npx shadcn-helper add alert badge
 npx shadcn-helper edit alert
 ```
 
-### iWebLog
-
-[iWebLog](https://github.com/idea2app/iWebLog) 是基于 Next.js、MobX 与 Sequelize 的轻量个人网站/PWA 模板，可作为博客、个人展示或内容应用的起点。
-
-```shell
-npm i pnpm -g
-pnpm dev
-pnpm pack-image
-pnpm container
-```
+[1]: https://github.com/idea2app/MobX-AI
+[2]: https://github.com/idea2app/MobX-RESTful-table
+[3]: https://github.com/idea2app/MobX-RESTful-Shadcn
+[4]: https://github.com/idea2app/OpenReactMap
+[5]: https://github.com/idea2app/Taro-Vant-MobX-ts
+[6]: https://github.com/idea2app/Taro-Shadcn-MobX-ts
+[7]: https://github.com/idea2app/Vue-MobX-Shadcn-ts
+[8]: https://github.com/idea2app/Nuxt-MobX-Shadcn-ts
+[9]: https://github.com/idea2app/React-MobX-Ant-Design-ts
+[10]: https://github.com/idea2app/React-MobX-Bootstrap-ts
+[11]: https://github.com/idea2app/React-MobX-MUI-ts
+[12]: https://github.com/idea2app/Vite-React-MobX-Bootstrap-ts
+[13]: https://github.com/idea2app/Preact-MobX-M3E-Tailwind-ts
+[14]: https://github.com/idea2app/Lark-Next-Shadcn-ts
+[15]: https://github.com/idea2app/Next-shadcn-ts
+[16]: https://github.com/EasyWebApp/WebCell

@@ -77,11 +77,15 @@ export const documentGroups: NavGroup[] = [
     icon: 'boxes',
     items: pages([
       'extensions/mobx-restful',
-      'extensions/mobx-restful-migrator',
-      'extensions/mobx-github',
-      'extensions/mobx-lark',
+      'extensions/mobx-restful/mobx-restful-migrator',
+      'extensions/mobx-restful/mobx-github',
+      'extensions/mobx-restful/mobx-lark',
+      'extensions/mobx-restful/mobx-downloader',
+      'extensions/mobx-restful/mobx-restful-table',
+      'extensions/mobx-restful/mobx-usa-congress',
+      'extensions/mobx-react-helper',
+      'extensions/mobx-vue-helper',
       'extensions/mobx-i18n',
-      'extensions/mobx-downloader',
       'extensions/ui-and-templates'
     ])
   }
