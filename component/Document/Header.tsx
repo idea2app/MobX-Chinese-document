@@ -3,7 +3,6 @@ import { type FC, type ReactNode } from 'react';
 import { site } from '../../app/site';
 import { DropdownMenu } from './DropdownMenu';
 import { Icon, MenuItem, Navbar, NavbarBrand, NavbarNav } from './Navbar';
-import { PWAInstall } from './PWAInstall';
 
 export type DocumentLink = Record<'label' | 'href', string>;
 
@@ -98,7 +97,6 @@ export const DocumentHeader: FC<DocumentHeaderProps> = ({
           </DropdownMenu>
         )}
         {colorMode}
-        <PWAInstall />
         <span id="documentation-navigation-toggle" className="md:d-none" />
       </div>
     </Navbar>

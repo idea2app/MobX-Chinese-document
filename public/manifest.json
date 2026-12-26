@@ -11,7 +11,7 @@
   "background_color": "#ffffff",
   "icons": [
     {
-      "src": "/mobx.png",
+      "src": "https://mobx.js.org/assets/mobx.png",
       "type": "image/png",
       "sizes": "800x800",
       "purpose": "any"
