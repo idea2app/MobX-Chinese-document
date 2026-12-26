@@ -1,0 +1,40 @@
+---
+title: MobX i18n
+sidebar_label: MobX i18n
+hide_title: true
+---
+
+# MobX i18n
+
+[MobX i18n](https://github.com/idea2app/MobX-i18n) 是基于 TypeScript 和 MobX 的响应式国际化工具，用于管理多语言文本、服务端渲染和文本语音。
+
+## 核心能力
+
+- 文本国际化可随当前语言响应式更新。
+- 支持 React、Next.js 和 WebCell 等渲染环境。
+- 可复用翻译资源并按组件或页面组织。
+- 同时提供基于浏览器能力的文本朗读示例。
+- 与静态站点和服务端渲染流程兼容。
+
+## 安装
+
+```shell
+npm i mobx mobx-react mobx-i18n
+```
+
+## 基本用法
+
+通常需要初始化 `TranslationModel`，并在语言切换时加载对应翻译资源：
+
+```ts
+import { TranslationModel } from 'mobx-i18n';
+
+export const i18n = new TranslationModel({
+  'zh-CN': () => import('../translation/zh-CN'),
+  'en-US': () => import('../translation/en-US')
+});
+
+i18n.loadLanguages('zh-CN');
+```
+
+组件可以通过响应式的 `currentLanguage` 和 `t()` 方法读取翻译，并在切换语言时调用 `loadLanguages()`。在 Next.js 中应额外考虑服务端首屏语言、浏览器语言和用户偏好之间的优先级。

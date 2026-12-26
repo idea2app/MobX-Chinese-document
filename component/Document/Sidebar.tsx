@@ -71,6 +71,19 @@ export const documentGroups: NavGroup[] = [
       'migrating-from-6-to-7',
       'migrating-from-4-or-5'
     ])
+  },
+  {
+    label: '生态扩展',
+    icon: 'boxes',
+    items: pages([
+      '扩展/mobx-restful',
+      '扩展/mobx-restful-migrator',
+      '扩展/mobx-github',
+      '扩展/mobx-lark',
+      '扩展/mobx-i18n',
+      '扩展/mobx-downloader',
+      '扩展/ui-and-templates'
+    ])
   }
 ];
 

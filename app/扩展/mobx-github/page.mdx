@@ -1,0 +1,34 @@
+---
+title: MobX GitHub
+sidebar_label: MobX GitHub
+hide_title: true
+---
+
+# MobX GitHub
+
+[MobX GitHub](https://github.com/idea2app/MobX-GitHub) 基于 MobX RESTful 封装 GitHub RESTful API，提供可观察的数据模型和分页集合，适合在前端应用中展示组织、仓库、用户、Issue 和其他 GitHub 数据。
+
+## 核心能力
+
+- 复用 MobX RESTful 的列表、分页和数据持久化模型。
+- 将 GitHub REST API 响应转换为可观察模型。
+- 支持组织、仓库和用户等资源模型。
+- 可与 React、Next.js 等渲染框架组合使用。
+
+## 安装
+
+```shell
+npm i mobx-github
+```
+
+若直接运行浏览器端示例，还需安装配套的 MobX 和 React 依赖：
+
+```shell
+npm i mobx mobx-react react react-dom
+```
+
+## 使用建议
+
+将用户、仓库或组织列表作为独立的 Store 模型管理。页面只负责绑定模型数据和触发翻页、搜索或刷新；认证令牌、请求头和速率限制等横切配置应集中在数据模型或请求适配层中。
+
+公开接口无需用户令牌即可读取公开资源，但仍需注意 GitHub API 的速率限制。私有资源或写操作应由服务端代理，避免把令牌暴露在浏览器包中。

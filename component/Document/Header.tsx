@@ -97,7 +97,7 @@ export const DocumentHeader: FC<DocumentHeaderProps> = ({
           </DropdownMenu>
         )}
         {colorMode}
-        <span id="documentation-navigation-toggle" className="lg:d-none" />
+        <span id="documentation-navigation-toggle" className="md:d-none" />
       </div>
     </Navbar>
   </header>

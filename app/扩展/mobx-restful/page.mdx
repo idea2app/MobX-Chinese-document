@@ -1,0 +1,45 @@
+---
+title: MobX RESTful
+sidebar_label: MobX RESTful
+hide_title: true
+---
+
+# MobX RESTful
+
+[MobX RESTful](https://github.com/idea2app/MobX-RESTful) 提供面向 RESTful API 的 MobX 抽象基类、装饰器与通用数据模型，可用于 MPA、SPA、PWA、混合应用和小程序等多种 Web 应用。
+
+## 核心能力
+
+- 使用继承式 `RestTable`、`RestList` 等模型组织分页列表、普通列表和数据持久化。
+- 支持预加载、多数据源和关联数据处理。
+- 统一封装请求、响应、加载状态与数据缓存。
+- 可与 React、Vue、Taro 等组件框架配合使用。
+- 提供类装饰器、对象装饰器和常用工具函数。
+
+## 安装
+
+```shell
+npm install koajax mobx mobx-restful
+```
+
+项目通常需要启用 ES 装饰器语法，并在状态模型中继承对应的抽象基类。
+
+```json
+{
+  "compilerOptions": {
+    "experimentalDecorators": true
+  }
+}
+```
+
+## 基本用法
+
+文档推荐从数据模型定义接口响应类型，再通过继承 `RestList` 或 `RestTable` 管理集合。组件只需读取模型暴露的 `pageIndex`、`pageSize`、`totalCount`、`allItems` 等状态，并在需要翻页或刷新时调用模型方法。
+
+如果后端接口未采用标准分页格式，也可以覆盖模型的请求映射方法，使其适配现有 API，而不必在每个页面重复实现请求状态。
+
+## 配套项目
+
+- [MobX RESTful 表格组件](https://github.com/idea2app/MobX-RESTful-table)：面向 React 的分页表格、滚动列表和文件上传组件。
+- [MobX RESTful Shadcn](https://github.com/idea2app/MobX-RESTful-Shadcn)：面向 Shadcn UI 的分页表格、滚动列表与编辑器组件。
+- [MobX RESTful 数据迁移](https://github.com/idea2app/MobX-RESTful-migrator)：数据库迁移与数据爬取工具。

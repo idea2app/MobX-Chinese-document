@@ -25,5 +25,12 @@
   "reactions": "副作用（Reactions） 🚀",
   "subclassing": "继承",
   "the-gist-of-mobx": "MobX 精要",
-  "understanding-reactivity": "理解响应性"
+  "understanding-reactivity": "理解响应性",
+  "扩展/mobx-restful": "MobX RESTful",
+  "扩展/mobx-restful-migrator": "RESTful 数据迁移",
+  "扩展/mobx-github": "MobX GitHub",
+  "扩展/mobx-lark": "MobX Lark",
+  "扩展/mobx-i18n": "MobX i18n",
+  "扩展/mobx-downloader": "MobX Downloader",
+  "扩展/ui-and-templates": "UI 与模板"
 }
