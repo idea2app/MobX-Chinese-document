@@ -8,7 +8,10 @@ import localizedLabels from '../../app/navigation-labels.json';
 import nextConfig from '../../next.config.ts';
 import styles from './Sidebar.module.less';
 
-type NavLinkData = Record<'label' | 'slug', string> & { href?: string };
+type NavLinkData = Record<'label' | 'slug', string> & {
+  href?: string;
+  children?: readonly NavLinkData[];
+};
 
 type NavGroup = Record<'label' | 'icon', string> & {
   items: readonly NavLinkData[];
@@ -75,19 +78,26 @@ export const documentGroups: NavGroup[] = [
   {
     label: '生态扩展',
     icon: 'boxes',
-    items: pages([
-      'extensions/mobx-restful',
-      'extensions/mobx-restful/mobx-restful-migrator',
-      'extensions/mobx-restful/mobx-github',
-      'extensions/mobx-restful/mobx-lark',
-      'extensions/mobx-restful/mobx-downloader',
-      'extensions/mobx-restful/mobx-restful-table',
-      'extensions/mobx-restful/mobx-usa-congress',
-      'extensions/mobx-react-helper',
-      'extensions/mobx-vue-helper',
-      'extensions/mobx-i18n',
-      'extensions/ui-and-templates'
-    ])
+    items: [
+      {
+        ...pages(['extensions/mobx-restful'])[0],
+        children: pages([
+          'extensions/mobx-restful/strapi',
+          'extensions/mobx-restful/supabase',
+          'extensions/mobx-restful/mobx-github',
+          'extensions/mobx-restful/mobx-lark',
+          'extensions/mobx-restful/mobx-usa-congress'
+        ])
+      },
+      ...pages([
+        'extensions/mobx-restful-migrator',
+        'extensions/mobx-downloader',
+        'extensions/mobx-react-helper',
+        'extensions/mobx-vue-helper',
+        'extensions/mobx-i18n',
+        'extensions/ui-and-templates'
+      ])
+    ]
   }
 ];
 
@@ -97,21 +107,31 @@ export interface SidebarProps {
   active?: string;
 }
 
-function renderItem(active: string | undefined, { label, slug, href }: NavLinkData) {
+function renderItem(
+  active: string | undefined,
+  { label, slug, href, children }: NavLinkData,
+  depth = 0
+) {
   const current = active === slug;
 
   return (
     <NavItem key={slug || 'overview'}>
       <NavLink
-        className={classNames('border-0 text-wrap ms-4 py-1 justify-content-start', {
-          active: current,
-          'fw-semibold': current
-        })}
+        className={classNames(
+          'border-0 text-wrap py-1 justify-content-start',
+          depth === 0 ? 'ms-4' : 'ms-2',
+          { active: current, 'fw-semibold': current }
+        )}
         href={href ?? `${basePath}/${slug}${slug ? '/' : ''}`}
         aria-current={current ? 'page' : undefined}
       >
         {label}
       </NavLink>
+      {children?.length ? (
+        <Nav as="ul" className="mt-1 ms-3 border-start" vertical>
+          {children.map(item => renderItem(active, item, depth + 1))}
+        </Nav>
+      ) : null}
     </NavItem>
   );
 }
@@ -127,7 +147,7 @@ const renderGroup = (
       {label}
     </strong>
     <Nav as="ul" className="mt-1" vertical>
-      {items.map(renderItem.bind(null, active))}
+      {items.map(item => renderItem(active, item))}
     </Nav>
   </Stack>
 );

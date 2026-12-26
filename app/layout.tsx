@@ -17,6 +17,10 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
   return (
     <html lang="zh-CN" className="color-scheme-light">
       <head>
+        <meta name="theme-color" content="#ffffff" />
+        <link rel="icon" type="image/png" href="/mobx.png" />
+        <link rel="apple-touch-icon" href="/mobx.png" />
+        <link rel="manifest" href="/manifest.json" />
         <link
           rel="stylesheet"
           href="https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
