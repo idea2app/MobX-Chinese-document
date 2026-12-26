@@ -6,29 +6,35 @@ hide_title: true
 
 # MobX i18n
 
-原项目：[MobX i18n](https://github.com/idea2app/MobX-i18n)
+基于 [TypeScript][1] 与 [MobX][2] 的响应式**翻译**工具。
 
-基于 [TypeScript][1] 与 [MobX][2] 的响应式翻译工具。
+[![MobX 兼容性](https://img.shields.io/badge/Compatible-1?logo=mobx&label=MobX%206%2F7)][2]
+[![NPM 依赖](https://img.shields.io/librariesio/github/idea2app/MobX-i18n.svg)][3]
+[![CI 与 CD](https://github.com/idea2app/MobX-i18n/actions/workflows/main.yml/badge.svg)][4]
+
+[![NPM](https://nodei.co/npm/mobx-i18n.png?downloads=true&downloadRank=true&stars=true)][5]
 
 ## 功能
 
-- 文本键的类型提示。
-- Lambda 表达式值。
-- 中日韩及其他字符的空格工具。
-- 响应式重新渲染。
-- 异步加载语言包。
-- 支持服务端渲染的 HTTP 协议。
-- 支持客户端渲染的 BOM / DOM 语言 API。
-- 支持 [Speech Synthesis API][6] 文本转语音（TTS）。
+- [x] 文本键的**类型提示**
+- [x] **Lambda 表达式**值
+- [x] 为中日韩及其他字符提供空格工具
+- [x] **响应式重新渲染**
+- [x] **异步加载**语言包
+- [x] 支持用于**服务端渲染**的 **HTTP 协议**
+- [x] 支持用于客户端渲染的 BOM/DOM 语言 API
+- [x] 支持通过 [Speech Synthesis API][6] 实现**文本转语音**（TTS）
 
 ## 版本
 
-|  SemVer   |   分支   |  状态  | ES 装饰器 |    MobX     |
-| :-------: | :------: | :----: | :-------: | :---------: |
-| `>=0.5.0` |  `main`  | 开发中 |  stage-3  |  `>=6.11`   |
-| `<0.5.0`  | `master` | 已弃用 |  stage-2  | `>=4 <6.11` |
+| SemVer | 分支 | 状态 | ES 装饰器 | MobX |
+| :-------: | :------: | :----------: | :----------: | :---------: |
+| `>=0.5.0` | `main` | ✅ 开发中 | stage-3 | `>=6.11` |
+| `<0.5.0` | `master` | ❌ 已弃用 | stage-2 | `>=4 <6.11` |
 
 ## 文本国际化（React 示例）
+
+原始示例来自 https://github.com/idea2app/React-MobX-Bootstrap-ts
 
 ### 安装
 
@@ -38,56 +44,231 @@ npm i mobx mobx-react mobx-i18n
 
 ### 配置
 
+#### `tsconfig.json`
+
 ```json
 {
-  "compilerOptions": {
-    "target": "ES6",
-    "useDefineForClassFields": true,
-    "experimentalDecorators": false
-  }
+    "compilerOptions": {
+        "target": "ES6",
+        "useDefineForClassFields": true,
+        "experimentalDecorators": false
+    }
 }
 ```
 
-### 翻译资源
+### 翻译
 
-`translation/zh-CN.ts`：
+#### `translation/zh-CN.ts`
 
 ```typescript
 import { textJoin } from 'mobx-i18n';
 
 export default {
-  open_source: '开源',
-  project: '项目',
-  love: ({ a, b }: Record<'a' | 'b', string>) => textJoin(a, '爱', b)
+    open_source: '开源',
+    project: '项目',
+    love: ({ a, b }: Record<'a' | 'b', string>) => textJoin(a, '爱', b)
+} as const;
+```
+
+#### `translation/en-US.ts`
+
+```typescript
+import { textJoin } from 'mobx-i18n';
+
+export default {
+    open_source: 'Open Source',
+    project: 'project',
+    love: ({ a, b }: Record<'a' | 'b', string>) => textJoin(a, 'love', b)
 } as const;
 ```
 
 ### 初始化
 
-```ts
-import { TranslationModel } from 'mobx-i18n';
+#### `model/Translation.ts`
 
+```typescript
 export const i18n = new TranslationModel({
-  'zh-CN': zhCN,
-  'en-US': () => import('../translation/en-US')
+    'zh-CN': zhCN,
+    'en-US': () => import('../translation/en-US')
 });
 
-export const LanguageName = {
-  'zh-CN': '简体中文',
-  'en-US': 'English'
+export const LanguageName: Record<(typeof i18n)['currentLanguage'], string> = {
+    'zh-CN': '简体中文',
+    'en-US': 'English'
 };
 ```
 
-组件读取 `currentLanguage` 与 `t()`，切换语言时调用 `loadLanguages()`。
+#### `page/index.tsx`
 
-## 服务端渲染（Next.js 示例）
+```tsx
+import { textJoin } from 'mobx-i18n';
+import { observer } from 'mobx-react';
 
-README 提供 Next.js 服务端渲染示例，包括加载语言包、读取翻译和输出首屏内容。
+import { i18n, LanguageName } from '../model/Translation';
+
+export const HomePage = observer(() => {
+    const { currentLanguage, t } = i18n;
+
+    return (
+        <>
+            <select
+                value={currentLanguage}
+                onChange={({ currentTarget: { value } }) =>
+                    i18n.loadLanguages(value as typeof currentLanguage)
+                }
+            >
+                {Object.entries(LanguageName).map(([code, name]) => (
+                    <option key={code} value={code}>
+                        {name}
+                    </option>
+                ))}
+            </select>
+            <p>
+                {t('love', {
+                    a: '我',
+                    b: textJoin(t('open_source'), t('project'))
+                })}
+            </p>
+        </>
+    );
+});
+```
+
+### 服务端渲染（Next.js 示例）
+
+你可以使用 [React Context API][7]，在客户端与服务端运行时的类组件和函数组件之间共享 `TranslationModel` 实例；[一键模板仓库][8]已完成相关配置。
+
+如果你在 Next.js app router 中使用 React 服务端组件，则应按以下方式在服务端与客户端之间共享翻译数据。此示例来自另一个[一键模板仓库][9]。
+
+#### `translation/en-US.ts`
+
+```ts
+export default {
+    i18nKey1: 'i18nValue1',
+    i18nKey2: ({ someKey }: { someKey: string }) => `i18nValue2: ${someKey}`
+    // ...
+} as const;
+```
+
+#### `translation/context.tsx`
+
+```tsx
+'use client';
+
+import { TranslationModel, decodeFunctions } from 'mobx-i18n';
+import { createContext, FC, PropsWithChildren } from 'react';
+
+import enUS from './en-US';
+
+export const I18nContext = createContext(
+    new TranslationModel({ 'en-US': enUS })
+);
+
+export type I18nProviderProps = PropsWithChildren<
+    Record<'language' | 'languageMap', string>
+>;
+
+export const I18nProvider: FC<I18nProviderProps> = ({
+    language,
+    languageMap,
+    children
+}) => {
+    const i18n = new TranslationModel({
+        [language]: JSON.parse(languageMap, decodeFunctions)
+    });
+    return <I18nContext.Provider value={i18n}>{children}</I18nContext.Provider>;
+};
+```
+
+#### `app/layout.tsx`
+
+```tsx
+import { PropsWithChildren } from 'react';
+import { encodeFunctions } from 'mobx-i18n';
+
+import { I18nProvider } from '../translation/context';
+import enUS from '../translation/en-US';
+
+export default async function RootLayout({ children }: PropsWithChildren) {
+    const language = 'en-US';
+    const languageMap = JSON.stringify(enUS, encodeFunctions);
+
+    return (
+        <html lang={language}>
+            <head />
+            <body>
+                <I18nProvider language={language} languageMap={languageMap}>
+                    {children}
+                </I18nProvider>
+            </body>
+        </html>
+    );
+}
+```
 
 ## 文本转语音（WebCell 示例）
 
-README 提供 WebCell 页面示例，演示浏览器 `SpeechSynthesis` 能力。
+### `pages/article.tsx`
 
-[1]: https://www.typescriptlang.org
-[2]: https://github.com/mobxjs/mobx
-[6]: https://developer.mozilla.org/docs/Web/API/SpeechSynthesis
+```tsx
+import { component, observer } from 'web-cell';
+import { SpeechSynthesisModel, SpeechSynthesisState } from 'mobx-i18n';
+
+@component({ tagName: 'article-page' })
+@observer
+export class ArticlePage extends HTMLElement {
+    storeTTS = new SpeechSynthesisModel();
+
+    toggleSpeaking = () => {
+        const { storeTTS } = this;
+
+        if (storeTTS.state !== SpeechSynthesisState.Clear)
+            return storeTTS.toggle();
+
+        const text = SpeechSynthesisModel.getReadableText(
+            this.querySelector('article')
+        );
+        storeTTS.speak(text);
+    };
+
+    render() {
+        const speaking = this.storeTTS.state === SpeechSynthesisState.Speaking;
+
+        return (
+            <>
+                <button
+                    style={{ background: speaking ? 'red' : 'blue' }}
+                    onClick={this.toggleSpeaking}
+                >
+                    {speaking ? '🔇' : '📢'}
+                </button>
+                <article>
+                    <h1>The Four Freedoms</h1>
+                    <ol>
+                        <li>Freedom of speech and expression</li>
+                        <li>Freedom of worship</li>
+                        <li>Freedom from want</li>
+                        <li>Freedom from fear</li>
+                    </ol>
+                </article>
+            </>
+        );
+    }
+}
+```
+
+## 灵感来源
+
+1. https://github.com/infinum/react-mobx-translatable
+2. https://github.com/jverhoelen/react-mobx-i18n
+3. https://github.com/QuiiBz/next-international
+
+[1]: https://www.typescriptlang.org/
+[2]: https://mobx.js.org/
+[3]: https://libraries.io/npm/mobx-i18n
+[4]: https://github.com/idea2app/MobX-i18n/actions/workflows/main.yml
+[5]: https://nodei.co/npm/mobx-i18n/
+[6]: https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis
+[7]: https://legacy.reactjs.org/docs/context.html#passing-info-automatically-through-a-tree
+[8]: https://github.com/idea2app/Next-Bootstrap-ts
+[9]: https://github.com/idea2app/Next-shadcn-ts
