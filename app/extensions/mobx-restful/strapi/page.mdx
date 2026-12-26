@@ -1,0 +1,135 @@
+---
+title: MobX-Strapi
+sidebar_label: Strapi v4/5
+hide_title: true
+---
+
+# MobX-Strapi
+
+面向 [Strapi][2] 无头内容管理系统的 [MobX][1] SDK。
+
+[![MobX 兼容性](https://img.shields.io/badge/Compatible-1?logo=mobx&label=MobX%206%2F7)][1]
+[![Strapi 兼容性](https://img.shields.io/badge/Strapi-v4%20%7C%20v5-2F2E8B?style=flat&logo=strapi)][2]
+[![NPM 依赖](https://img.shields.io/librariesio/release/npm/mobx-strapi)][3]
+[![](https://raw.githubusercontent.com/sindresorhus/awesome/main/media/mentioned-badge.svg)][4]
+
+[![NPM](https://nodei.co/npm/mobx-strapi.png?downloads=true&downloadRank=true&stars=true)][5]
+
+## 版本
+
+|    SemVer    |    分支     |   状态    | ES 装饰器 |    MobX     | Strapi |
+| :----------: | :---------: | :-------: | :-------: | :---------: | :----: |
+|   `>=0.5`    |   `main`    | ✅ 开发中 |  stage-3  |  `>=6.11`   |  v4/5  |
+| `>=0.3 <0.5` |   `main`    | ❌ 已弃用 |  stage-2  | `>=4 <6.11` |   v4   |
+|    `<0.3`    | [master][6] | ❌ 已弃用 |  stage-2  |  `>=4 <6`   |   v3   |
+
+## 用法
+
+### 安装
+
+```shell
+npm i mobx-strapi
+```
+
+### `tsconfig.json`
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "moduleResolution": "Node",
+    "useDefineForClassFields": true,
+    "experimentalDecorators": false,
+    "jsx": "react-jsx"
+  }
+}
+```
+
+### `model/User.ts`
+
+```javascript
+import { UserModel } from 'mobx-strapi';
+
+const isLocalHost = ['localhost', '127.0.0.1', '0.0.0.0'].includes(location.hostname);
+
+export const userStore = new UserModel(
+  isLocalHost ? 'http://localhost:1337/api/' : 'https://your.strapi.production.domain/api/'
+);
+```
+
+### `model/Article.ts`
+
+```typescript
+import { Base, BaseUser, Searchable, StrapiListModel } from 'mobx-strapi';
+
+import { userStore } from './User';
+
+export interface Article extends Base, Record<'title' | 'summary', string> {
+  author: BaseUser;
+}
+
+export class ArticleModel extends Searchable<Article>(StrapiListModel) {
+  client = userStore.client;
+  baseURI = 'articles';
+  // 适用于 Strapi 5
+  indexKey = 'documentId';
+  // 可选
+  operator = { title: '$containsi' } as const;
+  // 可选
+  searchKeys = ['title', 'summary'] as const;
+  // 可选
+  dateKeys = ['createdAt', 'updatedAt'] as const;
+  // 可选
+  sort = { createdAt: 'desc', updatedAt: 'desc' } as const;
+  // 可选
+  populate = { author: { populate: '*' } };
+}
+
+export default new ArticleModel();
+```
+
+### `page/Article/index.tsx`
+
+以下以 [WebCell][7] 为例：
+
+```tsx
+import { component, observer } from 'web-cell';
+
+import articleStore from '../../model/Article';
+import { userStore } from '../../model/User';
+
+@component({ tagName: 'article-page' })
+@observer
+export class ArticlePage extends HTMLElement {
+  connectedCallback() {
+    articleStore.getList({ author: userStore.session?.documentId });
+  }
+
+  disconnectedCallback() {
+    articleStore.clear();
+  }
+
+  render() {
+    const { currentPage } = articleStore;
+
+    return (
+      <ul>
+        {currentPage.map(({ id, title, summary }) => (
+          <li key={id}>
+            <a href={`#/article/${id}`}>{title}</a>
+            <p>{summary}</p>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+}
+```
+
+[1]: https://mobx.js.org/
+[2]: https://strapi.io/
+[3]: https://libraries.io/npm/mobx-strapi
+[4]: https://github.com/strapi/awesome-strapi
+[5]: https://npm.im/mobx-strapi
+[6]: https://github.com/idea2app/MobX-RESTful/tree/master
+[7]: https://github.com/EasyWebApp/WebCell

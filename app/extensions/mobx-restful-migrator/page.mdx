@@ -1,0 +1,385 @@
+---
+title: MobX-RESTful-migrator
+sidebar_label: MobX-RESTful-migrator
+hide_title: true
+---
+
+# MobX RESTful Migrator
+
+基于 [MobX-RESTful][1] 的数据迁移框架。
+
+[![NPM 依赖](https://img.shields.io/librariesio/github/idea2app/MobX-RESTful-migrator.svg)][2]
+[![CI 与 CD](https://github.com/idea2app/MobX-RESTful-migrator/actions/workflows/main.yml/badge.svg)][3]
+
+[![NPM](https://nodei.co/npm/mobx-restful-migrator.png?downloads=true&downloadRank=true&stars=true)][4]
+
+## 概述
+
+MobX-RESTful-migrator 是一个 TypeScript 库，它基于 MobX-RESTful 的 `ListModel` 抽象提供灵活的数据迁移框架。通过 MobX-RESTful 模型，它可以从各种数据源迁移数据，并支持自定义字段映射和关系。
+
+## 功能
+
+- **灵活的字段映射**：支持四种不同的映射类型。
+- **异步生成器模式**：按自己的节奏控制迁移流程。
+- **跨表关系**：处理复杂的数据关系。
+- **事件驱动架构**：内置控制台日志，并支持自定义事件总线。
+- **TypeScript 支持**：完整的 TypeScript 类型安全支持。
+
+## 安装
+
+```bash
+npm install mobx-restful mobx-restful-migrator
+```
+
+## 用法示例：数据库迁移
+
+典型用例是通过 RESTful API 在两个数据库之间迁移数据：
+
+- **源数据**：包含 Title、Keywords、Content、Author、Email 字段的 Article 表。
+- **目标数据**：将 Keywords 字段拆分为 Category 字符串和 Tags 数组；将 Author 与 Email 字段映射到 User 表。
+
+### 源数据结构
+
+```typescript
+interface SourceArticle {
+  id: number;
+  title: string;
+  subtitle: string;
+  keywords: string; // 以逗号分隔的关键词，将拆分为分类和标签
+  content: string;
+  author: string; // 映射到 User 表的 "name" 字段
+  email: string; // 映射到 User 表的 "email" 字段
+}
+```
+
+### 目标模型
+
+```typescript
+import { HTTPClient } from 'koajax';
+import { ListModel, DataObject, Filter, IDType, toggle } from 'mobx-restful';
+import { buildURLData } from 'web-utility';
+
+export abstract class TableModel<
+  D extends DataObject,
+  F extends Filter<D> = Filter<D>,
+> extends ListModel<D, F> {
+  client = new HTTPClient({ baseURI: 'http://localhost:8080', responseType: 'json' });
+
+  @toggle('uploading')
+  async updateOne(data: Filter<D>, id?: IDType) {
+    const { body } = await (id
+      ? this.client.put<D>(`${this.baseURI}/${id}`, data)
+      : this.client.post<D>(this.baseURI, data));
+
+    return (this.currentOne = body!);
+  }
+
+  async loadPage(pageIndex: number, pageSize: number, filter: F) {
+    const { body } = await this.client.get<{ list: D[]; count: number }>(
+      `${this.baseURI}?${buildURLData({ ...filter, pageIndex, pageSize })}`,
+    );
+    return { pageData: body!.list, totalCount: body!.count };
+  }
+}
+
+export interface User {
+  id: number;
+  name: string;
+  email?: string;
+}
+
+export interface Article {
+  id: number;
+  title: string;
+  category: string;
+  tags: string[];
+  content: string;
+  author: User;
+}
+
+export class UserModel extends TableModel<User> {
+  baseURI = '/users';
+}
+
+export class ArticleModel extends TableModel<Article> {
+  baseURI = '/articles';
+}
+```
+
+### 迁移配置
+
+首先，从 Excel 文件或旧数据库中导出 CSV 数据文件 `articles.csv`：
+
+```text
+title,subtitle,keywords,content,author,email
+Introduction to TypeScript,A Comprehensive Guide,"typescript,javascript,programming","TypeScript is a typed superset of JavaScript...",John Doe,john@example.com
+MobX State Management,Made Simple,"mobx,react,state-management","MobX makes state management simple...",Jane Smith,jane@example.com
+```
+
+然后实现迁移：
+
+```typescript
+#! /usr/bin/env tsx
+
+import { RestMigrator, MigrationSchema, ConsoleLogger } from 'mobx-restful-migrator';
+import { FileHandle, open } from 'fs/promises';
+import { readTextTable } from 'web-utility';
+
+import { SourceArticle, Article, ArticleModel, UserModel } from './source';
+
+// 对大型文件使用异步流式读取并解析 CSV 数据
+async function* readCSV<T extends object>(path: string) {
+  let fileHandle: FileHandle | undefined;
+
+  try {
+    fileHandle = await open(path);
+
+    const stream = fileHandle.createReadStream({ encoding: 'utf-8' });
+
+    yield* readTextTable<T>(stream, true) as AsyncGenerator<T>;
+  } finally {
+    await fileHandle?.close();
+  }
+}
+
+const loadSourceArticles = () => readCSV<SourceArticle>('article.csv');
+
+// 完整迁移配置示例，展示全部四种映射类型
+const mapping: MigrationSchema<SourceArticle, Article> = {
+  // 1. 多对一映射：将 Title 与 Subtitle 合并为 title
+  title: ({ title, subtitle }) => ({
+    title: { value: `${title}: ${subtitle}` },
+  }),
+  content: 'content',
+
+  // 2. 一对多映射：将 Keywords 字符串拆分为 category 字符串和 tags 数组
+  keywords: ({ keywords }) => {
+    const [category, ...tags] = keywords.split(',').map(tag => tag.trim());
+
+    return { category: { value: category }, tags: { value: tags } };
+  },
+  // 3. 跨表关系：将 Author 与 Email 映射到 User 表
+  author: ({ author, email }) => ({
+    author: {
+      value: { name: author, email },
+      model: UserModel, // 通过 ListModel 映射到 User 表
+    },
+  }),
+};
+
+// 运行迁移，默认使用内置控制台日志
+const migrator = new RestMigrator(loadSourceArticles, ArticleModel, mapping);
+
+// ConsoleLogger 会自动记录每个步骤：
+// - saved No.X：迁移成功，并输出源数据、映射数据和目标数据
+// - skipped No.X：跳过的项目（唯一字段重复）
+// - error at No.X：迁移错误及其详情
+
+for await (const { title } of migrator.boot()) {
+  // 处理已迁移的目标对象
+  console.log(`Successfully migrated article: ${title}`);
+}
+```
+
+最后，使用 TypeScript 运行时执行脚本：
+
+```bash
+tsx your-migration.ts 1> saved.log 2> error.log
+```
+
+### 可选：使用自定义事件总线
+
+```typescript
+class CustomEventBus implements MigrationEventBus<SourceArticle, Article> {
+  async save({ index, targetItem }) {
+    console.info(`✅ Migrated article ${index}: ${targetItem?.title}`);
+  }
+
+  async skip({ index, error }) {
+    console.warn(`⚠️  Skipped article ${index}: ${error?.message}`);
+  }
+
+  async error({ index, error }) {
+    console.error(`❌ Error at article ${index}: ${error?.message}`);
+  }
+}
+
+const migratorWithCustomLogger = new RestMigrator(
+  loadSourceArticles,
+  ArticleModel,
+  mapping,
+  new CustomEventBus(),
+);
+```
+
+## 用法示例：数据爬取
+
+一个简单的数据爬虫示例：从 RESTful API 获取数据并保存到本地 YAML 文件：
+
+```typescript
+import { RestMigrator, YAMLListModel } from 'mobx-restful-migrator';
+import { sleep } from 'web-utility';
+
+interface CrawledData {
+  fieldA: string;
+  fieldB: number;
+  fieldC: boolean;
+  // ...
+}
+
+async function* dataSource(): AsyncGenerator<CrawledData> {
+  for (let i = 1; i <= 100; i++) {
+    const response = await fetch(`https://api.example.com/page/${i}`);
+
+    yield* await response.json();
+  }
+}
+
+class TargetListModel extends YAMLListModel<CrawledData> {
+  constructor() {
+    super('.data/crawled.yml');
+  }
+}
+
+const crawler = new RestMigrator(dataSource, TargetListModel, {
+  fieldA: 'fieldA',
+  fieldB: 'fieldB',
+  fieldC: 'fieldC',
+  // ...
+});
+for await (const item of crawler.boot()) await sleep();
+```
+
+## 四种映射类型
+
+### 1. 简单的一对一映射
+
+使用字符串映射，将源字段直接映射到目标字段：
+
+```typescript
+const mapping: MigrationSchema<SourceArticle, Article> = {
+  title: 'title',
+  content: 'content',
+};
+```
+
+### 2. 多对一映射
+
+使用解析函数将多个源字段合并为一个目标字段：
+
+```typescript
+const mapping: MigrationSchema<SourceArticle, Article> = {
+  title: ({ title, subtitle }) => ({
+    title: { value: `${title}: ${subtitle}` },
+  }),
+};
+```
+
+### 3. 一对多映射
+
+使用解析函数和 `value` 属性，将一个源字段映射到多个目标字段：
+
+```typescript
+const mapping: MigrationSchema<SourceArticle, Article> = {
+  keywords: ({ keywords }) => {
+    const [category, ...tags] = keywords.split(',').map(tag => tag.trim());
+
+    return { category: { value: category }, tags: { value: tags } };
+  },
+};
+```
+
+### 4. 跨表关系
+
+使用带有 `model` 属性的解析函数来处理关联表：
+
+```typescript
+const mapping: MigrationSchema<SourceArticle, Article> = {
+  author: ({ author, email }) => ({
+    author: {
+      value: { name: author, email },
+      model: UserModel, // 引用 User ListModel
+    },
+  }),
+};
+```
+
+## 事件驱动的迁移架构
+
+迁移器内置了事件总线，用于监控和控制迁移过程：
+
+### 内置控制台日志
+
+默认情况下，`RestMigrator` 使用 `ConsoleLogger`，它会提供详细的控制台输出：
+
+```typescript
+import { RestMigrator, ConsoleLogger } from 'mobx-restful-migrator';
+
+import { loadSourceArticles, ArticleModel, mapping } from './source';
+
+// 默认使用 ConsoleLogger
+const migrator = new RestMigrator(loadSourceArticles, ArticleModel, mapping);
+
+for await (const { title } of migrator.boot()) {
+  // 控制台会自动显示：
+  // - saved No.X：包含源数据、映射数据和目标数据表
+  // - skipped No.X：因唯一字段重复而跳过
+  // - error at No.X：迁移错误
+
+  // 在此处编写你的处理逻辑
+  console.log(`✅ Article migrated: ${title}`);
+}
+```
+
+### 自定义事件处理
+
+实现自己的事件总线，以自定义日志记录和监控：
+
+```typescript
+import { MigrationEventBus, MigrationProgress } from 'mobx-restful-migrator';
+import { outputJSON } from 'fs-extra';
+
+import { SourceArticle, Article, loadSourceArticles, ArticleModel, mapping } from './source';
+
+class FileLogger implements MigrationEventBus<SourceArticle, Article> {
+  bootedAt = new Date().toJSON();
+
+  async save({ index, sourceItem, targetItem }: MigrationProgress<SourceArticle, Article>) {
+    // 记录到文件、发送通知等
+    await outputJSON(`logs/save-${this.bootedAt}.json`, {
+      type: 'success',
+      index,
+      sourceId: sourceItem?.id,
+      targetId: targetItem?.id,
+      savedAt: new Date().toJSON(),
+    });
+  }
+
+  async skip({ index, sourceItem, error }: MigrationProgress<SourceArticle, Article>) {
+    await outputJSON(`logs/skip-${this.bootedAt}.json`, {
+      type: 'skipped',
+      index,
+      sourceId: sourceItem?.id,
+      error: error?.message,
+      skippedAt: new Date().toJSON(),
+    });
+  }
+
+  async error({ index, sourceItem, error }: MigrationProgress<SourceArticle, Article>) {
+    await outputJSON(`logs/error-${this.bootedAt}.json`, {
+      type: 'error',
+      index,
+      sourceId: sourceItem?.id,
+      error: error?.message,
+      errorAt: new Date().toJSON(),
+    });
+  }
+}
+
+const migrator = new RestMigrator(loadSourceArticles, ArticleModel, mapping, new FileLogger());
+```
+
+[1]: https://github.com/idea2app/MobX-RESTful
+[2]: https://libraries.io/npm/mobx-restful-migrator
+[3]: https://github.com/idea2app/MobX-RESTful-migrator/actions/workflows/main.yml
+[4]: https://npm.im/mobx-restful-migrator/

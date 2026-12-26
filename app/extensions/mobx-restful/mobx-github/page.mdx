@@ -1,0 +1,126 @@
+---
+title: MobX-GitHub
+sidebar_label: MobX-GitHub
+hide_title: true
+---
+
+# MobX-GitHub
+
+基于 [MobX-RESTful][3] 的 [GitHub RESTful API][2] [MobX][1] SDK。
+
+[![MobX 兼容性](https://img.shields.io/badge/Compatible-1?logo=mobx&label=MobX%206%2F7)][1]
+[![NPM 依赖](https://img.shields.io/librariesio/release/npm/mobx-github)][4]
+[![CI 与 CD](https://github.com/idea2app/MobX-GitHub/actions/workflows/main.yml/badge.svg)][5]
+
+[![NPM](https://nodei.co/npm/mobx-github.png?downloads=true&downloadRank=true&stars=true)][6]
+
+## 模型
+
+1. [User](https://github.com/idea2app/MobX-GitHub/blob/main/source/User.ts)
+2. [Organization](https://github.com/idea2app/MobX-GitHub/blob/main/source/Organization.ts)
+3. [Repository](https://github.com/idea2app/MobX-GitHub/blob/main/source/Repository.ts)
+    1. Contributor（贡献者）
+    2. Language（语言）
+    3. Issue
+4. [Content](https://github.com/idea2app/MobX-GitHub/blob/main/source/Content.ts) - Git 文件树遍历
+    1. 目录遍历
+    2. 递归树遍历
+    3. 按扩展名搜索文件
+    4. 按模式搜索文件
+5. [Tree](https://github.com/idea2app/MobX-GitHub/blob/main/source/Tree.ts)
+6. [Issue](https://github.com/idea2app/MobX-GitHub/blob/main/source/Issue.ts)
+7. [Issue Comment](https://github.com/idea2app/MobX-GitHub/blob/main/source/IssueComment.ts)
+8. [Pull Request](https://github.com/idea2app/MobX-GitHub/blob/main/source/PullRequest.ts)
+9. [Discussion](https://github.com/idea2app/MobX-GitHub/blob/main/source/Discussion.ts)
+10. [Contributor](https://github.com/idea2app/MobX-GitHub/blob/main/source/Contributor.ts)
+11. [Check Run](https://github.com/idea2app/MobX-GitHub/blob/main/source/CheckRun.ts)
+12. [Workflow Run](https://github.com/idea2app/MobX-GitHub/blob/main/source/WorkflowRun.ts)
+
+## 用法
+
+### 安装
+
+```shell
+npm i mobx-github
+```
+
+### `tsconfig.json`
+
+```json
+{
+    "compilerOptions": {
+        "target": "ES6",
+        "moduleResolution": "Node",
+        "useDefineForClassFields": true,
+        "experimentalDecorators": false,
+        "jsx": "react-jsx"
+    }
+}
+```
+
+### `model/GitHub.ts`
+
+```typescript
+import { githubClient, UserModel } from 'mobx-github';
+
+// 可以通过任何方式将 GitHub 访问令牌从本地文件或后端服务器传递到网页
+const token = new URLSearchParams(location.search).get('token');
+
+githubClient.use(({ request }, next) => {
+    if (token)
+        request.headers = {
+            authorization: `Bearer ${token}`,
+            ...request.headers
+        };
+    return next();
+});
+
+export const userStore = new UserModel();
+```
+
+### `page/GitHub.tsx`
+
+以下以 [WebCell][7] 为例：
+
+```tsx
+import { component, observer } from 'web-cell';
+
+import { userStore } from '../model/GitHub';
+
+@component({ tagName: 'github-page' })
+@observer
+export class GitHubPage extends HTMLElement {
+    connectedCallback() {
+        userStore.getSession();
+    }
+
+    disconnectedCallback() {
+        userStore.clear();
+    }
+
+    render() {
+        const { namespaces } = userStore;
+
+        return (
+            <select>
+                {namespaces.map(({ login }) => (
+                    <option key={login}>{login}</option>
+                ))}
+            </select>
+        );
+    }
+}
+```
+
+## 使用案例
+
+1. https://github.com/FreeCodeCamp-Chengdu/FreeCodeCamp-Chengdu.github.io
+2. https://github.com/Open-Source-Bazaar/Open-Source-Bazaar.github.io
+
+[1]: https://mobx.js.org/
+[2]: https://docs.github.com/en/rest
+[3]: https://github.com/idea2app/MobX-RESTful
+[4]: https://libraries.io/npm/mobx-github
+[5]: https://github.com/idea2app/MobX-GitHub/actions/workflows/main.yml
+[6]: https://npm.im/mobx-github/
+[7]: https://github.com/EasyWebApp/WebCell

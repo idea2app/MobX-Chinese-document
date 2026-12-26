@@ -1,0 +1,136 @@
+---
+title: MobX-USA-Congress
+sidebar_label: MobX-USA-Congress
+hide_title: true
+---
+
+# MobX-USA-Congress
+
+基于 [MobX-RESTful][3] 的 [USA Congress API][2] [MobX][1] SDK。
+
+[![MobX 兼容性](https://img.shields.io/badge/Compatible-1?logo=mobx&label=MobX%206%2F7)][1]
+[![NPM 依赖](https://img.shields.io/librariesio/release/npm/mobx-usa-congress)][4]
+[![CI 与 CD](https://github.com/TechQuery/MobX-USA-Congress/actions/workflows/main.yml/badge.svg)][5]
+
+[![NPM](https://nodei.co/npm/mobx-usa-congress.png?downloads=true&downloadRank=true&stars=true)][6]
+
+[![在 GitHub Codespaces 中打开](https://github.com/codespaces/badge.svg)][7]
+[![在 Gitpod 中打开](https://gitpod.io/button/open-in-gitpod.svg)][8]
+
+## 模型
+
+1. [Congress](https://github.com/TechQuery/MobX-USA-Congress/blob/main/source/Congress.ts)
+2. [Member](https://github.com/TechQuery/MobX-USA-Congress/blob/main/source/Member.ts)
+3. [Hearing](https://github.com/TechQuery/MobX-USA-Congress/blob/main/source/Hearing.ts)
+4. [Committee](https://github.com/TechQuery/MobX-USA-Congress/tree/main/source/Committee)
+    1. [Print](https://github.com/TechQuery/MobX-USA-Congress/blob/main/source/Committee/Print.ts)
+5. [Bill](https://github.com/TechQuery/MobX-USA-Congress/blob/main/source/Bill.ts)
+6. [Summary](https://github.com/TechQuery/MobX-USA-Congress/blob/main/source/Summary.ts)
+
+## 用法
+
+### 安装
+
+```shell
+npm i mobx-usa-congress
+```
+
+### `tsconfig.json`
+
+```json
+{
+    "compilerOptions": {
+        "target": "ES6",
+        "moduleResolution": "Node",
+        "useDefineForClassFields": true,
+        "experimentalDecorators": false,
+        "jsx": "react-jsx"
+    }
+}
+```
+
+### `model/Congress.ts`
+
+```typescript
+import { githubClient, CongressModel } from 'mobx-usa-congress';
+
+// 可以通过任何方式将 USA Congress API 令牌从本地文件或后端服务器传递到网页
+const token = new URLSearchParams(location.search).get('token');
+
+congressClient.use(({ request }, next) => {
+    if (token)
+        request.headers = {
+            authorization: `Bearer ${token}`,
+            ...request.headers
+        };
+    return next();
+});
+
+export const congressStore = new CongressModel();
+```
+
+### `page/Congress.tsx`
+
+以下以 [WebCell][9] 为例：
+
+```tsx
+import { Session } from 'mobx-usa-congress';
+import { component, observer } from 'web-cell';
+
+import { congressStore } from '../model/Congress';
+
+@component({ tagName: 'congress-page' })
+@observer
+export class CongressPage extends HTMLElement {
+    connectedCallback() {
+        congressStore.getThisYearOne();
+    }
+
+    renderSession = ({
+        type,
+        number,
+        chamber,
+        startDate,
+        endDate
+    }: Session) => (
+        <li key={chamber}>
+            <code>{type}</code> #{number} {chamber} (
+            <time dateTime={startDate}>
+                {new Date(startDate).toLocaleString()}
+            </time>{' '}
+            ~{' '}
+            <time dateTime={endDate}>{new Date(endDate).toLocaleString()}</time>
+            )
+        </li>
+    );
+
+    render() {
+        const { thisYearOne } = congressStore;
+
+        return (
+            <main>
+                <h1>USA Congress</h1>
+
+                <section>
+                    <h2>
+                        {thisYearOne?.name} ({thisYearOne?.startYear} ~{' '}
+                        {thisYearOne?.endYear})
+                    </h2>
+                    <h3>会议</h3>
+                    <ul>{thisYearOne?.sessions.map(this.renderSession)}</ul>
+                </section>
+            </main>
+        );
+    }
+}
+```
+
+[1]: https://mobx.js.org/
+[2]: https://github.com/LibraryOfCongress/api.congress.gov
+[3]: https://github.com/idea2app/MobX-RESTful
+[4]: https://libraries.io/npm/mobx-usa-congress
+[5]: https://github.com/TechQuery/MobX-USA-Congress/actions/workflows/main.yml
+[6]: https://npm.im/mobx-usa-congress/
+[7]: https://codespaces.new/TechQuery/MobX-USA-Congress
+[8]: https://gitpod.io/?autostart=true#https://github.com/TechQuery/MobX-USA-Congress
+[9]: https://github.com/EasyWebApp/WebCell

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { PropsWithChildren } from 'react';
 
 import { DocumentFrame } from '../component/Document/Frame';
+import { PWAInstall } from '../component/Document/PWAInstall';
 import { site } from './site';
 import './styles.css';
 
@@ -17,6 +18,10 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
   return (
     <html lang="zh-CN" className="color-scheme-light">
       <head>
+        <meta name="theme-color" content="#ffffff" />
+        <link rel="icon" type="image/png" href="https://mobx.js.org/assets/mobx.png" />
+        <link rel="apple-touch-icon" href="https://mobx.js.org/assets/mobx.png" />
+        <link rel="manifest" href="/manifest.json" />
         <link
           rel="stylesheet"
           href="https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css"
@@ -38,6 +43,7 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
         />
       </head>
       <body className="m-0 font-body fg-body bg-body">
+        <PWAInstall />
         <DocumentFrame>{children}</DocumentFrame>
       </body>
     </html>
