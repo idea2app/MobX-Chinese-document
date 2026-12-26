@@ -1,0 +1,213 @@
+---
+title: 继承
+sidebar_label: 继承
+hide_title: true
+---
+
+<script
+  async
+  type="text/javascript"
+  src="//cdn.carbonads.com/carbon.js?serve=CEBD4KQ7&placement=mobxjsorg"
+  id="_carbonads_js"
+></script>
+
+# 继承
+
+对使用子类的支持有[一些限制][1]。最值得注意的是，你只能**覆盖原型上的 actions/flows/computeds**，不能覆盖*[字段声明][2]*。使用 `makeObservable` 时，要为子类中覆盖的方法/getter 使用 `override` 注解。使用现代装饰器时，则要在子类中重新装饰被覆盖的原型方法/getter。请尽量保持简单，并优先考虑组合而不是继承。
+
+```javascript
+import { makeObservable, observable, computed, action, actionBound, flow, override } from 'mobx';
+
+class Parent {
+  // 带注解的实例字段不能被覆盖
+  observable = 0;
+  arrowAction = () => {};
+
+  // 未带注解的实例字段可以被覆盖
+  overridableArrowAction = action(() => {});
+
+  // 带注解的原型方法/getter 可以被覆盖
+  action() {}
+  actionBound() {}
+  get computed() {}
+  *flow() {}
+
+  constructor(value) {
+    makeObservable(this, {
+      observable: observable,
+      arrowAction: action,
+      action: action,
+      actionBound: actionBound,
+      computed: computed,
+      flow: flow
+    });
+  }
+}
+
+class Child extends Parent {
+  /* --- 继承来的 --- */
+  // 抛出 TypeError: Cannot redefine property
+  // observable = 5
+  // arrowAction = () => {}
+
+  // 可以：未带注解
+  overridableArrowAction = action(() => {});
+
+  // 可以：原型成员
+  action() {}
+  actionBound() {}
+  get computed() {}
+  *flow() {}
+
+  /* --- 新增成员 --- */
+  childObservable = 0;
+  childArrowAction = () => {};
+  childAction() {}
+  childActionBound() {}
+  get childComputed() {}
+  *childFlow() {}
+
+  constructor(value) {
+    super();
+    makeObservable(this, {
+      // 继承来的成员
+      action: override,
+      actionBound: override,
+      computed: override,
+      flow: override,
+      // 新成员
+      childObservable: observable,
+      childArrowAction: action,
+      childAction: action,
+      childActionBound: actionBound,
+      childComputed: computed,
+      childFlow: flow
+    });
+  }
+}
+```
+
+使用现代装饰器时，示例如下：
+
+```javascript
+import { observable, computed, action, actionBound, flow } from 'mobx';
+
+class Parent {
+  // 可观察状态字段会被继承，但子类不应重新注解或覆盖它们。
+  @observable accessor observable = 0;
+
+  // 装饰过的实例字段不应被重新注解或覆盖。
+  @action arrowAction = () => {};
+
+  // 未装饰的实例字段可以被覆盖。
+  overridableArrowAction = action(() => {});
+
+  // 装饰过的原型方法/getter 可以被覆盖。
+  @action action() {}
+  @actionBound actionBound() {}
+  @computed get computed() {}
+  @flow *flow() {}
+}
+
+class Child extends Parent {
+  /* --- 继承来的 --- */
+  // 不支持：不要重新注解或覆盖 observable/accessor 字段。
+  // @observable accessor observable = 5
+  // @action arrowAction = () => {}
+
+  // 可以：未装饰
+  overridableArrowAction = action(() => {});
+
+  // 可以：原型成员
+  @action action() {}
+  @actionBound actionBound() {}
+  @computed get computed() {
+    return super.computed;
+  }
+  @flow *flow() {
+    return yield super.flow();
+  }
+
+  /* --- 新增成员 --- */
+  @observable accessor childObservable = 0;
+  @action childArrowAction = () => {};
+  @action childAction() {}
+  @actionBound childActionBound() {}
+  @computed get childComputed() {}
+  @flow *childFlow() {}
+}
+```
+
+<a id="limitations"></a>
+
+## 局限性
+
+1. 只有定义在**原型**上的 `action`、`computed`、`flow`、`actionBound` 可以在子类中被**覆盖**。
+1. 不能在子类中重新注解字段（`override` 除外）。
+1. `makeAutoObservable` 不支持在子类中使用。
+1. 不支持扩展内置数据结构（ObservableMap, ObservableArray, 等）。
+1. 你不能在子类中给`makeObservable`提供不同选项。
+1. 你不能在单个继承链中混合使用注解/装饰器。
+1. [所有其他限制均在此适用][3]。
+
+### `TypeError: Cannot redefine property`
+
+如果你遇到这一错误, 你可能正在子类中**重新定义箭头函数**`x = () => {}`。 其不可行的原因是**一切带注解的**类字段都是**不可配置的**([详见限制][3])。 你有以下这两个选择:
+
+<details>
+<summary>1. 将函数移至原型并使用 `actionBound` 注解</summary>
+
+```javascript
+class Parent {
+  // action = () => {};
+  // =>
+  action() {}
+
+  constructor() {
+    makeObservable(this, {
+      action: actionBound
+    });
+  }
+}
+class Child extends Parent {
+  action() {}
+
+  constructor() {
+    super();
+    makeObservable(this, {
+      action: override
+    });
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>2. 移除`action`注解并手动将函数包装于action里：`x = action(() => {})`</summary>
+
+```javascript
+class Parent {
+    // action = () => {};
+    // =>
+    action = action(() => {})
+
+    constructor() {
+        makeObservable(this, {}) // <-- 注解已被移除
+    }
+}
+class Child {
+    action = action(() => {})
+
+    constructor() {
+        super()
+        makeObservable(this, {}) // <-- 注解已被移除
+    }
+}
+```
+
+</details>
+
+[1]: #limitations
+[2]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes#field_declarations
+[3]: /observable-state/#limitations

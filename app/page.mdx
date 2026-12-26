@@ -1,0 +1,393 @@
+---
+title: 关于 MobX
+sidebar_label: 关于 MobX
+hide_title: true
+---
+
+<img src="https://mobx.js.org/assets/mobx.png" alt="logo" height="120" className="float-end" />
+
+# MobX
+
+_一款基于信号、久经考验的状态管理库_
+
+[![Discuss on Github][2]][1]
+[![npm version][4]][3]
+[![OpenCollective][6]][5]
+[![OpenCollective][8]][7]
+[![查看更新日志][10]][9]
+
+---
+
+MobX 因为以下赞助商和其他许多[独立资助者][5]的慷慨相助而成为可能。赞助直接影响着这个项目的长久发展。
+
+**🥇🥇 白金赞助商（总赞助 \$5000+）: 🥇🥇**
+
+<br />
+<a href="https://www.guilded.gg/">
+  <img
+    src="https://mobx.js.org/assets/guilded.jpg"
+    className="align-middle"
+    width="100"
+    title="Guilded"
+    alt="Guilded"
+  />
+</a>
+<a href="https://www.canva.com/">
+  <img
+    src="https://mobx.js.org/assets/canva.svg"
+    className="align-middle"
+    width="100"
+    title="Canva"
+    alt="Canva"
+  />
+</a>
+<a href="https://www.getparallax.com/">
+  <img
+    src="https://mobx.js.org/assets/parallax.png"
+    className="align-middle"
+    width="100"
+    title="Parallax"
+    alt="Parallax"
+  />
+</a>
+
+**🥇 金牌赞助商（总赞助 \$2500+）:**
+
+<br />
+<a href="https://www.one-beyond.com">
+  <img
+    src="https://mobx.js.org/assets/dcsl.png"
+    className="align-middle"
+    width="100"
+    title="One Beyond"
+    alt="One Beyond"
+  />
+</a>
+<a href="https://frontendmasters.com/">
+  <img
+    src="https://mobx.js.org/assets/frontendmasters.jpg"
+    className="align-middle"
+    width="100"
+    title="Frontend Masters"
+    alt="Frontend Masters"
+  />
+</a>
+<a href="http://auctionfrontier.com/">
+  <img
+    src="https://mobx.js.org/assets/auctionfrontier.jpeg"
+    className="align-middle"
+    width="100"
+    title="Auction Frontier"
+    alt="Auction Frontier"
+  />
+</a>
+<a href="https://www.codefirst.co.uk/">
+  <img
+    src="https://mobx.js.org/assets/codefirst.png"
+    className="align-middle"
+    width="100"
+    title="CodeFirst"
+    alt="CodeFirst"
+  />
+</a>
+<a href="https://modulz.app/">
+  <img
+    src="https://mobx.js.org/assets/modulz.png"
+    className="align-middle"
+    width="100"
+    title="Modulz"
+    alt="Modulz"
+  />
+</a>
+<a href="https://coinbase.com/">
+  <img
+    src="https://mobx.js.org/assets/coinbase.jpeg"
+    className="align-middle"
+    width="100"
+    title="Coinbase"
+    alt="Coinbase"
+  />
+</a>
+<a href="https://curology.com/blog/tech">
+  <img
+    src="https://mobx.js.org/assets/curology.png"
+    className="align-middle"
+    width="100"
+    title="Curology"
+    alt="Curology"
+  />
+</a>
+<a href="https://mendix.com/">
+  <img
+    src="https://mobx.js.org/assets/mendix-logo.png"
+    className="align-middle"
+    width="100"
+    title="Mendix"
+    alt="Mendix"
+  />
+</a>
+<a href="https://opensource.facebook.com/">
+  <img
+    src="https://mobx.js.org/assets/fbos.jpeg"
+    className="align-middle"
+    width="100"
+    title="Facebook Open Source"
+    alt="Facebook Open Source"
+  />
+</a>
+<a href="https://casinosites.ltd.uk/?utm_source=sponsorship&utm_medium=mobx&utm_campaign=readme">
+  <img
+    src="https://mobx.js.org/assets/casino2.png"
+    className="align-middle"
+    width="100"
+    title="Casino Sites"
+    alt="Casino Sites"
+  />
+</a>
+<a href="https://www.bugsnag.com/platforms/react-error-reporting?utm_source=MobX&utm_medium=Website&utm_content=open-source&utm_campaign=2019-community&utm_term=20190913">
+  <img
+    src="https://mobx.js.org/assets/bugsnag.jpg"
+    className="align-middle"
+    width="100"
+    title="Bugsnag"
+    alt="Bugsnag"
+  />
+</a>
+
+**🥈 银牌赞助商（总赞助 \$500+）:**<br/>
+
+<a href="https://mantro.net/jobs/warlock">
+  <img
+    src="https://mobx.js.org/assets/mantro.png"
+    className="align-middle"
+    width="100"
+    title="mantro GmbH"
+    alt="mantro GmbH"
+  />
+</a>
+<a href="https://www.xh.com/">
+  <img
+    src="https://mobx.js.org/assets/xh.png"
+    className="align-middle"
+    width="100"
+    title="Extremely Heavy"
+    alt="Extremely Heavy"
+  />
+</a>
+<a href="https://www.algolia.com/">
+  <img
+    src="https://mobx.js.org/assets/algolia.jpg"
+    className="align-middle"
+    width="100"
+    title="Algolia"
+    alt="Algolia"
+  />
+</a>
+<a href="https://space307.com/?utm_source=sponsorship&utm_medium=mobx&utm_campaign=readme">
+  <img
+    src="https://mobx.js.org/assets/space307.png"
+    className="align-middle"
+    width="100"
+    title="Space307"
+    alt="Space307"
+  />
+</a>
+<a href="https://blokt.com/">
+  <img
+    src="https://mobx.js.org/assets/blokt.jpg"
+    className="align-middle"
+    width="100"
+    title="Blokt"
+    alt="Blokt"
+  />
+</a>
+<a href="https://upper.co/?utm_source=github_mobxjs_sponsorship&utm_medium=paid_acquisition&utm_campaign=sponsorship">
+  <img
+    src="https://mobx.js.org/assets/upper.png"
+    className="align-middle"
+    width="100"
+    title="UPPER"
+    alt="UPPER"
+  />
+</a>
+<a href="https://careers.dazn.com/">
+  <img
+    src="https://mobx.js.org/assets/dazn.png"
+    className="align-middle"
+    width="100"
+    title="DAZN"
+    alt="DAZN"
+  />
+</a>
+<a href="https://talentplot.com/">
+  <img
+    src="https://mobx.js.org/assets/talentplot.png"
+    className="align-middle"
+    width="100"
+    title="talentplot"
+    alt="talentplot"
+  />
+</a>
+<a href="https://www.easeus.com/?utm_source=github_mobxjs_sponsorship&utm_medium=readme&utm_campaign=sponsorship">
+  <img
+    src="https://mobx.js.org/assets/easeus.png"
+    className="align-middle"
+    width="100"
+    title="EaseUS"
+    alt="EaseUS"
+  />
+</a>
+<a href="https://route4me.com/">
+  <img
+    src="https://mobx.js.org/assets/route4me.png"
+    className="align-middle"
+    width="100"
+    title="Route Planner and Route Optimizer"
+    alt="Route Planner and Route Optimizer"
+  />
+</a>
+<a href="https://handsontable.com/docs/react-data-grid/?utm_source=Mobx_homepage&utm_medium=sponsorship&utm_campaign=library_sponsorship">
+  <img
+    src="https://mobx.js.org/assets/handsontable.png"
+    className="align-middle"
+    width="100"
+    title="Handsontable"
+    alt="Handsontable"
+  />
+</a>
+
+---
+
+## 入门
+
+_任何可以从应用状态中派生出来的值都应该被自动派生出来。_
+
+MobX 是一款基于信号、久经考验的状态管理库，它通过透明地应用函数式响应编程（Transparent Functional Reactive Programming，TFRP），让状态管理变得简单且易于扩展。
+
+### 😙 简单直接
+
+编写无模板的极简代码来精准描述出你的意图。要更新一个记录字段？使用熟悉的 JavaScript 赋值就行。要在异步进程中更新数据？不需要特殊的工具，响应性系统会侦测到你所有的变更并把它们传送到其用武之地。
+
+### 🚅 轻松实现最优渲染
+
+所有对数据的变更和使用都会在运行时被追踪到，并构成一个截取所有状态和输出之间关系的依赖树。这样保证了那些依赖于状态的计算只有在真正需要时才会运行，就像 React 组件一样。无需使用记忆化或选择器之类容易出错的次优技巧来对组件进行手动优化。
+
+### 🤹🏻‍♂️ 架构自由
+
+MobX 不会用它自己的规则来限制你，它可以让你在任意 UI 框架之外管理你的应用状态。这样会使你的代码低耦合、可移植和最重要的——容易测试。
+
+## 一个简单的例子
+
+那么使用 MobX 的代码是什么样的呢？
+
+```javascript
+import React from 'react';
+import ReactDOM from 'react-dom';
+import { makeAutoObservable } from 'mobx';
+import { observer } from 'mobx-react-lite';
+
+// 对应用状态进行建模。
+const myTimer = makeAutoObservable({
+  secondsPassed: 0,
+  increase() {
+    this.secondsPassed += 1;
+  },
+  reset() {
+    this.secondsPassed = 0;
+  }
+});
+
+// 构建一个使用 observable 状态的“用户界面”。
+const TimerView = observer(({ timer }) => (
+  <button onClick={() => timer.reset()}>已过秒数：{timer.secondsPassed}</button>
+));
+
+ReactDOM.render(<TimerView timer={myTimer} />, document.body);
+
+// 每秒更新一次‘已过秒数：X’中的文本。
+setInterval(() => {
+  myTimer.increase();
+}, 1000);
+```
+
+用`observer`包裹的React组件 `TimerView` 在渲染时会自动追踪收集其依赖的可观察属性 `timer.secondsPassed`, 即使这种观察者的关系没有显示的定义出来。当被收集追踪的可观察属性发生变化时，响应式的系统负责使组件重新渲染。
+
+任意事件（`onClick` 或 `setInterval`）调用 _action_（`myTimer.increase` 或 `myTimer.reset`）去更新可观察的状态（`myTimer.secondsPassed`）。可观察状态的变化会精确地传播到依赖这些变化的所有*计算*和*副作用*（`TimerView`）。
+
+<img alt="MobX 单向流" className="w-100" src="https://mobx.js.org/assets/flow2.png" />
+
+这张概念图适用于上面的例子， 也适用于任意使用了`Mobx`的应用程序。
+
+## 开始使用
+
+如果想通过一个更大的例子来了解 MobX 的核心概念，请参阅 **[MobX 精要][11]** 部分或查看 **[10 分钟交互式入门 MobX 和 React][12]**。
+
+博客文章 [事后再考虑 UI][13] 和 [怎样解耦状态和 UI（又名：你不需要 componentWillMount）][14]也对 MobX 所提供的心智模型的理念与优势做了非常详细的描述。
+
+## 延伸资源和文档
+
+- [MobX 速查表][15]（£5）既实用，又能赞助本项目
+- [十分钟交互式入门 MobX 和 React][12]
+- [Egghead.io 课程，基于 MobX 3][16]
+- [MobX 精选资源列表][17]——包含大量 MobX 资源和示例项目
+
+### MobX 书
+
+<a href="https://www.packtpub.com/product/mobx-quick-start-guide/9781789344837">
+  <img src="https://mobx.js.org/assets/book.jpg" height="120" />
+</a>
+
+**[MobX Quick Start Guide][18]**（$24.99）由 [Pavan Podila][19] 和 [Michel Weststrate][20] 编写，提供[电子书][18]、[平装本][21]和 [O'Reilly 平台][22]版本（参见[预览][23]）。
+
+### 视频
+
+- [MobX 和 React 入门 2020][24]，Leigh Halliday，_17 分钟_。
+- [ReactNext 2016：真实世界中的 MobX][25]，Michel Weststrate，_40 分钟_，[幻灯片][26]。
+- [CityJS 2020：MobX，从可变到不可变，再到 observable 数据][27]，Michel Weststrate，_30 分钟_。
+- [OpenSourceNorth：上手 React 和 MobX（ES5）][28]，Matt Ruby，_42 分钟_。
+- [HolyJS 2019：MobX 中可预测性与速度的独特共生][29]，Michel Weststrate，_59 分钟_。
+- [React Amsterdam 2016：状态管理很简单][30]，Michel Weststrate，_20 分钟_，[幻灯片][31]。
+- 🚀 [React Live 2019：再造 MobX][32]，Max Gallo，_27 分钟_。
+
+## 鸣谢
+
+MobX 的灵感来源于在电子表格中被发现的响应式编程原则，也来源于 [MeteorJS Tracker][33]、[Knockout][34] 和 [Vue.js][35] 之类的 MVVM 框架，但 MobX 将透明的函数式响应编程（Transparent Functional Reactive Programming，TFRP，[MobX 书籍][18]对此概念有进一步解释）推向了一个新的高度，并提供了一个独立的实现。它用一种无毛刺、同步、可预测又高效的方式实现了 TFRP。
+
+我们要特别鸣谢 [Mendix][36]，他们为 MobX 的维护提供了灵活性和支持，也给了我们一个机会，在一个真实而又复杂的性能关键型应用中证明了 MobX 的理念。
+
+[1]: https://github.com/mobxjs/mobx/discussions
+[2]: https://img.shields.io/badge/discuss%20on-GitHub-orange
+[3]: https://badge.fury.io/js/mobx
+[4]: https://badge.fury.io/js/mobx.svg
+[5]: /backers-sponsors/#backers
+[6]: https://opencollective.com/mobx/backers/badge.svg
+[7]: /backers-sponsors/#sponsors
+[8]: https://opencollective.com/mobx/sponsors/badge.svg
+[9]: https://changelogs.xyz/mobx
+[10]: https://img.shields.io/badge/changelogs.xyz-Explore%20Changelog-brightgreen
+[11]: /the-gist-of-mobx/
+[12]: https://mobx.js.org/getting-started
+[13]: https://michel.codes/blogs/ui-as-an-afterthought
+[14]: https://hackernoon.com/how-to-decouple-state-and-ui-a-k-a-you-dont-need-componentwillmount-cc90b787aa37
+[15]: https://gum.co/fSocU
+[16]: https://egghead.io/courses/manage-complex-state-in-react-apps-with-mobx
+[17]: https://github.com/mobxjs/awesome-mobx#awesome-mobx
+[18]: https://www.packtpub.com/product/mobx-quick-start-guide/9781789344837
+[19]: https://twitter.com/pavanpodila
+[20]: https://twitter.com/mweststrate
+[21]: https://www.amazon.com/MobX-Quick-Start-Guide-Supercharge/dp/1789344832
+[22]: https://www.oreilly.com/library/view/mobx-quick-start/9781789344837/
+[23]: https://books.google.com/books?id=ALFmDwAAQBAJ&printsec=frontcover#v=onepage&q&f=false
+[24]: https://www.youtube.com/watch?v=pnhIJA64ByY
+[25]: https://www.youtube.com/watch?v=Aws40KOx90U
+[26]: https://docs.google.com/presentation/d/1DrI6Hc2xIPTLBkfNH8YczOcPXQTOaCIcDESdyVfG_bE/edit?usp=sharing
+[27]: https://youtu.be/sP7dtZm_Wx0?t=27050
+[28]: https://www.youtube.com/watch?v=XGwuM_u7UeQ
+[29]: https://www.youtube.com/watch?v=NBYbBbjZeX4&list=PL8sJahqnzh8JJD7xahG5zXkjfM5GOgcPA&index=21&t=0s
+[30]: https://www.youtube.com/watch?v=ApmSsu3qnf0&feature=youtu.be
+[31]: https://speakerdeck.com/mweststrate/state-management-is-easy-introduction-to-mobx
+[32]: https://www.youtube.com/watch?v=P_WqKZxpX8g
+[33]: https://docs.meteor.com/api/tracker.html
+[34]: https://knockoutjs.com/
+[35]: https://vuejs.org/
+[36]: https://github.com/mendix
