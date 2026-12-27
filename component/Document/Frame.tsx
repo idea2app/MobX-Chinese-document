@@ -4,6 +4,7 @@ import { navigation, site } from '../../app/site';
 import { DocumentHeader } from './Header';
 import { Navigation } from './Navigation';
 import { DocumentSearch } from './Search';
+import { DocumentAssistant } from './Assistant';
 import { Sidebar } from './Sidebar';
 import { Toc } from './Toc';
 import styles from './Frame.module.less';
@@ -12,7 +13,7 @@ export const DocumentFrame: FC<PropsWithChildren> = ({ children }) => (
   <>
     <DocumentHeader
       links={[...navigation, { label: '英文文档', href: site.english }]}
-      search={<DocumentSearch indexUrl={site.searchIndex} />}
+      search={<DocumentSearch />}
     />
 
     <div className={`${styles.documentLayout} md:d-grid`}>
@@ -57,5 +58,6 @@ export const DocumentFrame: FC<PropsWithChildren> = ({ children }) => (
         idea2app 用❤重建
       </a>
     </footer>
+    <DocumentAssistant />
   </>
 );

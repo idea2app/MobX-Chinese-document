@@ -5,13 +5,17 @@
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "dependencies": {
+    "@browser-ai/web-llm": "^3.0.4",
     "@khmyznikov/pwa-install": "^0.7.0",
+    "@mlc-ai/web-llm": "^0.2.89",
     "@shikijs/langs": "^4.8.2",
+    "ai": "^7.1.21",
     "classnames": "^2.5.1",
     "idea-react": "3.0.0-rc.9",
     "lit": "^3.3.3",
     "mobx": "^7.1.9",
     "mobx-react": "^10.0.4",
+    "mobx-restful": "^2.2.0",
     "preact": "^11.3.0",
     "preact-render-to-string": "^6.8.4",
     "react": "^19.3.1",
@@ -36,6 +40,7 @@
     "husky": "^9.1.7",
     "less": "^4.9.1",
     "lint-staged": "^17.7.1",
+    "pagefind": "^1.6.0",
     "prettier": "^3.10.3",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
@@ -56,8 +61,8 @@
   "scripts": {
     "prepare": "husky",
     "test": "lint-staged  &&  tsc --noEmit",
-    "dev": "vite dev",
-    "build": "vite build  &&  tsx search/build.mts",
+    "dev": "vite build  &&  pagefind --site dist/client --output-path public/pagefind  &&  vite dev",
+    "build": "vite build  &&  pagefind --site dist/client  &&  tsx search/build.mts",
     "start": "vite preview"
   }
 }
