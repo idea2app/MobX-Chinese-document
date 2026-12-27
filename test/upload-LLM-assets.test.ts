@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -26,7 +27,7 @@ test('resumes downloads and retries failed uploads before clearing the cache', a
   );
   await writeFile(join(directory, 'LLM-links.txt'), 'https://source.example.test/model.onnx\n');
 
-  for (const name of ['curl', 'aws']) {
+  for (const name of ['wget', 'aws']) {
     const windows = process.platform === 'win32';
     const command = join(bin, `${name}${windows ? '.cmd' : ''}`);
     await writeFile(
@@ -52,36 +53,69 @@ test('resumes downloads and retries failed uploads before clearing the cache', a
   delete env.VITE_LLM_ASSET_BASE_URL;
   delete env.R2_BUCKET;
   delete env.FAIL_UPLOAD;
+  delete env.NO_RANGE;
+  delete env.FAIL_DOWNLOAD;
+  delete env.EMPTY_DOWNLOAD;
 
   const run = (extra = {}) =>
     execute(process.execPath, [script], { cwd: directory, env: { ...env, ...extra } });
+  const cachedFile = (url: string) =>
+    join(cache, createHash('sha256').update(url).digest('hex'), basename(new URL(url).pathname));
+  const modelURL = 'https://source.example.test/model.onnx';
+  const modelFile = cachedFile(modelURL);
+
+  await assert.rejects(run({ FAIL_DOWNLOAD: '1' }));
+  assert.equal(await readFile(modelFile, 'utf8'), '1234');
+  await assert.rejects(readFile(`${modelFile}.complete`));
 
   const failure = await run({ FAIL_UPLOAD: '1' }).then(
     () => undefined,
     (error: Error & { stderr?: string }) => error
   );
   assert.ok(failure, '上传失败时命令应返回错误');
-  await readFile(join(cache, 'model.onnx.complete')).catch(() =>
+  await readFile(`${modelFile}.complete`).catch(() =>
     assert.fail(failure.stderr || failure.message)
   );
-  assert.equal(await readFile(join(cache, 'model.onnx.complete'), 'utf8'), '');
+  assert.equal(await readFile(`${modelFile}.complete`, 'utf8'), '');
   await run();
-  await assert.rejects(readFile(join(cache, 'model.onnx')));
-  await assert.rejects(readFile(join(cache, 'model.onnx.complete')));
-  await writeFile(join(cache, 'model.onnx'), '1234567890');
-  await run();
+  await assert.rejects(readFile(modelFile));
+  await assert.rejects(readFile(`${modelFile}.complete`));
   assert.equal(
     await readFile(log, 'utf8'),
-    'partial\nresumed\nupload:model.onnx\nupload:model.onnx\nupload:model.onnx\n'
+    'partial\nresumed\nupload:model.onnx\nupload:model.onnx\n'
   );
   await writeFile(
     join(directory, 'LLM-links.txt'),
     'https://source.example.test/model.onnx\r\n\r\nhttps://source.example.test/runtime.wasm'
   );
-  for (const name of ['model.onnx', 'runtime.wasm']) {
-    await writeFile(join(cache, name), '1234567890');
-    await writeFile(join(cache, `${name}.complete`), '');
+  for (const url of [modelURL, 'https://source.example.test/runtime.wasm']) {
+    const file = cachedFile(url);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, '1234567890');
+    await writeFile(`${file}.complete`, '');
   }
   await run();
   assert.ok((await readFile(log, 'utf8')).endsWith('upload:model.onnx\nupload:runtime.wasm\n'));
+
+  await writeFile(join(directory, 'LLM-links.txt'), 'https://source.example.test/model.onnx\n');
+  await writeFile(log, '');
+  await mkdir(dirname(modelFile), { recursive: true });
+  await writeFile(modelFile, '1234');
+  await run({ NO_RANGE: '1' });
+  assert.equal(await readFile(log, 'utf8'), 'full\nupload:model.onnx\n');
+
+  await writeFile(log, '');
+  await mkdir(dirname(modelFile), { recursive: true });
+  await writeFile(modelFile, '1234');
+
+  const newURL = 'https://source.example.test/v2/model.onnx';
+  await writeFile(join(directory, 'LLM-links.txt'), `${newURL}\n`);
+  await run();
+  assert.equal(await readFile(log, 'utf8'), 'full\nupload:model.onnx\n');
+  assert.equal(await readFile(modelFile, 'utf8'), '1234');
+
+  await writeFile(log, '');
+  await assert.rejects(run({ EMPTY_DOWNLOAD: '1' }), /下载文件为空/);
+  assert.equal(await readFile(log, 'utf8'), '');
+  await assert.rejects(readFile(`${cachedFile(newURL)}.complete`));
 });

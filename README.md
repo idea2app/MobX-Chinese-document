@@ -120,7 +120,7 @@ pnpm start
 
 ### 本地 AI 大文件镜像
 
-`LLM-links.txt` 每行列出一个超过 25 MB 的模型或运行时原始下载地址。修改该文件并推送后，GitHub actions 会依次用 `curl` 断点续传并上传到 Cloudflare R2；也可手动触发工作流。文件名必须唯一，下载源必须支持字节范围请求。
+`LLM-links.txt` 每行列出一个超过 25 MB 的模型或运行时原始下载地址。修改该文件并推送后，GitHub actions 会依次用 GNU `wget` 下载并上传到 Cloudflare R2；也可手动触发工作流。文件名必须唯一；下载源支持字节范围请求时可断点续传，否则从头下载。
 
 复制 `.env.example` 为 `.env`，将 `VITE_LLM_ASSET_BASE_URL` 设为 R2 自定义域名及公开路径，将 `R2_BUCKET` 设为存储桶名称；前端构建使用同一个 `VITE_LLM_ASSET_BASE_URL`。未配置时前端继续使用原始下载地址。GitHub actions 中需设置同名仓库变量，以及仓库密钥 `R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID` 和 `R2_SECRET_ACCESS_KEY`。密钥使用具有目标存储桶对象读写权限的 R2 S3 API 令牌，不要放入前端环境变量或提交到仓库。
 
@@ -146,13 +146,13 @@ pnpm start
 
 使用其他域名或本地端口时，将对应来源加入 `AllowedOrigins`。如果自定义域名已有缓存，修改策略后需清除缓存。
 
-本地上传需要 Node.js 26、`curl`、AWS CLI 和项目依赖。先配置上述 `.env`，再设置 `R2_ACCOUNT_ID`、`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 环境变量，执行：
+本地上传需要 Node.js 26、GNU `wget`、AWS CLI 和项目依赖。先配置上述 `.env`，再设置 `R2_ACCOUNT_ID`、`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 环境变量，执行：
 
 ```sh
 node --env-file .env .github/scripts/upload-LLM-assets.ts
 ```
 
-中断的下载缓存在临时目录，GitHub actions 会在失败后保存并在同一链接清单的后续运行中恢复缓存。
+中断的下载按源地址缓存在临时目录，GitHub actions 会在失败后保存并在同一链接清单的后续运行中恢复缓存。源地址应指向不可变版本，避免续传时文件内容改变。
 
 ### 上游许可
 
