@@ -3,7 +3,7 @@ import type { FC, PropsWithChildren } from 'react';
 import { navigation, site } from '../../app/site';
 import { DocumentHeader } from './Header';
 import { Navigation } from './Navigation';
-import { DocumentSearch } from './Search';
+import { DocumentSearch } from './Search/Loader';
 import { DocumentAssistant } from './Assistant';
 import { Sidebar } from './Sidebar';
 import { Toc } from './Toc';

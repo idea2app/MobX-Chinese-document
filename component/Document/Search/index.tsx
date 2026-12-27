@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import '@pagefind/component-ui';
+
 import type { HTMLAttributes } from 'react';
 
-interface PagefindSearchboxProps extends HTMLAttributes<HTMLElement> {
-  placeholder?: string;
-  shortcut?: string;
+interface PagefindSearchboxProps
+  extends HTMLAttributes<HTMLElement>, Partial<Record<'placeholder' | 'shortcut', string>> {
   'max-results'?: string | number;
 }
 
@@ -17,25 +17,14 @@ declare module 'react' {
   }
 }
 
-export const DocumentSearch = () => {
-  useEffect(() => {
-    if (document.querySelector('script[src="/pagefind/pagefind-component-ui.js"]')) return;
-
-    const script = document.createElement('script');
-
-    script.type = 'module';
-    script.src = '/pagefind/pagefind-component-ui.js';
-    document.head.append(script);
-  }, []);
-
-  return (
-    <div className="color-scheme-light order-3 md:order-0 w-100 md:w-auto flex-grow-1 min-w-0">
-      <pagefind-searchbox
-        className="w-100"
-        placeholder="搜索文档..."
-        shortcut="mod+k"
-        max-results="20"
-      />
-    </div>
-  );
-};
+const DocumentSearch = () => (
+  <div className="color-scheme-light order-3 md:order-0 w-100 md:w-auto flex-grow-1 min-w-0">
+    <pagefind-searchbox
+      className="w-100"
+      placeholder="搜索文档..."
+      shortcut="mod+k"
+      max-results="20"
+    />
+  </div>
+);
+export default DocumentSearch;

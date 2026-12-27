@@ -37,8 +37,23 @@ class ModelDownloadTask extends HTTPDownloadTask {
     super(file.url, `${modelDirectory}-${file.name}`);
   }
 
+  private async writeChunk(offset: number, buffer: ArrayBuffer) {
+    const handle = await this.directory.getFileHandle(`${this.file.name}.${offset}`, {
+      create: true
+    });
+    const writer = await handle.createWritable();
+
+    try {
+      await writer.write(buffer);
+      await writer.close();
+    } catch (error) {
+      await writer.abort();
+      throw error;
+    }
+  }
+
   async *loadStream() {
-    const { directory, file } = this;
+    const { file } = this;
     let offset = this.offset;
 
     runInAction(() => (this.executing = true));
@@ -53,23 +68,14 @@ class ModelDownloadTask extends HTTPDownloadTask {
         if (total !== file.size || buffer.byteLength !== expected || loaded !== offset + expected)
           throw new Error(`模型文件下载范围不正确：${file.url}`);
 
-        const handle = await directory.getFileHandle(`${file.name}.${offset}`, { create: true });
-        const writer = await handle.createWritable();
-
-        try {
-          await writer.write(buffer);
-          await writer.close();
-        } catch (error) {
-          await writer.abort();
-          throw error;
-        }
+        await this.writeChunk(offset, buffer);
 
         offset += expected;
+
         yield runInAction(() =>
           this.saveMeta({ total: file.size, loaded: offset, percent: (offset / file.size) * 100 })
         );
       }
-
       if (offset !== file.size) throw new Error(`模型文件下载不完整：${file.url}`);
     } finally {
       runInAction(() => (this.executing = false));
@@ -96,7 +102,6 @@ export async function downloadModel(onProgress: (loaded: number, total: number) 
       completed += file.size;
     }
   };
-
   if (navigator.locks) await navigator.locks.request(modelDirectory, download);
   else await download();
 }

@@ -6,15 +6,12 @@ import { Icon, MenuItem, Navbar, NavbarBrand, NavbarNav } from './Navbar';
 
 export type DocumentLink = Record<'label' | 'href', string>;
 
-export interface DocumentHeaderProps {
+export interface DocumentHeaderProps
+  extends
+    Partial<Record<'version' | 'homeHref' | 'brand' | 'repositoryHref', string>>,
+    Partial<Record<'search' | 'colorMode', ReactNode>> {
   links: readonly DocumentLink[];
   versions?: readonly DocumentLink[];
-  version?: string;
-  homeHref?: string;
-  brand?: string;
-  repositoryHref?: string;
-  search?: ReactNode;
-  colorMode?: ReactNode;
 }
 
 export const DocumentHeader: FC<DocumentHeaderProps> = ({

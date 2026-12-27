@@ -1,29 +1,29 @@
-import { chunkSize, modelDirectory, modelFiles } from './assets';
+import '../../../lib/ReadableStream';
+
+import { chunkSize, findModelFile, modelDirectory } from './assets';
 
 export const modelCache = {
   async match(request: string) {
-    const file = modelFiles.find(({ url }) => new URL(url, location.href).href === request);
+    const file = findModelFile(request);
 
     if (!file) return (await caches.open('mobx-assistant-transformers')).match(request);
 
     const root = await navigator.storage.getDirectory();
     const directory = await root.getDirectoryHandle(modelDirectory);
-    let offset = 0;
-    const stream = new ReadableStream<Uint8Array>({
-      async pull(controller) {
-        if (offset >= file.size) {
-          controller.close();
-          return;
-        }
-        const handle = await directory.getFileHandle(`${file.name}.${offset}`);
-        const chunk = await handle.getFile();
-        const expected = Math.min(chunkSize, file.size - offset);
+    const { name, size } = file;
 
-        if (chunk.size !== expected) throw new Error(`本地模型文件不完整：${file.name}`);
-        offset += expected;
-        controller.enqueue(new Uint8Array(await chunk.arrayBuffer()));
+    async function* chunks() {
+      for (let offset = 0; offset < size; offset += chunkSize) {
+        const handle = await directory.getFileHandle(`${name}.${offset}`);
+        const chunk = await handle.getFile();
+        const expected = Math.min(chunkSize, size - offset);
+
+        if (chunk.size !== expected) throw new Error(`本地模型文件不完整：${name}`);
+
+        yield new Uint8Array(await chunk.arrayBuffer());
       }
-    });
+    }
+    const stream = ReadableStream.from(chunks());
 
     return new Response(stream, { headers: { 'content-length': String(file.size) } });
   },

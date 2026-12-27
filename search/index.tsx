@@ -12,11 +12,7 @@ import type { Plugin } from 'vite';
 
 import nextConfig from '../next.config.ts';
 
-export interface DocumentSearchEntry {
-  title: string;
-  href: string;
-  description: string;
-}
+export type DocumentSearchEntry = Record<'title' | 'href' | 'description', string>;
 
 declare module 'preact' {
   // eslint-disable-next-line @typescript-eslint/no-namespace -- XML tags extend the JSX namespace.
