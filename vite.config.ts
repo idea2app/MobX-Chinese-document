@@ -5,7 +5,7 @@ import { serwist } from '@serwist/vite';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import vinext from 'vinext';
-import { defineConfig, perEnvironmentPlugin } from 'vite';
+import { defaultClientConditions, defineConfig, perEnvironmentPlugin } from 'vite';
 
 import { remarkRemoveFrontmatter } from './plugin/remark-frontmatter.ts';
 import { documentationSearch } from './search/index.tsx';
@@ -22,6 +22,7 @@ const MDX = perEnvironmentPlugin('@mdx-js/rollup', ({ config }) => {
 
 export default defineConfig(({ mode }) => ({
   resolve: {
+    conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions],
     alias: {
       '@document/MDXComponents': fileURLToPath(
         new URL('./component/Document/MDXComponents.tsx', import.meta.url)

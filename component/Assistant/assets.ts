@@ -1,4 +1,3 @@
-import asyncifyWasm from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
 import standardWasm from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 
 export const modelId = 'onnx-community/Qwen3-0.6B-ONNX';
@@ -34,7 +33,10 @@ export const modelFiles: ModelFile[] = [
   },
   {
     name: 'ort-wasm-simd-threaded.asyncify.wasm',
-    url: mirroredURL('ort-wasm-simd-threaded.asyncify.wasm', asyncifyWasm),
+    url: mirroredURL(
+      'ort-wasm-simd-threaded.asyncify.wasm',
+      'https://registry.npmmirror.com/onnxruntime-web/1.31.0-dev.20260914-8d85527a0/files/dist/ort-wasm-simd-threaded.asyncify.wasm'
+    ),
     size: 26861777
   },
   { name: 'ort-wasm-simd-threaded.wasm', url: standardWasm, size: 14264838 }

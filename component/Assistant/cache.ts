@@ -1,4 +1,4 @@
-import '../../../lib/ReadableStream';
+import '../../lib/ReadableStream';
 
 import { chunkSize, findModelFile, modelDirectory } from './assets';
 

@@ -5,7 +5,7 @@ import { ListModel, persistList, toggle, waitFor, type RESTClient } from 'mobx-r
 import type { TransformersJSLanguageModel } from '@browser-ai/transformers-js';
 import { cache } from 'web-utility';
 
-import '../../../lib/ReadableStream';
+import '../../lib/ReadableStream';
 import { modelFiles, modelId } from './assets';
 
 export interface AssistantMessage extends Record<'id' | 'content', string> {

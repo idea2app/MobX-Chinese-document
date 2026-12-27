@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-import { StreamText } from '../../StreamText';
+import { StreamText } from '../StreamText';
 import type { AssistantMessage } from './model';
 
 interface MessageProps {
