@@ -12,7 +12,10 @@ export class DocumentAssistant extends Component {
   dialog = createRef<Dialog>();
   model = new AssistantModel();
 
-  open = () => this.dialog.current?.show();
+  open = () => {
+    this.dialog.current?.show();
+    void this.model.startDownload().catch(() => undefined);
+  };
 
   close = () => this.dialog.current?.close();
 
@@ -61,9 +64,22 @@ export class DocumentAssistant extends Component {
           <div className="overflow-y-auto p-4" style={{ maxHeight: '55vh' }}>
             {!this.model.allItems.length && (
               <p className="fg-2 mb-0">
-                请提出有关 MobX 的问题。首次使用需要下载本地模型，并使用支持 WebGPU 的浏览器。
+                请提出有关 MobX 的问题。首次使用需要下载本地模型；没有 WebGPU 时将使用 WebAssembly。
               </p>
             )}
+            <details className="mt-3 text-sm">
+              <summary>模型与运行时下载地址</summary>
+              <ul className="mt-2 mb-0">
+                {this.model.modelFiles.map(({ name, url, size }) => (
+                  <li key={name}>
+                    <a className="text-break" href={url}>
+                      {url}
+                    </a>{' '}
+                    （约 {Math.ceil(size / 1024 ** 2)} MiB）
+                  </li>
+                ))}
+              </ul>
+            </details>
             <ol className="d-grid gap-4 list-unstyled mb-0" aria-live="polite">
               {this.model.allItems.map(({ id, role, content }) => (
                 <li key={id} className={role === 'user' ? 'text-end' : undefined}>
@@ -77,6 +93,19 @@ export class DocumentAssistant extends Component {
             {this.model.status && (
               <p className="mt-4 mb-0 fg-2 text-sm" role="status">
                 {this.model.status}
+              </p>
+            )}
+            {this.model.downloadStatus && (
+              <p className="mt-4 mb-0 fg-2 text-sm" role="status">
+                {this.model.downloadStatus}
+              </p>
+            )}
+            {this.model.storageWarning && (
+              <p className="mt-4 mb-0 fg-2 text-sm">{this.model.storageWarning}</p>
+            )}
+            {this.model.downloadError && (
+              <p className="mt-4 mb-0 text-danger" role="alert">
+                模型下载失败：{this.model.downloadError}。请重新打开问答框或提问以重试。
               </p>
             )}
             {this.model.error && (
