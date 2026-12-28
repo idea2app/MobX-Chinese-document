@@ -7,11 +7,12 @@ import { cache } from 'web-utility';
 
 import '../../lib/ReadableStream';
 import { modelFiles, modelId } from './assets';
-import { formatConversationHistory, formatDocumentContext } from './context';
+import { formatAnswerEvidence, formatConversationHistory, formatDocumentContext } from './context';
 import { searchDocumentation, type PagefindSearchIndex } from './search';
 
 export interface AssistantMessage extends Record<'id' | 'content', string> {
   role: 'user' | 'assistant';
+  evidence?: string;
 }
 
 @persistList({ storeKey: 'mobx-document-assistant' })
@@ -146,12 +147,11 @@ export class AssistantModel extends ListModel<AssistantMessage> {
     throw new Error('无法初始化本地 AI 模型。');
   });
 
-  private async searchDocuments(text: string) {
+  private async searchDocuments(text: string, previousQuestion?: string) {
     const indexURL = new URL('/pagefind/pagefind.js', location.origin).href;
     const pagefind = (await import(/* @vite-ignore */ indexURL)) as PagefindSearchIndex;
-    const documents = await searchDocumentation(pagefind, text);
 
-    return formatDocumentContext(documents, location.origin);
+    return searchDocumentation(pagefind, text, previousQuestion);
   }
 
   @toggle('uploading')
@@ -163,10 +163,12 @@ export class AssistantModel extends ListModel<AssistantMessage> {
     yield this.restored;
     this.clearCurrent();
     this.status = '正在检索相关文档……';
+    const previousQuestion = this.allItems.findLast(({ role }) => role === 'user')?.content;
     this.addMessage({ id: crypto.randomUUID(), role: 'user', content: text });
 
     try {
-      const context = yield* waitFor(this.searchDocuments(text));
+      const documents = yield* waitFor(this.searchDocuments(text, previousQuestion));
+      const context = formatDocumentContext(documents, location.origin);
       const { streamText } = yield* waitFor(import('ai'));
       let model = yield* waitFor(this.prepareModel());
 
@@ -206,7 +208,8 @@ ${context || '没有找到相关文档。'}
           streamError = error;
         }
         if (!streamError && content.trim()) {
-          this.changeOne({ content }, answer.id, true);
+          const evidence = formatAnswerEvidence(content, context, documents, location.origin);
+          this.changeOne({ content, evidence }, answer.id, true);
           break;
         }
 

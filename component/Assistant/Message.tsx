@@ -9,9 +9,13 @@ interface MessageProps {
   onFinish: () => void;
 }
 
-export const Message: FC<MessageProps> = ({ message: { role, content }, stream, onFinish }) => (
+export const Message: FC<MessageProps> = ({
+  message: { role, content, evidence = '' },
+  stream,
+  onFinish
+}) => (
   <li className={role === 'user' ? 'text-end' : undefined}>
     <strong>{role === 'user' ? '你' : 'MobX 助手'}</strong>
-    <StreamText stream={stream} content={content} onFinish={onFinish} />
+    <StreamText stream={stream} content={content + evidence} onFinish={onFinish} />
   </li>
 );
