@@ -2,7 +2,7 @@
 /// <reference lib="webworker" />
 
 import { defaultCache } from '@serwist/vite/worker';
-import { Serwist, type PrecacheEntry } from 'serwist';
+import { NetworkOnly, Serwist, type PrecacheEntry } from 'serwist';
 
 declare global {
   interface WorkerGlobalScope {
@@ -17,7 +17,10 @@ const worker = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  runtimeCaching: defaultCache
+  runtimeCaching: [
+    { matcher: ({ request }) => request.headers.has('Range'), handler: new NetworkOnly() },
+    ...defaultCache
+  ]
 });
 
 worker.addEventListeners();

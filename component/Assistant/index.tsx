@@ -12,7 +12,13 @@ import styles from './index.module.less';
 @observer
 export class DocumentAssistant extends Component {
   dialog = createRef<Dialog>();
+  content = createRef<HTMLDivElement>();
   model = new AssistantModel();
+
+  scrollToBottom = () => {
+    const element = this.content.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  };
 
   open = () => {
     this.dialog.current?.show();
@@ -58,35 +64,47 @@ export class DocumentAssistant extends Component {
 
   renderContent() {
     const { model } = this;
-    const { status, allItems, modelFiles, downloadStatus, storageWarning, downloadError, error } =
-      model;
+    const {
+      status,
+      allItems,
+      modelFiles,
+      downloadStatus,
+      storageWarning,
+      downloadError,
+      downloadComplete,
+      error
+    } = model;
 
     return (
-      <div className="overflow-y-auto p-4" style={{ maxHeight: '55vh' }}>
+      <div ref={this.content} className="overflow-y-auto p-4" style={{ maxHeight: '55vh' }}>
         {!allItems.length && (
           <p className="fg-2 mb-0">
-            请提出有关 MobX 的问题。首次使用需要下载本地模型；没有 WebGPU 时将使用 WebAssembly。
+            请提出有关 MobX 的问题。
+            {!downloadComplete && '首次使用需要下载本地模型；没有 WebGPU 时将使用 WebAssembly。'}
           </p>
         )}
-        <details className="mt-3 text-sm">
-          <summary>模型与运行时下载地址</summary>
-          <ul className="mt-2 mb-0">
-            {modelFiles.map(({ name, url, size }) => (
-              <li key={name}>
-                <a className="text-break" href={url}>
-                  {url}
-                </a>{' '}
-                （约 {Math.ceil(size / 1024 ** 2)} MiB）
-              </li>
-            ))}
-          </ul>
-        </details>
+        {!downloadComplete && (
+          <details className="mt-3 text-sm">
+            <summary>模型与运行时下载地址</summary>
+            <ul className="mt-2 mb-0">
+              {modelFiles.map(({ name, url, size }) => (
+                <li key={name}>
+                  <a className="text-break" href={url}>
+                    {url}
+                  </a>{' '}
+                  （约 {Math.ceil(size / 1024 ** 2)} MiB）
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <ol className="d-grid gap-4 list-unstyled mb-0" aria-live="polite">
           {allItems.map(message => (
             <Message
               key={message.id}
               message={message}
               stream={model.stream?.id === message.id ? model.stream.value : undefined}
+              onFinish={this.scrollToBottom}
             />
           ))}
         </ol>
@@ -148,6 +166,7 @@ export class DocumentAssistant extends Component {
           className={`${styles.dialog} p-0 overflow-hidden`}
           theme="light"
           aria-label="MobX 文档 AI 助手"
+          onKeyDown={event => event.stopPropagation()}
         >
           {this.renderHeader()}
           {this.renderContent()}

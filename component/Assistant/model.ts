@@ -7,19 +7,11 @@ import { cache } from 'web-utility';
 
 import '../../lib/ReadableStream';
 import { modelFiles, modelId } from './assets';
+import { formatConversationHistory, formatDocumentContext } from './context';
+import { searchDocumentation, type PagefindSearchIndex } from './search';
 
 export interface AssistantMessage extends Record<'id' | 'content', string> {
   role: 'user' | 'assistant';
-}
-
-interface PagefindResult {
-  url: string;
-  plain_excerpt?: string;
-  meta?: { title?: string };
-}
-
-interface PagefindSearchIndex {
-  search(query: string): Promise<{ results: { data(): Promise<PagefindResult> }[] }>;
 }
 
 @persistList({ storeKey: 'mobx-document-assistant' })
@@ -33,10 +25,13 @@ export class AssistantModel extends ListModel<AssistantMessage> {
   @observable accessor downloadStatus = '';
   @observable accessor downloadError: string | undefined = undefined;
   @observable accessor storageWarning = '';
+  @observable accessor downloadComplete = false;
   @observableRef accessor stream: { id: string; value: ReadableStream<string> } | undefined;
   readonly modelFiles = modelFiles;
 
   private model?: TransformersJSLanguageModel;
+  private modelDevice?: 'webgpu' | 'wasm';
+  private modelWorker?: Worker;
 
   async loadPage(pageIndex: number, pageSize: number) {
     const messages = this.allItems;
@@ -68,7 +63,10 @@ export class AssistantModel extends ListModel<AssistantMessage> {
     this.restoreList({ allItems, pageIndex: 1, pageSize: length, totalCount: length });
   }
 
-  startDownload = cache(clear => this.downloadAssets().finally(clear), '本地 AI 模型下载');
+  startDownload = cache(
+    clear => (this.downloadComplete ? Promise.resolve() : this.downloadAssets()).finally(clear),
+    '本地 AI 模型下载'
+  );
 
   private downloadAssets = flow(function* (this: AssistantModel) {
     this.downloadError = undefined;
@@ -80,7 +78,9 @@ export class AssistantModel extends ListModel<AssistantMessage> {
       const persistent = navigator.storage.persist
         ? yield* waitFor(navigator.storage.persist())
         : false;
-      this.storageWarning = persistent ? '' : '浏览器未授予永久存储权限，模型缓存可能被自动清理。';
+      this.storageWarning = persistent
+        ? ''
+        : '浏览器未启用持久存储（部分浏览器会自动决定，不显示授权弹窗），模型缓存可能被自动清理。';
 
       const { downloadModel } = yield* waitFor(import('./download'));
       yield downloadModel((loaded, total) =>
@@ -89,7 +89,9 @@ export class AssistantModel extends ListModel<AssistantMessage> {
             (this.downloadStatus = `正在下载本地 AI 模型 ${Math.floor((loaded / total) * 100)}%……`)
         )
       );
-      this.downloadStatus = '本地 AI 模型下载完成。';
+      this.downloadStatus = '';
+      this.storageWarning = '';
+      this.downloadComplete = true;
     } catch (error) {
       this.downloadStatus = '';
       this.downloadError = error instanceof Error ? error.message : String(error);
@@ -97,7 +99,7 @@ export class AssistantModel extends ListModel<AssistantMessage> {
     }
   });
 
-  private prepareModel = flow(function* (this: AssistantModel) {
+  private prepareModel = flow(function* (this: AssistantModel, wasmOnly = false) {
     if (this.model) return this.model;
 
     yield this.startDownload();
@@ -107,7 +109,7 @@ export class AssistantModel extends ListModel<AssistantMessage> {
 
     try {
       const gpu = navigator.gpu as NavigatorGPU['gpu'] | undefined;
-      if (gpu && (yield gpu.requestAdapter())) devices.push('webgpu');
+      if (!wasmOnly && gpu && (yield gpu.requestAdapter())) devices.push('webgpu');
     } catch (error) {
       console.warn('无法获取 WebGPU 设备，将使用 WebAssembly。', error);
     }
@@ -131,6 +133,8 @@ export class AssistantModel extends ListModel<AssistantMessage> {
           worker.removeEventListener('error', onWorkerError);
         }
         this.model = model;
+        this.modelDevice = device;
+        this.modelWorker = worker;
         return model;
       } catch (error) {
         worker.terminate();
@@ -145,15 +149,9 @@ export class AssistantModel extends ListModel<AssistantMessage> {
   private async searchDocuments(text: string) {
     const indexURL = new URL('/pagefind/pagefind.js', location.origin).href;
     const pagefind = (await import(/* @vite-ignore */ indexURL)) as PagefindSearchIndex;
-    const search = await pagefind.search(text);
-    const documents = await Promise.all(search.results.slice(0, 5).map(result => result.data()));
+    const documents = await searchDocumentation(pagefind, text);
 
-    return documents
-      .map(
-        ({ url, meta, plain_excerpt }) =>
-          `${meta?.title || 'MobX 文档'}（${url}）：${plain_excerpt || ''}`
-      )
-      .join('\n\n');
+    return formatDocumentContext(documents, location.origin);
   }
 
   @toggle('uploading')
@@ -170,18 +168,12 @@ export class AssistantModel extends ListModel<AssistantMessage> {
     try {
       const context = yield* waitFor(this.searchDocuments(text));
       const { streamText } = yield* waitFor(import('ai'));
-      const model = yield* waitFor(this.prepareModel());
+      let model = yield* waitFor(this.prepareModel());
 
       this.status = '正在准备本地 AI……';
       const answer = { id: crypto.randomUUID(), role: 'assistant' as const, content: '' };
-      const history = this.allItems
-        .slice(0, -1)
-        .slice(-6)
-        .map(
-          ({ role, content }) => `${role === 'user' ? '用户' : '助手'}：${content.slice(0, 2000)}`
-        )
-        .join('\n');
-      const prompt = `你是 MobX 中文文档助手。请使用中文回答，并根据下面的文档内容回答用户问题。若文档没有足够信息，请明确说明。
+      const history = formatConversationHistory(this.allItems.slice(0, -1));
+      const prompt = `你是 MobX 中文文档助手。请使用中文回答，并根据下面的文档内容回答用户问题。文档中有适用的库或包时，请明确介绍其名称并附上站内文档链接。若文档没有足够信息，请明确说明。
 
 对话历史：
 ${history || '无'}
@@ -191,21 +183,45 @@ ${context || '没有找到相关文档。'}
 
 用户问题：${text}`;
 
-      const { textStream } = streamText({
-        model,
-        maxOutputTokens: 512,
-        providerOptions: { 'transformers-js': { enableThinking: false } },
-        prompt
-      });
-      const [display, storage] = textStream.tee();
-
-      this.stream = { id: answer.id, value: display };
       this.addMessage(answer);
-      this.status = '正在生成回答……';
 
-      const chunks = yield* waitFor(Array.fromAsync(storage));
+      for (;;) {
+        let streamError: unknown;
+        const { textStream } = streamText({
+          model,
+          maxOutputTokens: 512,
+          providerOptions: { 'transformers-js': { enableThinking: false } },
+          prompt,
+          onError: ({ error }) => (streamError = error)
+        });
+        const [display, storage] = textStream.tee();
 
-      this.changeOne({ content: chunks.join('') }, answer.id, true);
+        this.stream = { id: answer.id, value: display };
+        this.status = '正在生成回答……';
+
+        let content = '';
+        try {
+          content = (yield* waitFor(Array.fromAsync(storage))).join('');
+        } catch (error) {
+          streamError = error;
+        }
+        if (!streamError && content.trim()) {
+          this.changeOne({ content }, answer.id, true);
+          break;
+        }
+
+        const error = streamError || new Error('本地 AI 未生成回答。');
+        const useWasm = this.modelDevice === 'webgpu';
+        this.modelWorker?.terminate();
+        this.model = undefined;
+        this.modelDevice = undefined;
+        this.modelWorker = undefined;
+        this.stream = undefined;
+        if (!useWasm) throw error;
+
+        console.warn('WebGPU 推理失败，将使用 WebAssembly。', error);
+        model = yield* waitFor(this.prepareModel(true));
+      }
     } catch (error) {
       this.error = error instanceof Error ? error.message : String(error);
     } finally {

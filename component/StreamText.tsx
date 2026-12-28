@@ -6,8 +6,12 @@ import { observable, runInAction } from 'mobx';
 import { observer } from 'mobx-react';
 import { Component } from 'react';
 
+import { renderMarkdown } from './markdown';
+
 export interface StreamTextProps {
-  stream: ReadableStream<string>;
+  stream?: ReadableStream<string>;
+  content?: string;
+  onFinish?: () => void;
 }
 
 @observer
@@ -16,20 +20,29 @@ export class StreamText extends Component<StreamTextProps> {
 
   private mounted = false;
   private source?: ReadableStream<string>;
+  private finishedStream?: ReadableStream<string>;
   private abort?: AbortController;
 
   componentDidMount() {
     this.mounted = true;
-    if (this.source !== this.props.stream) void this.read(this.props.stream);
+    const { stream, onFinish } = this.props;
+
+    if (stream && this.source !== stream) void this.read(stream);
+    else if (!stream) onFinish?.();
   }
 
   componentDidUpdate(previous: StreamTextProps) {
-    const { stream } = this.props;
-    if (stream === previous.stream) return;
-
+    const { stream, content = '', onFinish } = this.props;
+    if (stream === previous.stream) {
+      if (!stream && content !== (previous.content ?? '')) onFinish?.();
+      return;
+    }
+    const alreadyFinished = previous.stream === this.finishedStream && content === this.text;
+    this.finishedStream = undefined;
     this.abort?.abort();
     runInAction(() => (this.text = ''));
-    void this.read(stream);
+    if (stream) void this.read(stream);
+    else if (!alreadyFinished) onFinish?.();
   }
 
   componentWillUnmount() {
@@ -51,6 +64,12 @@ export class StreamText extends Component<StreamTextProps> {
       });
       for await (const chunk of stream)
         if (this.mounted && !abort.signal.aborted) runInAction(() => (this.text += chunk));
+      if (this.mounted && !abort.signal.aborted && this.props.stream === source)
+        this.forceUpdate(() => {
+          if (!this.mounted || abort.signal.aborted || this.props.stream !== source) return;
+          this.finishedStream = source;
+          this.props.onFinish?.();
+        });
     } catch (error) {
       if (!abort.signal.aborted) console.error('读取文本流失败：', error);
     } finally {
@@ -62,6 +81,14 @@ export class StreamText extends Component<StreamTextProps> {
   }
 
   render() {
-    return this.text;
+    const { stream, content = '' } = this.props;
+    const text = stream ? this.text : content;
+
+    return (
+      <div
+        className="markdown-body mt-1 text-break"
+        dangerouslySetInnerHTML={{ __html: renderMarkdown(text) }}
+      />
+    );
   }
 }
