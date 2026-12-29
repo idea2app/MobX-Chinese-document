@@ -104,7 +104,7 @@ export class DocumentAssistant extends Component {
               key={message.id}
               message={message}
               stream={model.stream?.id === message.id ? model.stream.value : undefined}
-              onFinish={this.scrollToBottom}
+              onRender={this.scrollToBottom}
             />
           ))}
         </ol>

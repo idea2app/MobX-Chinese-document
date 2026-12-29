@@ -11,7 +11,7 @@ import { renderMarkdown } from './markdown';
 export interface StreamTextProps {
   stream?: ReadableStream<string>;
   content?: string;
-  onFinish?: () => void;
+  onRender?: () => void;
 }
 
 @observer
@@ -20,29 +20,23 @@ export class StreamText extends Component<StreamTextProps> {
 
   private mounted = false;
   private source?: ReadableStream<string>;
-  private finishedStream?: ReadableStream<string>;
   private abort?: AbortController;
 
   componentDidMount() {
     this.mounted = true;
-    const { stream, onFinish } = this.props;
+    const { stream, onRender } = this.props;
 
+    onRender?.();
     if (stream && this.source !== stream) void this.read(stream);
-    else if (!stream) onFinish?.();
   }
 
   componentDidUpdate(previous: StreamTextProps) {
-    const { stream, content = '', onFinish } = this.props;
-    if (stream === previous.stream) {
-      if (!stream && content !== (previous.content ?? '')) onFinish?.();
-      return;
-    }
-    const alreadyFinished = previous.stream === this.finishedStream && content === this.text;
-    this.finishedStream = undefined;
+    const { stream, onRender } = this.props;
+    onRender?.();
+    if (stream === previous.stream) return;
     this.abort?.abort();
     runInAction(() => (this.text = ''));
     if (stream) void this.read(stream);
-    else if (!alreadyFinished) onFinish?.();
   }
 
   componentWillUnmount() {
@@ -64,12 +58,6 @@ export class StreamText extends Component<StreamTextProps> {
       });
       for await (const chunk of stream)
         if (this.mounted && !abort.signal.aborted) runInAction(() => (this.text += chunk));
-      if (this.mounted && !abort.signal.aborted && this.props.stream === source)
-        this.forceUpdate(() => {
-          if (!this.mounted || abort.signal.aborted || this.props.stream !== source) return;
-          this.finishedStream = source;
-          this.props.onFinish?.();
-        });
     } catch (error) {
       if (!abort.signal.aborted) console.error('读取文本流失败：', error);
     } finally {

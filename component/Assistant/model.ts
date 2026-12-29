@@ -7,7 +7,7 @@ import { cache } from 'web-utility';
 
 import '../../lib/ReadableStream';
 import { modelFiles, modelId } from './assets';
-import { formatAnswerEvidence, formatConversationHistory, formatDocumentContext } from './context';
+import { formatAnswerEvidence, formatConversationHistory } from './context';
 import { searchDocumentation, type PagefindSearchIndex } from './search';
 
 export interface AssistantMessage extends Record<'id' | 'content', string> {
@@ -162,68 +162,50 @@ export class AssistantModel extends ListModel<AssistantMessage> {
 
     yield this.restored;
     this.clearCurrent();
-    this.status = '正在检索相关文档……';
+    this.status = '正在准备本地 AI……';
     const previousQuestion = this.allItems.findLast(({ role }) => role === 'user')?.content;
     this.addMessage({ id: crypto.randomUUID(), role: 'user', content: text });
 
     try {
-      const documents = yield* waitFor(this.searchDocuments(text, previousQuestion));
-      const context = formatDocumentContext(documents, location.origin);
-      const { streamText } = yield* waitFor(import('ai'));
+      const { answerWithAgent, DocumentationSearchError } = yield* waitFor(import('./agent'));
       let model = yield* waitFor(this.prepareModel());
 
-      this.status = '正在准备本地 AI……';
+      this.status = '正在思考并检索文档……';
       const answer = { id: crypto.randomUUID(), role: 'assistant' as const, content: '' };
       const history = formatConversationHistory(this.allItems.slice(0, -1));
-      const prompt = `你是 MobX 中文文档助手。请使用中文回答，并根据下面的文档内容回答用户问题。文档中有适用的库或包时，请明确介绍其名称并附上站内文档链接。若文档没有足够信息，请明确说明。
-
-对话历史：
-${history || '无'}
-
-文档内容：
-${context || '没有找到相关文档。'}
-
-用户问题：${text}`;
-
       this.addMessage(answer);
 
       for (;;) {
-        let streamError: unknown;
-        const { textStream } = streamText({
-          model,
-          maxOutputTokens: 512,
-          providerOptions: { 'transformers-js': { enableThinking: false } },
-          prompt,
-          onError: ({ error }) => (streamError = error)
-        });
-        const [display, storage] = textStream.tee();
-
-        this.stream = { id: answer.id, value: display };
-        this.status = '正在生成回答……';
-
-        let content = '';
         try {
-          content = (yield* waitFor(Array.fromAsync(storage))).join('');
-        } catch (error) {
-          streamError = error;
-        }
-        if (!streamError && content.trim()) {
+          const { content, context, documents } = yield* waitFor(
+            answerWithAgent({
+              model,
+              question: text,
+              previousQuestion,
+              history,
+              baseURL: location.origin,
+              search: this.searchDocuments.bind(this),
+              onStream: value =>
+                runInAction(() => (this.stream = value ? { id: answer.id, value } : undefined)),
+              onStatus: status => runInAction(() => (this.status = status))
+            })
+          );
           const evidence = formatAnswerEvidence(content, context, documents, location.origin);
           this.changeOne({ content, evidence }, answer.id, true);
           break;
+        } catch (error) {
+          if (error instanceof DocumentationSearchError) throw error;
+          const useWasm = this.modelDevice === 'webgpu';
+          this.modelWorker?.terminate();
+          this.model = undefined;
+          this.modelDevice = undefined;
+          this.modelWorker = undefined;
+          this.stream = undefined;
+          if (!useWasm) throw error;
+
+          console.warn('WebGPU 推理失败，将使用 WebAssembly。', error);
+          model = yield* waitFor(this.prepareModel(true));
         }
-
-        const error = streamError || new Error('本地 AI 未生成回答。');
-        const useWasm = this.modelDevice === 'webgpu';
-        this.modelWorker?.terminate();
-        this.model = undefined;
-        this.modelDevice = undefined;
-        this.modelWorker = undefined;
-        this.stream = undefined;
-        if (!useWasm) throw error;
-
-        console.warn('WebGPU 推理失败，将使用 WebAssembly。', error);
-        model = yield* waitFor(this.prepareModel(true));
       }
     } catch (error) {
       this.error = error instanceof Error ? error.message : String(error);
