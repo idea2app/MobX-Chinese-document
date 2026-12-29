@@ -1,0 +1,2 @@
+https://huggingface.co/onnx-community/Qwen3-0.6B-ONNX/resolve/79346d370dfae34801d26993fda9ae2372900fd0/onnx/model_q4.onnx
+https://registry.npmmirror.com/onnxruntime-web/1.31.0-dev.20260914-8d85527a0/files/dist/ort-wasm-simd-threaded.asyncify.wasm

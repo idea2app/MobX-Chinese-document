@@ -5,13 +5,24 @@
   "type": "module",
   "packageManager": "pnpm@12.30.1",
   "dependencies": {
+    "@browser-ai/transformers-js": "^3.0.5",
+    "@huggingface/transformers": "4.3.2",
     "@khmyznikov/pwa-install": "^0.7.0",
+    "@pagefind/component-ui": "1.6.0",
     "@shikijs/langs": "^4.8.2",
+    "ai": "^7.1.21",
+    "array-unique-proposal": "^0.3.4",
     "classnames": "^2.5.1",
+    "core-js": "^3.52.0",
     "idea-react": "3.0.0-rc.9",
+    "koajax": "^3.3.4",
     "lit": "^3.3.3",
+    "marked": "^18.4.4",
     "mobx": "^7.1.9",
+    "mobx-downloader": "^0.3.5",
     "mobx-react": "^10.0.4",
+    "mobx-restful": "^2.2.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
     "preact": "^11.3.0",
     "preact-render-to-string": "^6.8.4",
     "react": "^19.3.1",
@@ -19,7 +30,9 @@
     "react-element-to-jsx-string": "^18.0.0",
     "react-is": "^19.3.1",
     "react-server-dom-webpack": "^19.3.1",
-    "vinext": "^1.4.9"
+    "vinext": "^1.4.9",
+    "web-utility": "4.8.4",
+    "xss": "^1.0.17"
   },
   "devDependencies": {
     "@mdx-js/mdx": "^3.1.1",
@@ -31,18 +44,23 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/web-app-manifest": "^1.0.9",
+    "@typescript/lib-dom": "npm:@types/web@0.0.369",
+    "@typescript/lib-webworker": "npm:@types/webworker@0.0.90",
     "@vitejs/plugin-react": "^6.4.0",
     "@vitejs/plugin-rsc": "^0.5.41",
+    "@webgpu/types": "^0.1.74",
     "husky": "^9.1.7",
     "less": "^4.9.1",
     "lint-staged": "^17.7.1",
+    "pagefind": "^1.6.0",
     "prettier": "^3.10.3",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "serwist": "^9.6.0",
     "tsx": "^4.23.16",
     "typescript": "~7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "zx": "^8.8.5"
   },
   "prettier": {
     "singleQuote": true,
@@ -55,9 +73,9 @@
   },
   "scripts": {
     "prepare": "husky",
-    "test": "lint-staged  &&  tsc --noEmit",
-    "dev": "vite dev",
-    "build": "vite build  &&  tsx search/build.mts",
+    "test": "lint-staged  &&  tsc --noEmit  &&  node --test \"test/**/*.test.ts\"",
+    "dev": "vite build  &&  pagefind --site dist/client --output-path public/pagefind  &&  vite dev",
+    "build": "vite build  &&  pagefind --site dist/client  &&  tsx search/build.mts",
     "start": "vite preview"
   }
 }

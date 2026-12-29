@@ -105,12 +105,60 @@ pnpm install
 pnpm dev
 ```
 
+运行测试：
+
+```sh
+node --test "test/**/*.test.ts"
+```
+
 构建并预览：
 
 ```sh
 pnpm build
 pnpm start
 ```
+
+### 本地 AI 文档问答
+
+本地 AI 可按需调用文档搜索工具，最多检索两次；未调用工具或未获得有效结果时会回退到单次检索。回答完成后会列出检索到的参考文档；代码或术语未在检索片段中找到时会提示核对。该匹配不能验证回答的事实或代码正确性，请以原文为准。
+
+#### LLM大文件镜像
+
+`LLM-links.txt` 每行列出一个超过 25 MB 的模型或运行时原始下载地址。修改该文件并推送后，GitHub actions 会依次用 GNU `wget` 下载并上传到 Cloudflare R2；也可手动触发工作流。文件名必须唯一；下载源支持字节范围请求时可断点续传，否则从头下载。
+
+浏览器将模型文件分片写入 OPFS；源站忽略范围请求时从头流式下载。范围请求直接访问网络，不经过 Service Worker 缓存。
+
+`.env` 文件中 `VITE_LLM_ASSET_BASE_URL` 为 R2 自定义域名及公开路径，`R2_BUCKET` 设为存储桶名称；前端构建使用同一个 `VITE_LLM_ASSET_BASE_URL`。未配置时前端继续使用原始下载地址。GitHub actions 中需设置同名仓库变量，以及仓库密钥 `R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID` 和 `R2_SECRET_ACCESS_KEY`。密钥使用具有目标存储桶对象读写权限的 R2 S3 API 令牌，不要放入前端环境变量或提交到仓库。
+
+上传对象的键为公开地址的路径加原始文件名。例如 `https://assets.example.com/llm` 对应 `llm/model_q4.onnx`。更改地址或对象路径后需重新构建前端；请为不同版本使用不同路径，避免覆盖仍被旧版本引用的文件。
+
+在 R2 存储桶的 **Settings → CORS Policy → JSON** 中配置：
+
+```json
+[
+  {
+    "AllowedOrigins": [
+      "http://localhost:5173",
+      "https://mobx-chinese-document.pages.dev",
+      "https://mobx.idea2app.cn"
+    ],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["Range"],
+    "ExposeHeaders": ["Content-Length", "Content-Range", "Accept-Ranges"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+
+使用其他域名或本地端口时，将对应来源加入 `AllowedOrigins`。如果自定义域名已有缓存，修改策略后需清除缓存。
+
+本地上传需要 Node.js 26、GNU `wget`、AWS CLI 和项目依赖。先配置上述 `.env`，再设置 `R2_ACCOUNT_ID`、`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 环境变量，执行：
+
+```sh
+node --env-file .env .github/scripts/upload-LLM-assets.ts
+```
+
+中断的下载按源地址缓存在临时目录，GitHub actions 会在失败后保存并在同一链接清单的后续运行中恢复缓存。源地址应指向不可变版本，避免续传时文件内容改变。
 
 ### 上游许可
 

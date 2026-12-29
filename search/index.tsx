@@ -10,8 +10,9 @@ import remarkFrontmatter from 'remark-frontmatter';
 import remarkGfm from 'remark-gfm';
 import type { Plugin } from 'vite';
 
-import type { DocumentSearchEntry } from '../component/Document/Search/model.ts';
 import nextConfig from '../next.config.ts';
+
+export type DocumentSearchEntry = Record<'title' | 'href' | 'description', string>;
 
 declare module 'preact' {
   // eslint-disable-next-line @typescript-eslint/no-namespace -- XML tags extend the JSX namespace.

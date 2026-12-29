@@ -33,6 +33,10 @@ export default function RootLayout({ children }: Readonly<PropsWithChildren>) {
         <link rel="stylesheet" href="https://unpkg.com/idea-react@3.0.0-rc.9/dist/style.css" />
         <link
           rel="stylesheet"
+          href="https://unpkg.com/@pagefind/component-ui@1.6.0/css/pagefind-component-ui.css"
+        />
+        <link
+          rel="stylesheet"
           href="https://unpkg.com/github-markdown-css@5.8.1/github-markdown-light.css"
         />
         <link

@@ -52,10 +52,7 @@ const toSourceCode = (children: ReactNode) => {
   });
 };
 
-export type CodeExampleProps = PropsWithChildren<{
-  code?: string;
-  source?: string;
-}>;
+export type CodeExampleProps = PropsWithChildren<Partial<Record<'code' | 'source', string>>>;
 
 export type CodeCardProps = CodeExampleProps & {
   language?: string;

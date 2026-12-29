@@ -2,4 +2,7 @@ autoInstallPeers: false
 minimumReleaseAge: 0
 allowBuilds:
   '@swc/core': true
+  core-js: false
   esbuild: true
+  onnxruntime-node: false
+  protobufjs: false

@@ -1,0 +1,51 @@
+name: 同步 LLM 大文件
+
+on:
+  push:
+    paths:
+      - LLM-links.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: LLM-assets
+  cancel-in-progress: false
+
+jobs:
+  upload-LLM-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      VITE_LLM_ASSET_BASE_URL: ${{ vars.VITE_LLM_ASSET_BASE_URL }}
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      AWS_DEFAULT_REGION: auto
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/LLM-downloads
+          key: LLM-${{ hashFiles('LLM-links.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: LLM-${{ hashFiles('LLM-links.txt') }}-
+
+      - name: 下载并上传
+        env:
+          LLM_DOWNLOAD_DIR: ${{ runner.temp }}/LLM-downloads
+        run: node .github/scripts/upload-LLM-assets.ts
+
+      - name: 保存未完成的下载
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/LLM-downloads
+          key: LLM-${{ hashFiles('LLM-links.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
